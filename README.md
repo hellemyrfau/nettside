@@ -58,8 +58,8 @@ Worker-mottaket. Se DRIFT.md for Google/Turnstile, testperiode og opprydding.
 `PAGES_PRODUCTION=true` er et separat, avtalt lanseringssteg for det endelige domenet.
 Worker og migreringer publiseres manuelt fra gjennomgått kode. Ingen Cloudflare-token lagres i GitHub Actions.
 
-E-post fra admin åpnes i administratorens e-postprogram. Det sendes ikke automatisk.
-Mottak av saker via e-post inngår ikke i denne versjonen.
+Når e-post er aktivert, kan admin sende svar fra saken. E-postsvar fra
+innsenderen vises i samme sak. Nye saker starter fortsatt på nettsiden.
 
 ## Samarbeid og lisens
 

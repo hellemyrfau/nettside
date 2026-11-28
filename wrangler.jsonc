@@ -9,6 +9,8 @@
   "observability": { "enabled": false },
   "triggers": { "crons": ["15 3 * * *"] },
   "vars": {
+    "EMAIL_SEND_ENABLED": "false",
+    "EMAIL_FROM": "svar@mail.hellemyrfau.no",
     "ALLOWED_ORIGINS": "https://hellemyrfau.no,https://www.hellemyrfau.no,https://hellemyrfau.github.io",
     "GOOGLE_CLIENT_ID": "357870358336-hcfhdi298sgebtmfnjs4g0uasu897357.apps.googleusercontent.com",
     "TURNSTILE_HOSTNAMES": "hellemyrfau.no,www.hellemyrfau.no,hellemyrfau.github.io",
@@ -31,6 +33,8 @@
     "local": {
       "name": "hellemyrfau-api-local",
       "vars": {
+        "EMAIL_SEND_ENABLED": "false",
+        "EMAIL_FROM": "",
         "ALLOWED_ORIGINS": "http://localhost:8000,http://127.0.0.1:8000",
         "GOOGLE_CLIENT_ID": "",
         "ADMIN_EPOSTER": "",
