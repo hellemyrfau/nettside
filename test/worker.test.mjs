@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { createHmac } from 'node:crypto';
 import { handleRequest, purgeArchived, archiveCutoff, verifyTurnstile } from '../worker/index.mjs';
 import { authenticate, verifyGoogleToken } from '../worker/auth.mjs';
 import { SignJWT, generateKeyPair } from 'jose';
@@ -12,6 +12,7 @@ function database() {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys = ON');
   sqlite.exec(readFileSync(new URL('../worker/migrations/0001_saker.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../worker/migrations/0002_epost.sql', import.meta.url), 'utf8'));
   const db = {
     sqlite,
     prepare(sql) {
@@ -161,7 +162,7 @@ test('trafikkgrense gir Retry-After og skriver ikke til databasen', async () => 
   assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM saker').get().n, 0);
 });
 
-test('admin lagrer samtidige notater, svar, ansvarlig og historikk uten å erstatte hele saken', async () => {
+test('admin lagrer samtidige notater, ansvarlig og historikk uten å erstatte hele saken', async () => {
   const { env, call, message } = setup();
   await call('/api/saker', 'POST', message);
   const responses = await Promise.all([
@@ -169,10 +170,10 @@ test('admin lagrer samtidige notater, svar, ansvarlig og historikk uten å ersta
     call('/api/admin', 'POST', { id: message.id, notatNy: 'Notat to' })
   ]);
   assert.ok(responses.every(r => r.status === 200));
-  let response = await call('/api/admin', 'POST', { id: message.id, svar: 'Svartekst', ansvarlig: user.epost });
-  let { sak } = await response.json();
+  const response = await call('/api/admin', 'POST', { id: message.id, status: 'besvart', ansvarlig: user.epost });
+  const { sak } = await response.json();
   assert.equal(sak.notater.length, 2);
-  assert.equal(sak.svar.length, 1);
+  assert.equal(sak.svar.length, 0);
   assert.equal(sak.logg.length, 3);
   assert.equal(sak.status, 'besvart');
   assert.equal(sak.ansvarlig, user.epost);
@@ -183,53 +184,138 @@ test('admin lagrer samtidige notater, svar, ansvarlig og historikk uten å ersta
   const archived = env.DB.sqlite.prepare('SELECT arkivert FROM saker').get().arkivert;
   await call('/api/admin', 'POST', { id: message.id, status: 'arkivert' });
   assert.equal(env.DB.sqlite.prepare('SELECT arkivert FROM saker').get().arkivert, archived);
-  response = await call('/api/admin', 'POST', { id: message.id, svar: 'Svar på arkivert sak' });
-  assert.equal((await response.json()).sak.status, 'arkivert');
+  assert.equal((await call('/api/admin', 'POST', { id: message.id, svar: 'Gammelt svarskjema' })).status, 400);
   await call('/api/admin', 'POST', { id: message.id, status: 'under behandling' });
   assert.equal(env.DB.sqlite.prepare('SELECT arkivert FROM saker').get().arkivert, null);
   assert.equal((await call('/api/admin', 'DELETE', { id: message.id })).status, 200);
   assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM hendelser').get().n, 0);
 });
 
-test('svarskjema beholder tidligere ansvarlig etter at administratorens tilgang fjernes', async () => {
-  const { env, call, message } = setup();
+function emailSetup() {
+  const result = setup();
+  Object.assign(result.env, {
+    EMAIL_SEND_ENABLED: 'true', EMAIL_FROM: 'svar@mail.example.test', EMAIL_REPLY_DOMAIN: 'fau.resend.app',
+    RESEND_SEND_KEY: 'send', RESEND_RECEIVE_KEY: 'receive', RESEND_WEBHOOK_SECRET: 'whsec_' + Buffer.from('test-secret').toString('base64')
+  });
+  return result;
+}
+
+test('e-post lagres før sending og kan prøves igjen med samme nøkkel etter tidsavbrudd', async t => {
+  const { env, call, message } = emailSetup();
+  const recipient = 'forelder@example.test';
+  const send = { id: message.id, sendId: crypto.randomUUID(), svar: 'Oppdiktet svar', epost: 'feil@example.test' };
+  let calls = 0, payload;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://api.resend.com/emails');
+    assert.equal(env.DB.sqlite.prepare("SELECT tilstand FROM sak_epost WHERE id = ?").get(send.sendId).tilstand, 'venter');
+    assert.equal(options.headers['idempotency-key'], 'fau-svar/' + send.sendId);
+    assert.equal(options.headers.authorization, 'Bearer send');
+    if (++calls === 1) { payload = options.body; throw new Error('timeout'); }
+    assert.equal(options.body, payload);
+    return Response.json({ id: 'provider-id' });
+  });
+  await call('/api/saker', 'POST', { ...message, epost: recipient });
   const previousOwner = 'tidligere@example.test';
   env.ADMIN_EPOSTER += ',' + previousOwner;
-  await call('/api/saker', 'POST', message);
-  const assigned = await call('/api/admin', 'POST', { id: message.id, ansvarlig: previousOwner });
-  assert.equal(assigned.status, 200);
-  const { sak } = await assigned.json();
+  await call('/api/admin', 'POST', { id: message.id, ansvarlig: previousOwner });
   env.ADMIN_EPOSTER = user.epost;
+  assert.equal((await call('/api/admin/svar', 'POST', send, 'no')).status, 401);
+  const first = await (await call('/api/admin/svar', 'POST', send)).json();
+  assert.equal(first.sak.status, 'ny');
+  assert.equal(first.sak.epostmeldinger[0].tilstand, 'venter');
+  assert.equal(first.sak.epostmeldinger[0].tekst, send.svar);
+  const parsed = JSON.parse(payload);
+  assert.deepEqual(parsed.to, [recipient]);
+  assert.match(parsed.reply_to, /^sak-[a-f0-9]{32}@fau\.resend\.app$/);
+  assert.match(parsed.text, /Testadministrator/);
+  assert.equal((await call('/api/admin/svar', 'POST', { ...send, svar: 'Endret' })).status, 409);
+  const responses = await Promise.all([call('/api/admin/svar', 'POST', send), call('/api/admin/svar', 'POST', send)]);
+  for (const res of responses) assert.equal((await res.json()).sak.status, 'besvart');
+  const callsAfter = calls;
+  const { sak } = await (await call('/api/admin/svar', 'POST', send)).json();
+  assert.equal(calls, callsAfter);
+  assert.equal(sak.ansvarlig, previousOwner);
+  assert.equal(sak.epostmeldinger.length, 1);
+  assert.equal(sak.epostmeldinger[0].tilstand, 'sendt');
+  assert.equal(sak.epostmeldinger[0].nyttelast, undefined);
+  assert.equal(sak.logg.filter(e => e.hva === 'sendte svar på e-post').length, 1);
+});
 
-  const html = readFileSync(new URL('../fau-admin/admin/index.html', import.meta.url), 'utf8');
-  const handler = html.slice(html.indexOf('  $("skriv").addEventListener("submit",'), html.indexOf('  $("logg-ut").addEventListener'));
-  let submit, sent;
-  const context = {
-    $: () => ({ addEventListener: (event, callback) => { submit = callback; } }),
-    tekst: { value: 'Svar fra nåværende administrator', style: {} },
-    saker: [sak], valgt: message.id, modus: 'svar', meg: user,
-    endre: async data => {
-      sent = data;
-      const response = await call('/api/admin', 'POST', { id: message.id, ...data });
-      assert.equal(response.status, 200);
-      return (await response.json()).sak;
+test('uten adresse eller ved stengt sending sendes ingenting, avvist e-post vises og gamle forsøk utløper', async t => {
+  const { env, call, message } = emailSetup();
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () => { calls++; return new Response('', { status: 422 }); });
+  await call('/api/saker', 'POST', message);
+  const send = { id: message.id, sendId: crypto.randomUUID(), svar: 'Fiktivt svar' };
+  assert.equal((await call('/api/admin/svar', 'POST', send)).status, 400);
+  assert.equal((await call('/api/admin', 'POST', { id: message.id, notatNy: 'Internt' })).status, 200);
+  env.DB.sqlite.prepare('UPDATE saker SET epost = ?').run('forelder@example.test');
+  env.EMAIL_SEND_ENABLED = 'false';
+  assert.equal((await call('/api/admin/svar', 'POST', send)).status, 503);
+  assert.equal(calls, 0);
+  env.EMAIL_SEND_ENABLED = 'true';
+  const { sak } = await (await call('/api/admin/svar', 'POST', send)).json();
+  assert.equal(sak.status, 'ny');
+  assert.equal(sak.epostmeldinger[0].tilstand, 'feil');
+  env.DB.sqlite.prepare("UPDATE sak_epost SET tid = '2020-01-01T00:00:00Z', tilstand = 'venter'").run();
+  const stale = await (await call('/api/admin/svar', 'POST', send)).json();
+  assert.equal(stale.sak.epostmeldinger[0].tilstand, 'kontroller');
+  assert.equal(calls, 1);
+});
+
+test('signert webhook knytter svar til saken uten å importere andre avsendere eller autosvar', async t => {
+  const { env, call, message } = emailSetup();
+  const recipient = 'forelder@example.test';
+  let route, from = recipient, headers = {}, gets = 0;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url.endsWith('/emails')) {
+      route = JSON.parse(options.body).reply_to;
+      return Response.json({ id: 'outgoing' });
     }
-  };
-  runInNewContext(handler, context);
-  await submit({ preventDefault() {} });
-  assert.equal('ansvarlig' in sent, false);
-  const result = await (await call('/api/admin')).json();
-  assert.equal(result.saker[0].ansvarlig, previousOwner);
-  assert.equal(result.saker[0].svar.length, 1);
-  assert.equal(result.saker[0].status, 'besvart');
-  assert.equal(result.saker[0].logg.length, 2);
-  assert.equal((await call('/api/admin', 'POST', { id: message.id, ansvarlig: previousOwner })).status, 400);
-
-  await call('/api/admin', 'POST', { id: message.id, ansvarlig: '' });
-  context.saker[0].ansvarlig = '';
-  context.tekst.value = 'Svar på sak uten ansvarlig';
-  await submit({ preventDefault() {} });
-  assert.equal(sent.ansvarlig, user.epost);
+    gets++;
+    assert.equal(options.headers.authorization, 'Bearer receive');
+    return Response.json({ from, to: [route], text: 'Et svar fra forelderen <b>i ren tekst</b>', headers });
+  });
+  await call('/api/saker', 'POST', { ...message, epost: recipient });
+  await call('/api/admin/svar', 'POST', { id: message.id, sendId: crypto.randomUUID(), svar: 'Oppdiktet' });
+  await call('/api/admin', 'POST', { id: message.id, status: 'arkivert' });
+  env.EMAIL_SEND_ENABLED = 'false'; // Pause av utgående e-post påvirker ikke oppfølging.
+  async function webhook(id, sender = recipient, valid = true, to = route, age = 0) {
+    const payload = JSON.stringify({ type: 'email.received', data: { email_id: id, from: sender, to: [to] } });
+    const time = String(Math.floor(Date.now() / 1000) - age);
+    const signature = createHmac('sha256', 'test-secret').update('svix.' + time + '.' + payload).digest('base64');
+    return handleRequest(new Request('https://api.test/api/webhooks/resend', {
+      method: 'POST', body: payload, headers: {
+        'svix-id': 'svix', 'svix-timestamp': time, 'svix-signature': 'v1,' + (valid ? signature : 'invalid')
+      }
+    }), env, services);
+  }
+  assert.equal((await webhook('bad', recipient, false)).status, 401);
+  assert.equal((await webhook('old', recipient, true, route, 600)).status, 401);
+  assert.equal((await webhook('other-sender', 'annen@example.test')).status, 200);
+  assert.equal((await webhook('unmatched', recipient, true, 'post@fau.resend.app')).status, 200);
+  assert.equal(gets, 0);
+  from = 'annen@example.test';
+  await webhook('wrong-content-sender');
+  from = recipient;
+  headers = { 'Auto-Submitted': 'auto-replied' };
+  await webhook('auto');
+  headers = { 'Content-Type': 'multipart/report; report-type=delivery-status' };
+  await webhook('bounce');
+  headers = {};
+  assert.equal((await webhook('incoming')).status, 200);
+  assert.equal((await webhook('incoming')).status, 200);
+  assert.equal(gets, 4);
+  const { saker: [sak] } = await (await call('/api/admin')).json();
+  assert.equal(sak.status, 'under behandling');
+  assert.equal(sak.epostmeldinger.filter(e => e.retning === 'inn').length, 1);
+  assert.match(sak.epostmeldinger.find(e => e.retning === 'inn').tekst, /<b>/);
+  assert.equal(env.DB.sqlite.prepare('SELECT arkivert FROM saker').get().arkivert, null);
+  await call('/api/admin', 'DELETE', { id: message.id });
+  assert.equal((await webhook('deleted')).status, 200);
+  assert.equal(gets, 4);
+  assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM sak_epost').get().n, 0);
+  assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM epost_trader').get().n, 0);
 });
 
 test('feil i historikklagring ruller tilbake statusendring; detaljer lekkes ikke', async () => {

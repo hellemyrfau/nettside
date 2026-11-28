@@ -177,13 +177,60 @@ navnetjenere før endring. Ikke bytt navnetjenere som en del av denne flyttingen
 - Mottaket er allerede åpnet etter avtale under forberedelsen; ingen ny
   Worker-publisering trengs bare fordi DNS byttes. Kontroller HTTPS, innlogging
   og skjema på sluttdomenet før lanseringen regnes som ferdig.
-- Test med oppdiktet sak, slett den etterpå, og bekreft at svar bare åpner
-  e-postprogrammet; ingen e-post sendes automatisk.
+- Test med en oppdiktet sak og slett den etterpå. Test av e-post følger
+  prosedyren nedenfor.
 - Avvikling av Netlify er et separat steg etter godkjent drift. Ikke fjern gammel
   hosting eller domenetilknytning under DNS-bytte. Ved behov gjenopprettes bare de
   lagrede nettstedspostene; behold Worker-data og øvrige DNS-poster.
 - GitHub Pages støtter ikke vilkårlige HTTP-headere fra repoet. Tidligere
   Netlify-headere er ikke automatisk videreført. Admin-noindex er ikke tilgangskontroll.
+
+## Svar på e-post
+
+E-postsending er av som standard (`EMAIL_SEND_ENABLED=false`). Mens den er av,
+kan administratorer fortsatt lagre interne notater, og skjemaet mottar nye saker.
+Når sending er aktiv, går svar fra FAU Hellemyr via Resend. `Sendt på e-post`
+betyr at Resend har akseptert meldingen. Kontroller leverandørens status ved
+behov. Innkommende svar fra adressen på saken vises etter «Oppdater innboks».
+Vedlegg og HTML-innhold importeres ikke. Ren tekst lagres med en grense på
+10 000 tegn. E-post med eksplisitt DMARC-feil avvises. Ingen ny sak opprettes fra e-post.
+
+1. Opprett en FAU-eid Resend-konto og begrens tilgang til navngitte driftsansvarlige.
+   Resend mottar e-postadresser og meldingstekst. Avklar databehandleravtale,
+   dataoverføring, tilgang, oppbevaring og sletting før ekte saksdata brukes.
+   Slett oppdiktede testmeldinger både fra FAU-innboksen og hos leverandøren der
+   det er mulig. Sjekk Resends gjeldende vilkår, kvoter og lagringstid.
+2. Verifiser `mail.hellemyrfau.no` hos Resend. Be Webhuset/DNS-ansvarlig legge
+   inn bare postene Resend genererer for senderdomenet. Behold nettsidens DNS
+   og eksisterende e-postruting. Avklar DNS-endringene før de utføres.
+3. Bruk kontoens tildelte `*.resend.app`-domene for innkommende svar.
+   Angi det som `EMAIL_REPLY_DOMAIN`. Sett `RESEND_SEND_KEY` til en nøkkel
+   begrenset til sending fra det verifiserte domenet og `RESEND_RECEIVE_KEY`
+   til en separat nøkkel med lesetilgang til innkommende e-post (Resend Full
+   access hvis påkrevd). Sett `RESEND_WEBHOOK_SECRET` til signeringsnøkkelen for
+   `email.received` på `https://<worker>/api/webhooks/resend`. Legg nøklene i
+   Worker-secrets. Bruk separate nøkler og inbound-domene i test og produksjon.
+4. Test først med egen test-Worker og egen D1-database, oppdiktet sak og en
+   kontrollert e-postadresse. Kjør begge migreringene i testdatabasen. Send
+   fra admin, svar fra postkassen, og sjekk at begge meldingene vises én gang
+   i samme sak. Bekreft at en sak uten adresse bare kan få interne notater.
+5. Etter godkjent PR og varsling, kjør `npx wrangler d1 migrations apply DB
+   --remote --env ""` før første publisering av ny Worker-kode. Bekreft riktig
+   database og la `EMAIL_SEND_ENABLED=false` ved første deploy. Etter godkjent
+   test og avtalt åpning kan sending aktiveres med
+   `npx wrangler deploy --env "" --var EMAIL_SEND_ENABLED:true`. Behold
+   `EMAIL_REPLY_DOMAIN` i Worker-konfigurasjonen eller som Worker-secret og
+   ikke i nettleserbygget. Gjør en ende-til-ende-test med oppdiktede data
+   på sluttdomenet og slett testsaken. Oppdater deretter
+   `EMAIL_SEND_ENABLED` i repoet via PR for å beholde innstillingen ved neste
+   ordinære publisering.
+6. For å pause sending, publiser med `EMAIL_SEND_ENABLED=false`. Allerede
+   sendte meldinger kan fortsatt få svar via webhooken. Ved usikkert
+   sendeforsøk, bruk «Prøv sendingen igjen» på den eksisterende meldingen.
+   Etter 23 timer må utfallet kontrolleres hos Resend før svaret sendes på nytt.
+
+Resend: https://resend.com/docs/dashboard/domains/introduction og
+https://resend.com/docs/dashboard/receiving/introduction
 
 ## Daglig drift og tilgang
 

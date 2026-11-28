@@ -1,4 +1,5 @@
 import { addresses, authenticate } from "./auth.mjs";
+import { emailEnabled, emailStatus, receiveReply, sendReply } from "./email.mjs";
 
 const STATUSES = ["ny", "under behandling", "besvart", "arkivert"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -15,8 +16,16 @@ function text(value, max, min = 0) {
   if (typeof value !== "string" || value.trim().length < min || value.length > max) fail(400, "Kontroller feltene og lengden på meldingen.");
   return value.trim();
 }
-async function body(req) {
+async function body(req, limit) {
   if (!(req.headers.get("content-type") || "").startsWith("application/json")) fail(415, "Forventet JSON.");
+  const bytes = await readBytes(req, limit);
+  let data;
+  try { data = JSON.parse(new TextDecoder().decode(bytes)); } catch { fail(400, "Ugyldig innhold."); }
+  if (!data || typeof data !== "object" || Array.isArray(data)) fail(400, "Ugyldig innhold.");
+  return data;
+}
+
+async function readBytes(req, limit = 32768) {
   // Les med grense også når Content-Length mangler eller er feil.
   const reader = req.body?.getReader();
   if (!reader) fail(400, "Mangler innhold.");
@@ -25,15 +34,12 @@ async function body(req) {
     const { value, done } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > 32768) { await reader.cancel(); fail(413, "Meldingen er for stor."); }
+    if (size > limit) { await reader.cancel(); fail(413, "Meldingen er for stor."); }
     chunks.push(value);
   }
   const bytes = new Uint8Array(size); let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-  let data;
-  try { data = JSON.parse(new TextDecoder().decode(bytes)); } catch { fail(400, "Ugyldig innhold."); }
-  if (!data || typeof data !== "object" || Array.isArray(data)) fail(400, "Ugyldig innhold.");
-  return data;
+  return bytes;
 }
 const fingerprint = async data => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(data))))).map(b => b.toString(16).padStart(2, "0")).join("");
 
@@ -84,7 +90,7 @@ async function submit(req, env, services) {
 async function getCases(db, id) {
   const cases = await (id ? db.prepare("SELECT * FROM saker WHERE id = ?").bind(id) : db.prepare("SELECT * FROM saker ORDER BY mottatt DESC")).all();
   const events = await (id ? db.prepare("SELECT * FROM hendelser WHERE sak_id = ? ORDER BY nr").bind(id) : db.prepare("SELECT * FROM hendelser ORDER BY nr")).all();
-  const byId = new Map(cases.results.map(({ fingerprint: _private, arkivert: _archive, ...s }) => [s.id, { ...s, svar: [], notater: [], logg: [] }]));
+  const byId = new Map(cases.results.map(({ fingerprint: _private, arkivert: _archive, ...s }) => [s.id, { ...s, svar: [], notater: [], logg: [], epostmeldinger: [] }]));
   for (const e of events.results) {
     const s = byId.get(e.sak_id);
     if (!s) continue;
@@ -92,16 +98,31 @@ async function getCases(db, id) {
     if (e.type === "logg") s.logg.push({ ...event, hva: e.tekst });
     else s[e.type === "svar" ? "svar" : "notater"].push({ ...event, tekst: e.tekst });
   }
+  const emailQuery = "SELECT id, sak_id, retning, tid, hvem, tekst, tilstand FROM sak_epost";
+  const emails = await (id ? db.prepare(emailQuery + " WHERE sak_id = ?").bind(id) : db.prepare(emailQuery)).all();
+  for (const { sak_id, ...row } of emails.results) {
+    const sak = byId.get(sak_id);
+    if (sak) sak.epostmeldinger.push({ ...row, tilstand: emailStatus(row) });
+  }
   return [...byId.values()];
 }
 
-async function admin(req, env, services) {
+async function admin(req, env, services, sendEmail = false) {
   const user = await services.authenticate(req, env);
   if (!user || !addresses(env.ADMIN_EPOSTER).includes(user.epost)) fail(401, "Logg inn med en Google-konto som har FAU-tilgang.");
-  if (req.method === "GET") return json({ bruker: user, saker: await getCases(env.DB), admins: addresses(env.ADMIN_EPOSTER) });
+  if (sendEmail && req.method !== "POST") fail(405, "Metoden støttes ikke.");
+  if (req.method === "GET") return json({ bruker: user, saker: await getCases(env.DB), admins: addresses(env.ADMIN_EPOSTER), epostSending: emailEnabled(env) });
   if (!["POST", "DELETE"].includes(req.method)) fail(405, "Metoden støttes ikke.");
-  const d = await body(req);
+  const d = await body(req, sendEmail ? 65536 : undefined);
   if (!UUID.test(d.id || "")) fail(400, "Ugyldig sak-ID.");
+  if (sendEmail) {
+    if (!UUID.test(d.sendId || "")) fail(400, "Ugyldig sende-ID.");
+    await sendReply(env, user, { id: d.id, sendId: d.sendId, reply: text(d.svar, 10000, 1) }, fail);
+    const [sak] = await getCases(env.DB, d.id);
+    if (!sak) fail(404, "Fant ikke saken.");
+    return json({ sak });
+  }
+  if (d.svar !== undefined) fail(400, "Bruk funksjonen for å sende svar på e-post.");
   if (req.method === "DELETE") {
     await env.DB.prepare("DELETE FROM saker WHERE id = ?").bind(d.id).run();
     return json({ slettet: d.id });
@@ -121,15 +142,9 @@ async function admin(req, env, services) {
     if (owner && !addresses(env.ADMIN_EPOSTER).includes(owner)) fail(400, "Ugyldig ansvarlig.");
     set("ansvarlig", owner); changes.push("ansvarlig: " + (owner || "ingen"));
   }
-  for (const [field, type, max] of [["svar", "svar", 10000], ["notatNy", "notat", 5000]]) {
-    if (d[field] === undefined) continue;
-    const value = text(d[field], max, 1);
-    events.push({ type, value }); changes.push(type === "svar" ? "svarte" : "internt notat");
-  }
-  if (events.some(e => e.type === "svar")) {
-    // SQL bruker siste status, ikke en eldre kopi lest fra databasen.
-    // Et eksplisitt statusvalg i samme kall har forrang.
-    if (d.status === undefined) sets.push("status = CASE WHEN status = 'arkivert' THEN status ELSE 'besvart' END");
+  if (d.notatNy !== undefined) {
+    events.push({ type: "notat", value: text(d.notatNy, 5000, 1) });
+    changes.push("internt notat");
   }
   if (!changes.length) fail(400, "Ingen endringer.");
   const statements = [];
@@ -146,20 +161,26 @@ async function admin(req, env, services) {
 
 export async function handleRequest(req, env, services = { authenticate, verifyTurnstile }) {
   const origin = req.headers.get("origin");
+  const path = new URL(req.url).pathname;
   let response;
   try {
+    if (path === "/api/webhooks/resend") {
+      if (req.method !== "POST") fail(405, "Metoden støttes ikke.");
+      await receiveReply(env, req, readBytes, fail);
+      return json({ mottatt: true });
+    }
     if (!origin || !list(env.ALLOWED_ORIGINS).includes(origin)) fail(403, "Nettstedet har ikke tilgang.");
     if (req.method === "OPTIONS") {
       if (!["GET", "POST", "DELETE"].includes(req.headers.get("access-control-request-method"))) fail(405, "Metoden støttes ikke.");
       response = new Response(null, { status: 204 });
     } else {
-      const path = new URL(req.url).pathname;
       if (path === "/api/saker") {
         if (req.method !== "POST") fail(405, "Metoden støttes ikke.");
         response = await submit(req, env, services);
       } else if (path === "/api/admin/konfig" && req.method === "GET") {
         response = json({ klientId: env.GOOGLE_CLIENT_ID || null });
-      } else if (path === "/api/admin") response = await admin(req, env, services);
+      } else if (path === "/api/admin/svar") response = await admin(req, env, services, true);
+      else if (path === "/api/admin") response = await admin(req, env, services);
       else fail(404, "Fant ikke endepunktet.");
     }
   } catch (error) {
