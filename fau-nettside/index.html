@@ -678,6 +678,7 @@
   .tp-intro { margin: 0 0 1rem; padding: .8rem 1rem; border-radius: 14px; background: color-mix(in srgb, var(--hoved) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--hoved) 22%, transparent); }
   .tp-under { margin: 2rem 0 .6rem; font-size: 1.1rem; text-align: center; }
   .tp-setning { margin: 1rem 0 0; font-weight: 650; color: var(--ink-soft); text-align: center; }
+  .tre-punkt.fau-kort { align-items: start; }
   .tre-punkt.fau-kort li { display: block; justify-items: stretch; padding: 0; }
   .fau-kort summary {
     display: grid; justify-items: center; gap: .35rem; padding: 1.1rem .6rem;
@@ -690,6 +691,7 @@
   .fau-kort-pil { color: var(--hoved-tekst); line-height: 1; }
   .fau-kort details[open] .fau-kort-pil { transform: rotate(180deg); }
   .fau-kort .acc-body { padding-inline: .8rem; text-align: left; font-size: .92rem; }
+  #kompetanseavdelingen h2 { hyphens: auto; overflow-wrap: anywhere; }
   @media (max-width: 520px) {
     .tre-punkt.fau-kort { grid-template-columns: minmax(0, 1fr); }
     .fau-kort summary {
@@ -1517,7 +1519,7 @@ import { challenge } from "/assets/turnstile.js";
           + `<p class="tp-setning">Bygger på <a href="https://lovdata.no/lov/2023-06-09-30/%C2%A710-5">opplæringsloven § 10-5</a> og <a href="https://lovdata.no/dokument/LF/forskrift/2024-05-29-1902">Kristiansands skoleforskrift § 5</a>.</p>`
       },
       {
-        "heading": "Fellesskap på Hellemyr",
+        "heading": "Kompetanseavdelingen",
         "body_html": "<p>På kompetanseavdelingen ved Hellemyr skole får elevene et tilrettelagt opplæringstilbud. Vi er stolte av å være en skole der barn med ulike behov får lære, leke og bidra i fellesskapet.</p><p><a href=\"https://www.minskole.no/hellemyr/seksjon/22912\">Les mer om kompetanseavdelingen på skolens nettside</a>.</p>"
       },
       {
@@ -1916,7 +1918,7 @@ import { challenge } from "/assets/turnstile.js";
     ["egen mobil", "ik-mobil"], ["Direkte kontakt", "ik-konvolutt"],
     ["Dette gj\u00f8r FAU", "ik-sol"], ["godt selskap", "ik-folk"],
     ["Om FAU", "ik-folk"], ["Bli med", "ik-hjerte"], ["Skolehverdagen", "ik-bok"], ["Skjerm og nett", "ik-mobil"],
-    ["\u00e5rstider", "ik-kalender"], ["henger det sammen", "ik-kompass"], ["Få hjelp", "ik-livboye"], ["Gode samtaler", "ik-boble"], ["Aktuelle saker", "ik-flagg"], ["Samtale\u00e5pnere", "ik-boble"], ["Sp\u00f8rsm\u00e5l om", "ik-spm"], ["Godteri", "ik-gave"], ["Dokument", "ik-bok"], ["Hva er FAU", "ik-folk"], ["Hva FAU jobber", "ik-lyspaere"], ["Fellesskap på Hellemyr", "ik-hjerte"], ["saken din videre", "ik-kompass"],
+    ["\u00e5rstider", "ik-kalender"], ["henger det sammen", "ik-kompass"], ["Få hjelp", "ik-livboye"], ["Gode samtaler", "ik-boble"], ["Aktuelle saker", "ik-flagg"], ["Samtale\u00e5pnere", "ik-boble"], ["Sp\u00f8rsm\u00e5l om", "ik-spm"], ["Godteri", "ik-gave"], ["Dokument", "ik-bok"], ["Hva er FAU", "ik-folk"], ["Hva FAU jobber", "ik-lyspaere"], ["Kompetanseavdelingen", "ik-hjerte"], ["saken din videre", "ik-kompass"],
     ["ما هو", "ik-folk"], ["رسالتنا", "ik-hjerte"], ["مساعدة", "ik-livboye"], ["تواصلوا", "ik-konvolutt"],
     ["Waa maxay", "ik-folk"], ["Fariintayada", "ik-hjerte"], ["Hel caawimaad", "ik-livboye"], ["Nala soo", "ik-konvolutt"]
   ];
