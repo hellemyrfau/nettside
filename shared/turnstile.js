@@ -15,7 +15,7 @@ function load() {
   });
   return loading;
 }
-export async function challenge(container) {
+export async function challenge(container, language = "nb") {
   await load();
   if (widget !== undefined) window.turnstile.remove(widget);
   return new Promise((resolve, reject) => {
@@ -25,7 +25,9 @@ export async function challenge(container) {
     }, 90000);
     const failed = () => { clearTimeout(timer); reject(new Error("Botsjekken kunne ikke fullføres. Prøv igjen.")); };
     widget = window.turnstile.render(container, {
-      sitekey: turnstileSiteKey, action: "send-sak", language: "nb", size: "flexible",
+      sitekey: turnstileSiteKey, action: "send-sak", size: "flexible",
+      // Turnstile mangler somali. Nettsidens egne instruksjoner og feil er fortsatt på somali.
+      language: language === "so" ? "en" : language,
       callback: token => { clearTimeout(timer); resolve(token); },
       "error-callback": failed, "expired-callback": failed, "timeout-callback": failed
     });

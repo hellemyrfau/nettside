@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { resolve } from "node:path";
+import { kontrollerTekster } from "../scripts/tekster.mjs";
+import { hentSider } from "../fau-nettside/assets/nettside/innhold/index.js";
+import { lesRute, lokaliserLenker, routeFor } from "../fau-nettside/assets/nettside/ruter.js";
+import { sprakvalg } from "../fau-nettside/assets/nettside/sprakvalg.js";
+import { visDato } from "../fau-nettside/assets/nettside/dato.js";
+import tekster from "../fau-nettside/assets/nettside/tekster/index.js";
+
+test("alle språk har de samme sidene, seksjonene og fungerende interne lenker", () => {
+  const struktur = sider => sider.map(({ slug, sections }) => [slug, sections.map(seksjon => seksjon.id)]);
+  const bokmal = struktur(hentSider("nb"));
+  for (const sprak of Object.keys(sprakvalg)) {
+    const sider = hentSider(sprak);
+    assert.deepEqual(struktur(sider), bokmal);
+    for (const { slug, sections } of sider) {
+      for (const { id, body_html } of sections) {
+        assert.deepEqual(lesRute(routeFor(slug, sprak, id)), { slug, sprak, anker: id });
+        for (const [, href] of lokaliserLenker(body_html, sprak).matchAll(/href="(#\/[^"]*)"/g)) {
+          const mal = lesRute(href);
+          const side = sider.find(side => side.slug === mal.slug);
+          assert.equal(mal.sprak, sprak, href);
+          assert.ok(side && (!mal.anker || side.sections.some(seksjon => seksjon.id === mal.anker)), href);
+        }
+      }
+    }
+  }
+});
+
+test("gamle norske og flerspråklige lenker videresendes", () => {
+  assert.deepEqual(lesRute("#/foreldremote"), { sprak: "nb", slug: "klassen", anker: "", videresend: true });
+  for (const [sprak, gammel] of [
+    ["en", "get-help"], ["ar", encodeURIComponent("الحصول-على-مساعدة")], ["so", "hel-caawimaad"]
+  ]) {
+    assert.deepEqual(lesRute(`#/${sprak}/${gammel}`), {
+      sprak, slug: "digital-veileder", anker: "fa-hjelp-hvis-noe-har-skjedd-pa-nett", videresend: true
+    });
+  }
+});
+
+test("byggkontrollen melder språk, fil og nøkkel for feil i tekstkatalogene", async () => {
+  const kataloger = structuredClone(tekster);
+  delete kataloger.felles.sok.so;
+  kataloger.felles.meny.en = "";
+  kataloger.felles["sok-ingen"].fr = "Aucun résultat";
+  kataloger.felles["ikke-i-bruk"] = { nb: "Ekstra tekst" };
+  delete kataloger.felles.lukk;
+  await assert.rejects(
+    kontrollerTekster(resolve(import.meta.dirname, "../fau-nettside"), kataloger),
+    feil => {
+      assert.match(feil.message, /tekster\/felles.js \(so\) sok – mangler oversettelse/);
+      assert.match(feil.message, /tekster\/felles.js \(en\) meny – mangler oversettelse/);
+      assert.match(feil.message, /tekster\/felles.js \(fr\) sok-ingen – ukjent nøkkel/);
+      assert.match(feil.message, /tekster\/felles.js \(nb\) ikke-i-bruk – ukjent nøkkel/);
+      assert.match(feil.message, /felles.lukk – mangler nøkkel/);
+      return true;
+    }
+  );
+});
+
+test("somaliske møtedatoer formateres også uten nettleserens språkdata", () => {
+  const dato = new Date("2027-01-10T23:30:00Z");
+  assert.equal(visDato(dato, "so", "hel", "Europe/Oslo"), "Isniin, 11 Janaayo 2027");
+  assert.equal(visDato(dato, "so", "kort"), "10 Janaayo");
+});

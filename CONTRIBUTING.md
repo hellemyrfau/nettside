@@ -9,6 +9,8 @@ Forslag, feilrapporter og pull requests er velkomne.
 
 Ved synlige endringer: sjekk både mobil og stor skjerm, og legg gjerne ved
 skjermbilder. Bruk bare oppdiktede data ved testing av admin og skjema.
+For endringer på den offentlige nettsiden, se
+[vedlikeholdsveiledningen for alle fire språk](fau-nettside/README.md).
 
 Ikke legg inn meldinger fra foreldre, interne notater, tokens, passord eller
 private dataeksporter i commits, issues, pull requests eller skjermbilder.

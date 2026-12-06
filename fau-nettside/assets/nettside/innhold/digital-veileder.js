@@ -1,133 +1,131 @@
-import { ressurs } from "../ressurser.js";
-
-export default {
+export default (t, dokument) => ({
   slug: "digital-veileder",
-  meny: "Digital hverdag",
-  title: "Digital veileder",
-  etikett: "Råd og hjelp",
+  meny: t("digital-veileder.side.digital-hverdag"),
+  title: t("digital-veileder.side.digital-veileder"),
+  etikett: t("digital-veileder.side.ra-d-og-hjelp"),
   intro_html: `
-    <p>Mobil, sosiale medier, spilling, skjermtid – vanskelig å stå i alene. Den digitale veilederen er ett av FAUs prosjekter: seks råd og konkret hjelp til situasjoner mange kjenner igjen.</p>
+    <p>${t("digital-veileder.side.mobil-sosiale-medier-spilling")}</p>
   `,
   sections: [
     {
       id: "seks-rad-fra-fau",
       ikon: "ik-avtale",
-      heading: "Seks råd fra FAU",
+      heading: t("digital-veileder.seks-rad-fra-fau.seks-ra-d-fra"),
       body_html: `
-        <div class="callout"><strong>Hovedbudskapet vårt:</strong> Vent når dere kan. Åpne gradvis. Følg med underveis.</div>
-        <p>Dette er FAUs anbefalinger – ikke regler, og endelig ordlyd ferdigstilles i FAU.</p>
+        <div class="callout"><strong>${t("digital-veileder.seks-rad-fra-fau.hovedbudskapet-va-rt")}</strong> ${t("digital-veileder.seks-rad-fra-fau.vent-na-r-dere")}</div>
+        <p>${t("digital-veileder.seks-rad-fra-fau.dette-er-faus-anbefalinger")}</p>
         <div class="stabel">
           <div class="stabel-kort"><span class="raad-nr">1</span>
-            <h3>Vent gjerne med smarttelefon</h3>
-            <p>Barnet mister ingenting på å vente – det får tid til å modnes. En enklere telefon uten internett dekker behovet.</p>
-            <p><strong>Sjekk med de andre foreldrene i klassen først.</strong> Jo flere familier som venter, jo mindre press på hvert barn.</p>
-            <p class="kilde">Kilde: <a href="https://www.helsedirektoratet.no/faglige-rad/skjermbruk-blant-barn-unge-og-foresatte/foresatte">Helsedirektoratet</a> støtter å utsette smarttelefonen. En konkret alder er foreldrenes og FAUs valg – ikke et myndighetsråd vi kan vise til.</p>
+            <h3>${t("digital-veileder.seks-rad-fra-fau.vent-gjerne-med-smarttelefon")}</h3>
+            <p>${t("digital-veileder.seks-rad-fra-fau.barnet-mister-ingenting-pa")}</p>
+            <p><strong>${t("digital-veileder.seks-rad-fra-fau.sjekk-med-de-andre")}</strong> ${t("digital-veileder.seks-rad-fra-fau.jo-flere-familier-som")}</p>
+            <p class="kilde">${t("digital-veileder.seks-rad-fra-fau.kilde")} <a href="https://www.helsedirektoratet.no/faglige-rad/skjermbruk-blant-barn-unge-og-foresatte/foresatte">${t("digital-veileder.seks-rad-fra-fau.helsedirektoratet")}</a> ${t("digital-veileder.seks-rad-fra-fau.stotter-a-utsette-smarttelefonen")}</p>
           </div>
           <div class="stabel-kort"><span class="raad-nr">2</span>
-            <h3>Forhold dere til aldersgrenser</h3>
-            <p>Aldersgrensene bygger på innhold, personvern og modenhet – sjekk grensen før du sier ja. De fleste store sosiale mediene har 13-årsgrense, og spill har egne aldersmerker.</p>
-            <p><strong>Følg grensene sammen.</strong> Da blir de lettere å holde for alle.</p>
-            <p class="kilde">Kilde: <a href="https://www.medietilsynet.no/digitale-medier/aldersgrenser-sosiale-medier/">Medietilsynet</a>. <a href="https://www.medietilsynet.no/nyheter/aktuelt/foreldre-oppfordres-til-a-overholde-aldersgrensen-pa-sosiale-medier/">Seks statlige etater</a> anbefaler sammen å følge aldersgrensene.</p>
+            <h3>${t("digital-veileder.seks-rad-fra-fau.forhold-dere-til-aldersgrenser")}</h3>
+            <p>${t("digital-veileder.seks-rad-fra-fau.aldersgrensene-bygger-pa-innhold")}</p>
+            <p><strong>${t("digital-veileder.seks-rad-fra-fau.folg-grensene-sammen")}</strong> ${t("digital-veileder.seks-rad-fra-fau.da-blir-de-lettere")}</p>
+            <p class="kilde">${t("digital-veileder.seks-rad-fra-fau.kilde")} <a href="https://www.medietilsynet.no/digitale-medier/aldersgrenser-sosiale-medier/">${t("digital-veileder.seks-rad-fra-fau.medietilsynet")}</a>. <a href="https://www.medietilsynet.no/nyheter/aktuelt/foreldre-oppfordres-til-a-overholde-aldersgrensen-pa-sosiale-medier/">${t("digital-veileder.seks-rad-fra-fau.seks-statlige-etater")}</a> ${t("digital-veileder.seks-rad-fra-fau.anbefaler-sammen-a-folge")}</p>
           </div>
           <div class="stabel-kort"><span class="raad-nr">3</span>
-            <h3>Lag felles kjøreregler i klassen</h3>
-            <p>Grensesetting er lettest når familiene står sammen. Avtal noen enkle regler på foreldremøtet – for eksempel meldingstider, og at ingen stenges ute av gruppene.</p>
-            <p>Ferdige forslag finner du under <a href="#/klassen">Klassen</a>.</p>
-            <p class="kilde">Kilde: <a href="https://foreldreutvalgene.no/fug/sporsmal/hva-er-et-foreldrenettverk/">Foreldreutvalget (FUG)</a> anbefaler felles kjøreregler. Effekten er lite forsket på – dette er anbefalt praksis, ikke dokumentert forskning.</p>
+            <h3>${t("digital-veileder.seks-rad-fra-fau.lag-felles-kjoreregler-i")}</h3>
+            <p>${t("digital-veileder.seks-rad-fra-fau.grensesetting-er-lettest-na")}</p>
+            <p>${t("digital-veileder.seks-rad-fra-fau.ferdige-forslag-finner-du")} <a href="#/klassen">${t("digital-veileder.seks-rad-fra-fau.klassen")}</a>.</p>
+            <p class="kilde">${t("digital-veileder.seks-rad-fra-fau.kilde")} <a href="https://foreldreutvalgene.no/fug/sporsmal/hva-er-et-foreldrenettverk/">${t("digital-veileder.seks-rad-fra-fau.foreldreutvalget-fug")}</a> ${t("digital-veileder.seks-rad-fra-fau.anbefaler-felles-kjoreregler-effekten")}</p>
           </div>
           <div class="stabel-kort"><span class="raad-nr">4</span>
-            <h3>Ha skjermfrie tider og skjermfri natt</h3>
-            <p><strong>Skjermfri natt:</strong> La mobil og nettbrett sove utenfor soverommet, på et fast ladested. Søvn er noe av det viktigste vi kan beskytte.</p>
-            <p><strong>Skjermfrie måltider</strong> gir rom for samtalene – og følg reglene selv.</p>
-            <p class="kilde">Kilde: <a href="https://www.helsedirektoratet.no/faglige-rad/skjermbruk-blant-barn-unge-og-foresatte/barn-og-unge">Helsedirektoratet</a> og <a href="https://www.helsenorge.no/psykisk-helse/skjermrad/">Helsenorge</a>. Rådet med sterkest faglig forankring – det gjelder alle aldre.</p>
+            <h3>${t("digital-veileder.seks-rad-fra-fau.ha-skjermfrie-tider-og")}</h3>
+            <p><strong>${t("digital-veileder.seks-rad-fra-fau.skjermfri-natt")}</strong> ${t("digital-veileder.seks-rad-fra-fau.la-mobil-og-nettbrett")}</p>
+            <p><strong>${t("digital-veileder.seks-rad-fra-fau.skjermfrie-ma-ltider")}</strong> ${t("digital-veileder.seks-rad-fra-fau.gir-rom-for-samtalene")}</p>
+            <p class="kilde">${t("digital-veileder.seks-rad-fra-fau.kilde")} <a href="https://www.helsedirektoratet.no/faglige-rad/skjermbruk-blant-barn-unge-og-foresatte/barn-og-unge">${t("digital-veileder.seks-rad-fra-fau.helsedirektoratet")}</a> ${t("digital-veileder.seks-rad-fra-fau.og")} <a href="https://www.helsenorge.no/psykisk-helse/skjermrad/">${t("digital-veileder.seks-rad-fra-fau.helsenorge")}</a>${t("digital-veileder.seks-rad-fra-fau.ra-det-med-sterkest")}</p>
           </div>
           <div class="stabel-kort"><span class="raad-nr">5</span>
-            <h3>Vis interesse for barnets digitale liv</h3>
-            <p>Spør om det digitale livet slik du spør om skoledagen – hva barnet spiller, ser på og ler av. Sett deg ned og se eller spill sammen innimellom.</p>
-            <p>Da kommer barnet lettere til deg når noe skjer.</p>
-            <p class="kilde">Kilde: <a href="https://www.helsedirektoratet.no/faglige-rad/skjermbruk-blant-barn-unge-og-foresatte/foresatte">Helsedirektoratet</a> og <a href="https://www.medietilsynet.no/digitale-medier/barn-og-medier/barn-og-skjermbruk-712-ar/">Medietilsynet</a>.</p>
+            <h3>${t("digital-veileder.seks-rad-fra-fau.vis-interesse-for-barnets")}</h3>
+            <p>${t("digital-veileder.seks-rad-fra-fau.spor-om-det-digitale")}</p>
+            <p>${t("digital-veileder.seks-rad-fra-fau.da-kommer-barnet-lettere")}</p>
+            <p class="kilde">${t("digital-veileder.seks-rad-fra-fau.kilde")} <a href="https://www.helsedirektoratet.no/faglige-rad/skjermbruk-blant-barn-unge-og-foresatte/foresatte">${t("digital-veileder.seks-rad-fra-fau.helsedirektoratet")}</a> ${t("digital-veileder.seks-rad-fra-fau.og")} <a href="https://www.medietilsynet.no/digitale-medier/barn-og-medier/barn-og-skjermbruk-712-ar/">${t("digital-veileder.seks-rad-fra-fau.medietilsynet")}</a>.</p>
           </div>
           <div class="stabel-kort"><span class="raad-nr">6</span>
-            <h3>Gjør det trygt å fortelle når noe går galt</h3>
-            <p>Før eller siden opplever de fleste barn noe ubehagelig på nett. Målet er at barnet kommer til deg: Møt det rolig, og takk for tilliten først.</p>
-            <p><strong>Aldri straff for å ha fortalt.</strong> Ryker telefonen, forteller barnet mindre neste gang.</p>
-            <p class="kilde">Kilde: <a href="https://www.medietilsynet.no/digitale-medier/barn-og-medier/si-ifra/">Medietilsynet</a> og <a href="https://www.bufdir.no/foreldrehverdag/ungdom/digital-hverdag/skadelig-innhold/">Bufdir</a>.</p>
+            <h3>${t("digital-veileder.seks-rad-fra-fau.gjor-det-trygt-a")}</h3>
+            <p>${t("digital-veileder.seks-rad-fra-fau.for-eller-siden-opplever")}</p>
+            <p><strong>${t("digital-veileder.seks-rad-fra-fau.aldri-straff-for-a")}</strong> ${t("digital-veileder.seks-rad-fra-fau.ryker-telefonen-forteller-barnet")}</p>
+            <p class="kilde">${t("digital-veileder.seks-rad-fra-fau.kilde")} <a href="https://www.medietilsynet.no/digitale-medier/barn-og-medier/si-ifra/">${t("digital-veileder.seks-rad-fra-fau.medietilsynet")}</a> ${t("digital-veileder.seks-rad-fra-fau.og")} <a href="https://www.bufdir.no/foreldrehverdag/ungdom/digital-hverdag/skadelig-innhold/">${t("digital-veileder.seks-rad-fra-fau.bufdir")}</a>.</p>
           </div>
         </div>
-        <p>Lest et råd? Da er du klar for testen.</p><a class="knapp" href="#/tester">Ta aldersgrense-testen</a>
+        <p>${t("digital-veileder.seks-rad-fra-fau.lest-et-ra-d")}</p><a class="knapp" href="#/tester">${t("digital-veileder.seks-rad-fra-fau.ta-aldersgrense-testen")}</a>
       `
     },
     {
       id: "hva-gjelder-pa-skolen",
       ikon: "ik-bok",
-      heading: "Hva gjelder på skolen?",
+      heading: t("digital-veileder.hva-gjelder-pa-skolen.hva-gjelder-pa-skolen"),
       body_html: `
         <ul class="tre-punkt">
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-mobil"/></svg></span><strong>Mobilfri skole</strong><span>Også smartklokker, hele skoletiden</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-mobil"/></svg></span><strong>${t("digital-veileder.hva-gjelder-pa-skolen.mobilfri-skole")}</strong><span>${t("digital-veileder.hva-gjelder-pa-skolen.ogsa-smartklokker-hele-skoletiden")}</span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-bok"/></svg></span><strong>Kommunens regler</strong><span><a href="https://lovdata.no/dokument/LF/forskrift/2024-05-29-1902">§ 8 i skolereglene</a></span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-bok"/></svg></span><strong>${t("digital-veileder.hva-gjelder-pa-skolen.kommunens-regler")}</strong><span><a href="https://lovdata.no/dokument/LF/forskrift/2024-05-29-1902">${t("digital-veileder.hva-gjelder-pa-skolen.8-i-skolereglene")}</a></span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-hjerte"/></svg></span><strong>Fritiden er vår</strong><span>Der setter foreldre rammene sammen</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-hjerte"/></svg></span><strong>${t("digital-veileder.hva-gjelder-pa-skolen.fritiden-er-va-r")}</strong><span>${t("digital-veileder.hva-gjelder-pa-skolen.der-setter-foreldre-rammene")}</span>
           </li>
         </ul>
-        <p class="tp-setning">Skolen informerer om rutiner og unntak – se <a href="https://www.minskole.no/hellemyr/Underside/21375">skolereglene</a>.</p>
+        <p class="tp-setning">${t("digital-veileder.hva-gjelder-pa-skolen.skolen-informerer-om-rutiner")} <a href="https://www.minskole.no/hellemyr/Underside/21375">${t("digital-veileder.hva-gjelder-pa-skolen.skolereglene")}</a>.</p>
       `
     },
     {
       id: "du-er-i-godt-selskap",
       ikon: "ik-folk",
-      heading: "Du er i godt selskap",
+      heading: t("digital-veileder.du-er-i-godt-selskap.du-er-i-godt"),
       body_html: `
         <div class="statrekke">
-          <div class="stat"><strong>87&nbsp;%</strong><span>av 9–10-åringer har egen mobil – ned fra 93&nbsp;% i 2024</span>
+          <div class="stat"><strong>87&nbsp;%</strong><span>${t("digital-veileder.du-er-i-godt-selskap.av-9-10-a")}</span>
           </div>
-          <div class="stat"><strong>800+</strong><span>skoler i nettverket Smarttelefonfri barndom</span>
+          <div class="stat"><strong>800+</strong><span>${t("digital-veileder.du-er-i-godt-selskap.skoler-i-nettverket-smarttelefonfri")}</span>
           </div>
         </div>
-        <p>På Sjøstrand skole vedtok foreldrene å vente sammen.</p>
-        <p class="kilde">Kilde: <a href="https://www.nrk.no/sorlandet/tiltakene-hjelper_-_-faerre-smarttelefoner-blant-elevene-1.18011646">NRK Sørlandet</a> (08.09.2026, med tall fra Medietilsynet, «Barn og medier 2026»).</p>
+        <p>${t("digital-veileder.du-er-i-godt-selskap.pa-sjostrand-skole-vedtok")}</p>
+        <p class="kilde">${t("digital-veileder.du-er-i-godt-selskap.kilde")} <a href="https://www.nrk.no/sorlandet/tiltakene-hjelper_-_-faerre-smarttelefoner-blant-elevene-1.18011646">${t("digital-veileder.du-er-i-godt-selskap.nrk-sorlandet")}</a> ${t("digital-veileder.du-er-i-godt-selskap.08-09-2026-med")}</p>
       `
     },
     {
       id: "fa-hjelp-hvis-noe-har-skjedd-pa-nett",
       ikon: "ik-livboye",
-      heading: "Få hjelp hvis noe har skjedd på nett",
+      heading: t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.fa-hjelp-hvis-noe"),
       body_html: `
         <ul class="tre-punkt">
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-livboye"/></svg></span><strong>116 111</strong><span>Alarmtelefonen, døgnåpen – <a href="https://www.116111.no">chat</a></span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-livboye"/></svg></span><strong>116 111</strong><span>${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.alarmtelefonen-dogna-pen-telefon")} <a href="https://www.116111.no">${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.chat")}</a>.</span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-boble"/></svg></span><strong>800 33 321</strong><span>Kors på halsen, anonymt – <a href="https://www.korspahalsen.no">chat</a></span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-boble"/></svg></span><strong>800 33 321</strong><span>${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.kors-pa-halsen-anonymt")} <a href="https://www.korspahalsen.no">${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.chat")}</a></span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-avtale"/></svg></span><strong>02800</strong><span>Politiet. Akutt: ring 112</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-avtale"/></svg></span><strong>02800</strong><span>${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.politiet-akutt-ring-112")}</span>
           </li>
         </ul>
-        <p class="tp-setning">Bilder delt uten samtykke? Få hjelp på <a href="https://slettmeg.no">slettmeg.no</a>.</p>
+        <p class="tp-setning">${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.bilder-delt-uten-samtykke")} <a href="https://slettmeg.no">${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.slettmeg-no")}</a>.</p>
       `
     },
     {
       id: "vi-er-ikke-alene",
       ikon: "ik-folk",
-      heading: "Vi er ikke alene",
+      heading: t("digital-veileder.vi-er-ikke-alene.vi-er-ikke-alene"),
       body_html: `
         <ul>
-          <li><strong>Sjøstrand skole i Kristiansand gikk foran.</strong> FAU og samarbeidsutvalget der vedtok en egen digital veileder våren 2024, og rektor melder om merkbart færre smarttelefoner.</li>
-          <li><strong>Over 800 skoler er med.</strong> Nettverket Smarttelefonfri barndom samler rundt 250 000 elever (september 2026).</li>
-          <li><strong>Forskningen peker samme vei.</strong> En NHH-studie fant at mobilforbud i ungdomsskolen ga bedre karakterer og mindre mobbing.</li>
+          <li><strong>${t("digital-veileder.vi-er-ikke-alene.sjostrand-skole-i-kristiansand")}</strong> ${t("digital-veileder.vi-er-ikke-alene.fau-og-samarbeidsutvalget-der")}</li>
+          <li><strong>${t("digital-veileder.vi-er-ikke-alene.over-800-skoler-er")}</strong> ${t("digital-veileder.vi-er-ikke-alene.nettverket-smarttelefonfri-barndom-samler")}</li>
+          <li><strong>${t("digital-veileder.vi-er-ikke-alene.forskningen-peker-samme-vei")}</strong> ${t("digital-veileder.vi-er-ikke-alene.en-nhh-studie-fant")}</li>
         </ul>
-        <p class="kilde">Kilder: <a href="https://www.minskole.no/DynamicContent/Documents/866-Sjostrand-Digital-veileder-for-Sj%C3%B8strand-skole---s-03b89df1-5836.pdf">Sjøstrand skoles digitale veileder</a> (2024), <a href="https://www.nrk.no/sorlandet/tiltakene-hjelper_-_-faerre-smarttelefoner-blant-elevene-1.18011646">NRK Sørlandet</a> (08.09.2026, med tall fra Medietilsynet) og <a href="https://www.nhh.no/nhh-bulletin/artikkelarkiv/2024/februar/mobilen-skal-ut-av-klasserommene/">NHH Bulletin</a> (2024).</p>
-        <p>Dette er andre skolers vedtak – Hellemyr har ikke vedtatt noe ennå.</p>
+        <p class="kilde">${t("digital-veileder.vi-er-ikke-alene.kilder")} <a href="https://www.minskole.no/DynamicContent/Documents/866-Sjostrand-Digital-veileder-for-Sj%C3%B8strand-skole---s-03b89df1-5836.pdf">${t("digital-veileder.vi-er-ikke-alene.sjostrand-skoles-digitale-veileder")} · ${t("felles.pdf-sprak")}</a> (2024), <a href="https://www.nrk.no/sorlandet/tiltakene-hjelper_-_-faerre-smarttelefoner-blant-elevene-1.18011646">${t("digital-veileder.vi-er-ikke-alene.nrk-sorlandet")}</a> ${t("digital-veileder.vi-er-ikke-alene.08-09-2026-med")} <a href="https://www.nhh.no/nhh-bulletin/artikkelarkiv/2024/februar/mobilen-skal-ut-av-klasserommene/">${t("digital-veileder.vi-er-ikke-alene.nhh-bulletin")}</a> (2024).</p>
+        <p>${t("digital-veileder.vi-er-ikke-alene.dette-er-andre-skolers")}</p>
       `
     },
     {
       id: "dokumenter-om-smarttelefon",
       ikon: "ik-bok",
-      heading: "Dokumenter om smarttelefon",
+      heading: t("digital-veileder.dokumenter-om-smarttelefon.dokumenter-om-smarttelefon"),
       body_html: `
-        <p>Skriv du kan laste ned, skrive ut eller dele i klassens Spond-gruppe.</p>
+        <p>${t("digital-veileder.dokumenter-om-smarttelefon.skriv-du-kan-laste")}</p>
         <ul class="dokliste">
-          <li><a href="${ressurs("dokumenter/smarttelefon-i-barneskolen.pdf")}"><strong>Smarttelefon i barneskolen</strong><span>Brev fra rektor og FAU til alle foresatte, oktober 2026 · PDF, 61 kB</span></a>
+          <li><a href="${dokument("smarttelefon")}"><strong>${t("digital-veileder.dokumenter-om-smarttelefon.smarttelefon-i-barneskolen")}</strong><span>${t("digital-veileder.dokumenter-om-smarttelefon.brev-fra-rektor-og")} · ${t("felles.pdf-sprak")}</span></a>
           </li>
-          <li><a href="${ressurs("dokumenter/info-og-valg-om-smarttelefonfri-klasse.pdf")}"><strong>Info og valg om smarttelefonfri klasse</strong><span>Informasjon og avstemmingsskjema for klassen · PDF, 143 kB</span></a>
+          <li><a href="${dokument("klassevalg")}"><strong>${t("digital-veileder.dokumenter-om-smarttelefon.info-og-valg-om")}</strong><span>${t("digital-veileder.dokumenter-om-smarttelefon.informasjon-og-avstemmingsskjema-for")} · ${t("felles.pdf-sprak")}</span></a>
           </li>
         </ul>
       `
@@ -135,26 +133,26 @@ export default {
     {
       id: "kilder",
       ikon: "ik-bok",
-      heading: "Kilder",
+      heading: t("digital-veileder.kilder.kilder"),
       body_html: `
-        <p class="kilde">Faktaene på denne siden er kontrollert mot kildene under 9. september 2026. Aldersgrenser, vilkår og regelverk endrer seg – FAU går gjennom siden ved hver skolestart.</p>
+        <p class="kilde">${t("digital-veileder.kilder.faktaene-pa-denne-siden")}</p>
         <ul class="kilde">
-          <li><a href="https://www.medietilsynet.no/fakta/rapporter/barn-og-medier/2026/barn-og-medier-26/">Medietilsynet: Barn og medier 2026</a>
+          <li><a href="https://www.medietilsynet.no/fakta/rapporter/barn-og-medier/2026/barn-og-medier-26/">${t("digital-veileder.kilder.medietilsynet-barn-og-medier")}</a>
           </li>
-          <li><a href="https://www.medietilsynet.no/digitale-medier/barn-og-medier/sosiale-medier/">Medietilsynet: foreldretips om sosiale medier</a>
+          <li><a href="https://www.medietilsynet.no/digitale-medier/barn-og-medier/sosiale-medier/">${t("digital-veileder.kilder.medietilsynet-foreldretips-om-sosiale")}</a>
           </li>
-          <li><a href="https://pegi.info">PEGI: aldersmerking av spill</a>
+          <li><a href="https://pegi.info">${t("digital-veileder.kilder.pegi-aldersmerking-av-spill")}</a>
           </li>
-          <li><a href="https://www.helsedirektoratet.no/faglige-rad/skjermbruk-blant-barn-unge-og-foresatte">Helsedirektoratet: råd om skjermbruk</a>
+          <li><a href="https://www.helsedirektoratet.no/faglige-rad/skjermbruk-blant-barn-unge-og-foresatte">${t("digital-veileder.kilder.helsedirektoratet-ra-d-om")}</a>
           </li>
-          <li><a href="https://www.udir.no/regelverk-og-tilsyn/skole-og-opplaring/anbefalinger-for-mobilbruk-og-smartklokker-i-skolen/anbefalinger/">Udir: anbefaling om mobilbruk i skolen</a>
+          <li><a href="https://www.udir.no/regelverk-og-tilsyn/skole-og-opplaring/anbefalinger-for-mobilbruk-og-smartklokker-i-skolen/anbefalinger/">${t("digital-veileder.kilder.udir-anbefaling-om-mobilbruk")}</a>
           </li>
-          <li><a href="https://lovdata.no/dokument/LF/forskrift/2024-05-29-1902">Forskrift om skoleregler, Kristiansand kommune</a>
+          <li><a href="https://lovdata.no/dokument/LF/forskrift/2024-05-29-1902">${t("digital-veileder.kilder.forskrift-om-skoleregler-kristiansand")}</a>
           </li>
         </ul>
-        <p>FAUs veileder «Sammen om en trygg digital hverdag» er fortsatt under arbeid. Innholdet legges ut her på siden, del for del, etter hvert som det blir klart.</p>
-        <p>Til nedlasting nå: <a href="${ressurs("dokumenter/smarttelefon-i-barneskolen.pdf")}">Smarttelefon i barneskolen</a> (PDF, 61 kB) og <a href="${ressurs("dokumenter/info-og-valg-om-smarttelefonfri-klasse.pdf")}">Info og valg om smarttelefonfri klasse</a> (PDF, 143 kB).</p>
+        <p>${t("digital-veileder.kilder.faus-veileder-sammen-om")}</p>
+        <p>${t("digital-veileder.kilder.til-nedlasting-na")} <a href="${dokument("smarttelefon")}">${t("digital-veileder.kilder.smarttelefon-i-barneskolen")} · ${t("felles.pdf-sprak")}</a> ${t("digital-veileder.kilder.og")} <a href="${dokument("klassevalg")}">${t("digital-veileder.kilder.info-og-valg-om")} · ${t("felles.pdf-sprak")}</a>.</p>
       `
     }
   ]
-};
+});

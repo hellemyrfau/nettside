@@ -1,5 +1,7 @@
 import { ikonSvg } from "./ikoner.js";
-import { ankerFraHash, currentSlug, seksjonsRute } from "./ruter.js";
+import { lesRute, routeFor } from "./ruter.js";
+
+import { htmlTekst } from "./sprak.js";
 
 export function startRulling({ main, hero, reduserBevegelse }) {
   const skinne = document.getElementById("skinne");
@@ -12,14 +14,14 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     const topp = mal.getBoundingClientRect().top + window.scrollY - (document.querySelector("header.site").offsetHeight + 8);
     window.scrollTo({ top: topp, behavior: myk && !reduserBevegelse ? "smooth" : "auto" });
   }
-  function byggSkinne(slug) {
+  function byggSkinne(slug, sprak) {
     const seksjoner = [...main.querySelectorAll("section.sek[id]")];
     skinne.innerHTML = seksjoner.map(sek => {
       const h2 = sek.querySelector("h2");
       const bruk = h2.querySelector("svg use");
       const ikon = bruk ? bruk.getAttribute("href").slice(1) : "ik-sol";
-      const navn = h2.textContent.replaceAll("\u00AD", "").trim();
-      return '<a href="' + seksjonsRute(slug, sek.id) + '" data-anker="' + sek.id + '" aria-label="' + navn + '" title="' + navn + '">' + ikonSvg(ikon) + '<span class="skinne-navn">' + navn + "</span></a>";
+      const navn = htmlTekst(h2.textContent.replaceAll("\u00AD", "").trim());
+      return '<a href="' + routeFor(slug, sprak, sek.id) + '" data-anker="' + sek.id + '" aria-label="' + navn + '" title="' + navn + '">' + ikonSvg(ikon) + '<span class="skinne-navn">' + navn + "</span></a>";
     }).join("");
     skinneLenker = [...skinne.querySelectorAll("a")];
     skinne.hidden = skinneLenker.length < 2;
@@ -44,25 +46,14 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.target && a.target !== "_self") return;
 
-    if (a.hash === "#/" && a.hash === location.hash && a.closest("#foot-nav")) {
+    const rute = lesRute(a.hash);
+    if (a.hash === location.hash && rute.anker) {
+      e.preventDefault();
+      gaaTilSeksjon(rute.anker, true);
+    } else if (a.hash === location.hash && rute.slug === "hjem" && a.closest("#foot-nav")) {
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: reduserBevegelse ? "auto" : "smooth" });
-      return;
     }
-
-    // Lenker til samme hash utløser ikke en ny hashchange-hendelse.
-    const gjeldendeAnker = ankerFraHash();
-    if (a.hash === location.hash && gjeldendeAnker) {
-      e.preventDefault();
-      gaaTilSeksjon(gjeldendeAnker, true);
-      return;
-    }
-    if (!a.dataset.anker) return;
-    const [, malSlug] = a.getAttribute("href").match(/^#\/([^/]*)/) || [];
-    if (malSlug && malSlug !== currentSlug()) return;
-    e.preventDefault();
-    try { history.replaceState(null, "", a.getAttribute("href")); } catch (err) {}
-    gaaTilSeksjon(a.dataset.anker, true);
   });
 
   let uavslorte = [];

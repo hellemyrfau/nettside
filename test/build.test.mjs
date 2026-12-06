@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve, dirname, relative } from 'node:path';
-import { moter, moteSlutt, moteStart, moteTidssone } from '../fau-nettside/assets/nettside/innhold/motedata.js';
+import { kalenderfil, moter, moteSlutt, moteStart, moteTidssone } from '../fau-nettside/assets/nettside/innhold/motedata.js';
 
 const root = resolve(import.meta.dirname, '..');
 const runBuild = (args = [], extra = {}) => spawnSync(process.execPath, ['scripts/build.mjs', ...args], {
@@ -44,8 +44,9 @@ async function sjekkNettsidemoduler(basePath) {
   }
 }
 
-async function sjekkMoteKalender() {
-  const ics = await read('dist/moter.ics');
+async function sjekkMoteKalender(sprak) {
+  const ics = await read('dist/' + kalenderfil(sprak));
+  if (sprak !== 'nb') assert.ok(ics.includes('https://hellemyrfau.no/#/' + sprak));
   for (const line of ics.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);
   const oslo = new Intl.DateTimeFormat('sv-SE', {
     timeZone: moteTidssone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
@@ -74,7 +75,7 @@ test('bygg publiserer bare offentlige filer og isolerer forhåndsvisninger', asy
   for (const name of ['index.html', 'moter.ics', 'dokumenter/smarttelefon-i-barneskolen.pdf', 'fonts/sofia-sans-var.woff2', 'admin/index.html', 'assets/api.js', '.nojekyll']) {
     assert.ok((await readFile(resolve(root, 'dist', name))).length >= 0);
   }
-  await sjekkMoteKalender();
+  for (const sprak of ['nb', 'en', 'ar', 'so']) await sjekkMoteKalender(sprak);
   assert.equal(runBuild(['--production']).status, 1);
   assert.equal(runBuild(['--production'], { PUBLIC_API_BASE: 'http://unsafe.test', PUBLIC_TURNSTILE_SITE_KEY: 'public-key' }).status, 1);
   assert.equal(runBuild(['--production'], { PUBLIC_API_BASE: 'https://user:password@api.test', PUBLIC_TURNSTILE_SITE_KEY: 'public-key' }).status, 1);

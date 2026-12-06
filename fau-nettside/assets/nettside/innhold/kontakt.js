@@ -1,59 +1,64 @@
-export default {
+import { moteSeksjon } from "./motedata.js";
+
+const skoletelefon = "38 01 98 00";
+const skoleepost = "post.hellemyr.skole@kristiansand.kommune.no";
+
+export default t => ({
   slug: "kontakt",
-  meny: "Kontakt",
-  title: "Ta kontakt",
-  etikett: "Kontakt",
+  meny: t("kontakt.side.kontakt"),
+  title: t("kontakt.side.ta-kontakt"),
+  etikett: t("kontakt.side.kontakt"),
   intro_html: `
-    <p>Velg det som passer: en sak til FAU, eller noe som gjelder skolen.</p>
+    <p>${t("kontakt.side.velg-det-som-passer")}</p>
   `,
   sections: [
     {
       id: "hva-gjelder-det",
-      heading: "Hva gjelder det?",
+      heading: t("kontakt.hva-gjelder-det.hva-gjelder-det"),
       body_html: `
-        <div class="valgkort"><button type="button" class="valg" data-sak><span class="valg-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-boble"/></svg></span><strong>Meld inn en sak til FAU</strong><span>Idéer, bekymringer og innspill om skolemiljø, skjerm, skolegården og arrangementer. Tre korte steg – anonymt hvis du vil.</span><em>Trykk her for å melde inn en sak →</em></button><a class="valg" href="https://www.minskole.no/hellemyr/Underside/18583"><span class="valg-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-konvolutt"/></svg></span><strong>Kontakt skolen</strong><span>Fravær, permisjon, enkeltelever og formelle klager går til skolen ved rektor. Telefon 38&nbsp;01&nbsp;98&nbsp;00 · post.hellemyr.skole@kristiansand.kommune.no</span><em>Se hvem du kontakter på skolen →</em></a>
+        <div class="valgkort"><button type="button" class="valg" data-sak><span class="valg-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-boble"/></svg></span><strong>${t("felles.meld-sak")}</strong><span>${t("kontakt.hva-gjelder-det.ide-er-bekymringer-og")}</span><em>${t("kontakt.hva-gjelder-det.trykk-her-for-a")}</em></button><a class="valg" href="https://www.minskole.no/hellemyr/Underside/18583"><span class="valg-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-konvolutt"/></svg></span><strong>${t("kontakt.hva-gjelder-det.kontakt-skolen")}</strong><span>${t("kontakt.hva-gjelder-det.fravaer-permisjon-enkeltelever-og", skoletelefon, skoleepost)}</span><em>${t("kontakt.hva-gjelder-det.se-hvem-du-kontakter")}</em></a>
         </div>
       `
     },
     {
       id: "slik-gar-saken-din-videre",
       ikon: "ik-kompass",
-      heading: "Slik går saken din videre",
+      heading: t("kontakt.slik-gar-saken-din-videre.slik-ga-r-saken"),
       body_html: `
         <div class="stabel">
           <div class="stabel-kort"><span class="raad-nr">1</span>
-            <h3>Du sender</h3>
-            <p>Tre korte steg. Navn og e-post er valgfritt.</p>
+            <h3>${t("kontakt.slik-gar-saken-din-videre.du-sender")}</h3>
+            <p>${t("kontakt.slik-gar-saken-din-videre.tre-korte-steg-navn")}</p>
           </div>
           <div class="stabel-kort"><span class="raad-nr">2</span>
-            <h3>FAU leser saken</h3>
-            <p>FAU-representantene leser alle saker som kommer inn.</p>
+            <h3>${t("kontakt.slik-gar-saken-din-videre.fau-leser-saken")}</h3>
+            <p>${t("kontakt.slik-gar-saken-din-videre.fau-representantene-leser-alle")}</p>
           </div>
           <div class="stabel-kort"><span class="raad-nr">3</span>
-            <h3>Saken tas opp</h3>
-            <p>På neste FAU-møte – eller videre til rektor eller <a href="https://www.minskole.no/hellemyr/Underside/20327">samarbeidsutvalget</a> hvis det trengs.</p>
+            <h3>${t("kontakt.slik-gar-saken-din-videre.saken-tas-opp")}</h3>
+            <p>${t("kontakt.slik-gar-saken-din-videre.pa-neste-fau-mote")} <a href="https://www.minskole.no/hellemyr/Underside/20327">${t("kontakt.slik-gar-saken-din-videre.samarbeidsutvalget")}</a> ${t("kontakt.slik-gar-saken-din-videre.hvis-det-trengs")}</p>
           </div>
           <div class="stabel-kort"><span class="raad-nr">4</span>
-            <h3>Ved behov tar vi kontakt</h3>
-            <p>Har du lagt igjen e-post, kan FAU ta kontakt med deg om saken.</p>
+            <h3>${t("kontakt.slik-gar-saken-din-videre.ved-behov-tar-vi")}</h3>
+            <p>${t("kontakt.slik-gar-saken-din-videre.har-du-lagt-igjen")}</p>
           </div>
         </div>
       `
     },
     {
       id: "andre-mater-a-na-fau-pa",
-      heading: "Andre måter å nå FAU på",
+      heading: t("kontakt.andre-mater-a-na-fau-pa.andre-ma-ter-a"),
       body_html: `
         <ul class="tre-punkt">
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-folk"/></svg></span><strong>Klassekontakten</strong><span>Saken går videre til FAU</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-folk"/></svg></span><strong>${t("kontakt.andre-mater-a-na-fau-pa.klassekontakten")}</strong><span>${t("kontakt.andre-mater-a-na-fau-pa.saken-ga-r-videre")}</span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-boble"/></svg></span><strong>Spond</strong><span>Klassens egen foreldregruppe</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-boble"/></svg></span><strong>${t("kontakt.andre-mater-a-na-fau-pa.spond")}</strong><span>${t("kontakt.andre-mater-a-na-fau-pa.klassens-egen-foreldregruppe")}</span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-kalender"/></svg></span><strong>FAU-møtene</strong><span><a href="#/hjem/fau-moter-2026-2027">Se møteplanen</a></span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-kalender"/></svg></span><strong>${t("kontakt.andre-mater-a-na-fau-pa.fau-motene")}</strong><span><a href="#/hjem/${moteSeksjon}">${t("kontakt.andre-mater-a-na-fau-pa.se-moteplanen")}</a></span>
           </li>
         </ul>
-        <p class="tp-setning">Skolens egen kanal til hjemmene er Flyt Foresatt-appen.</p>
+        <p class="tp-setning">${t("kontakt.andre-mater-a-na-fau-pa.skolens-egen-kanal-til")}</p>
       `
     }
   ]
-};
+});

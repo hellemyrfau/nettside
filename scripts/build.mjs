@@ -3,6 +3,9 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { lagMoteKalender } from "./kalender.mjs";
+import { kontrollerTekster } from "./tekster.mjs";
+import { kalenderfil } from "../fau-nettside/assets/nettside/innhold/motedata.js";
+import { sprakvalg } from "../fau-nettside/assets/nettside/sprakvalg.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
@@ -24,10 +27,7 @@ function sistOppdatert() {
   const kalenderdato = new Intl.DateTimeFormat("sv-SE", {
     timeZone, year: "numeric", month: "2-digit", day: "2-digit"
   }).format(dato);
-  const visningsdato = new Intl.DateTimeFormat("nb-NO", {
-    timeZone, year: "numeric", month: "long", day: "numeric"
-  }).format(dato);
-  return `<span class="foot-dato">Sist oppdatert <time datetime="${kalenderdato}">${visningsdato}</time></span>`;
+  return `<span class="foot-dato"><time datetime="${kalenderdato}"></time></span>`;
 }
 
 const production = process.argv.includes("--production");
@@ -50,21 +50,23 @@ if (remoteApi) {
     throw new Error("Turnstile-testnøkler er ikke tillatt i eksterne API-bygg.");
   }
 }
+const lokaliserteMaler = await kontrollerTekster(resolve(root, "fau-nettside"));
 const site = resolve(root, "dist");
 const publicFiles = [
-  "index.html", "404.html", "takk.html", "qr-ukeplan.html", "robots.txt", "sitemap.xml",
+  "qr-ukeplan.html", "robots.txt", "sitemap.xml",
   "dokumenter", "fonts", "favicon.ico", "favicon.svg", "apple-touch-icon.png", "og-bilde.png", "hellemyr-ikon.svg"
 ];
 await rm(site, { recursive: true, force: true });
 await mkdir(site, { recursive: true });
 for (const name of publicFiles) await cp(resolve(root, "fau-nettside", name), resolve(site, name), { recursive: true });
+for (const [navn, html] of Object.entries(lokaliserteMaler)) await writeFile(resolve(site, navn), html);
 await cp(resolve(root, "fau-admin/admin"), resolve(site, "admin"), { recursive: true });
 await cp(resolve(root, "shared"), resolve(site, "assets"), { recursive: true });
 await cp(resolve(root, "fau-nettside/assets/nettside"), resolve(site, "assets/nettside"), { recursive: true });
-await writeFile(resolve(site, "moter.ics"), lagMoteKalender());
+for (const sprak of Object.keys(sprakvalg)) await writeFile(resolve(site, kalenderfil(sprak)), lagMoteKalender(sprak));
 if (basePath !== "/") {
   // Bare nettstedsressurser skrives om; API-stier og hash-ruter beholdes.
-  for (const name of [...publicFiles.filter(name => name.endsWith(".html")), "admin/index.html"]) {
+  for (const name of [...Object.keys(lokaliserteMaler), ...publicFiles.filter(name => name.endsWith(".html")), "admin/index.html"]) {
     const path = resolve(site, name);
     const html = (await readFile(path, "utf8"))
       .replace(/(["'(])\/(?=(?:assets|fonts|dokumenter)\/|(?:favicon\.(?:ico|svg)|apple-touch-icon\.png|hellemyr-ikon\.svg|moter\.ics|og-bilde\.png)\b)/g, `$1${basePath}`)

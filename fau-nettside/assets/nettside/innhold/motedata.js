@@ -14,3 +14,7 @@ export const moter = [
   { dato: "2027-04-19" },
   { dato: "2027-05-31" }
 ];
+
+export function kalenderfil(sprak) {
+  return sprak === "nb" ? "moter.ics" : `moter-${sprak}.ics`;
+}
