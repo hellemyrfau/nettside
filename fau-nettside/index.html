@@ -54,9 +54,6 @@
     --eng: #5a9151;
     --fjord: #4a7fa5;
     --line: #e8e1cf;
-    --fyll-bg: #fdf3d7;
-    --fyll-border: #d9a62e;
-    --fyll-ink: #6b5210;
     --focus: #7c4368;
     --shadow: 0 1px 2px rgba(20,40,30,.04), 0 8px 22px rgba(20,40,30,.05);
     /* heroscenen */
@@ -89,65 +86,6 @@
     --band-salvie: #ecf3ee;
     --shadow: 0 1px 2px rgba(44, 24, 34, .05), 0 8px 22px rgba(44, 24, 34, .06);
   }
-  @media not all {
-    :root:not([data-theme="light"]) {
-      --bg: #111a15;
-      --surface: #1a2420;
-      --surface-2: #212e27;
-      --ink: #e6ece7;
-      --ink-soft: #a3b4aa;
-      --rose-deep: #eba3ab;
-      --gul-deep: #e8cb84;
-      --gran: #7cc4a4;
-      --gran-deep: #0e2019;
-      --gran-contrast: #e9f3ec;
-      --gran-tekst: #7cc4a4;
-      --lyng: #cf8fb6;
-      --lyng-deep: #e3b3d0;
-      --eng-deep: #8bc180;
-      --fjord-deep: #7fabce;
-      --logo-rose: #e28a92;
-      --logo-gul: #f0c96c;
-      --logo-krem: #f6eedb;
-      --sol: #e8a558;
-      --sol-deep: #f0bc7d;
-      --eng: #8bc180;
-      --fjord: #7fabce;
-      --line: #2c3a33;
-      --fyll-bg: #352c12;
-      --fyll-border: #c9a23f;
-      --fyll-ink: #ead79b;
-      --focus: #cf8fb6;
-      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
-      --himmel-topp: #17283a;
-      --himmel-bunn: #1d3229;
-      --sol-skive: #e8d9a8;
-      --aas-fjern: #2b4a3c;
-      --aas-naer: #275242;
-      --myr: #1f4534;
-      --myr-front: #183a2a;
-      --sti: #8f9c7f;
-      --lyngdott: #a56b8e;
-      --skole-vegg: #cfc6ae;
-      --skole-tak: #8f4434;
-      --bg: #1c171d;
-      --surface: #262028;
-      --surface-2: #2e2730;
-      --ink: #f3ebe8;
-      --ink-soft: #b9adb3;
-      --line: #3a3139;
-      --hoved: #f0a0aa;
-      --hoved-tekst: #f7c3c9;
-      --natt: #120e13;
-      --natt-tekst: #fbefe9;
-      --band-krem: #1c171d;
-      --band-hvit: #221c23;
-      --band-rosa: #2b1d25;
-      --band-gul: #2a2419;
-      --band-salvie: #1a231e;
-      color-scheme: dark;
-    }
-  }
   :root[data-theme="dark"] {
     --bg: #111a15;
     --surface: #1a2420;
@@ -172,9 +110,6 @@
     --eng: #8bc180;
     --fjord: #7fabce;
     --line: #2c3a33;
-    --fyll-bg: #352c12;
-    --fyll-border: #c9a23f;
-    --fyll-ink: #ead79b;
     --focus: #cf8fb6;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
     --himmel-topp: #17283a;
@@ -231,14 +166,6 @@
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
   .skip-link { position: absolute; left: -9999px; top: 0; z-index: 200; background: var(--surface); color: var(--ink); padding: .6rem 1rem; border-radius: 0 0 8px 0; }
   .skip-link:focus { left: 0; }
-
-  /* ---- Utkastbanner (fjernes før publisering) ---- */
-  .utkast-banner {
-    background: var(--fyll-bg); color: var(--fyll-ink);
-    border-bottom: 1px solid var(--fyll-border);
-    font-size: .85rem; text-align: center; padding: .45rem 1rem;
-    position: relative; z-index: 60;
-  }
 
   /* ---- Topplinje ---- */
   header.site { position: sticky; top: 0; z-index: 50; background: var(--natt); color: var(--natt-tekst); box-shadow: 0 6px 24px rgba(30, 14, 26, .18); }
@@ -350,18 +277,15 @@
     border-bottom: 0; transform: skewX(-18deg);
   }
   :root[data-theme="dark"] .hero-boble { color: #2a1620; }
-  @media not all { :root:not([data-theme="light"]) .hero-boble { color: #2a1620; } }
   @keyframes boble-inn { from { transform: rotate(-2deg) scale(.8) translateY(10px); } to { transform: rotate(-2deg) scale(1) translateY(0); } }
   .motto { font-family: "Sofia Sans", sans-serif; font-weight: 860; font-size: clamp(1.7rem, 6.4vw, 3.1rem); line-height: 1.14; letter-spacing: -0.02em; margin: 0; }
   .motto span { display: block; animation: motto-inn .7s cubic-bezier(.2,.7,.3,1) both; }
   .motto .m1 { color: var(--natt); animation-delay: .7s; }
   .motto .m2 { color: var(--rose-deep); animation-delay: 1.05s; }
   :root[data-theme="dark"] .motto .m1 { color: var(--natt-tekst); }
-  @media not all { :root:not([data-theme="light"]) .motto .m1 { color: var(--natt-tekst); } }
   @keyframes motto-inn { from { transform: translateY(14px); } }
   .hero-under { font-size: clamp(.95rem, 2.6vw, 1.1rem); font-weight: 600; color: var(--natt); margin-top: .95rem; background: color-mix(in srgb, var(--surface) 70%, transparent); padding: .2rem .8rem; border-radius: 99px; }
   :root[data-theme="dark"] .hero-under { color: var(--natt-tekst); background: color-mix(in srgb, var(--natt) 70%, transparent); }
-  @media not all { :root:not([data-theme="light"]) .hero-under { color: var(--natt-tekst); background: color-mix(in srgb, var(--natt) 70%, transparent); } }
 
   .bolge { display: block; width: 100%; height: 34px; margin-top: -1px; color: var(--myr-front); }
   .bolge.snudd { transform: scaleY(-1); }
@@ -477,7 +401,6 @@
     transition: transform .2s cubic-bezier(.3,1.6,.5,1);
   }
   :root[data-theme="dark"] .raad-nr { color: #2a1620; }
-  @media not all { :root:not([data-theme="light"]) .raad-nr { color: #2a1620; } }
   details.raad:hover .raad-nr { transform: scale(1.08); }
   @keyframes puls {
     0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--raadfarge, var(--hoved)) 38%, transparent); }
@@ -503,7 +426,6 @@
   .quiz-alt button.feil { background: var(--surface-2); border-color: var(--line); color: var(--ink-soft); text-decoration: line-through; opacity: 1; }
   .mobiltest .quiz-alt button.valgt { background: var(--accent-deep, var(--lyng-deep)); border-color: var(--accent-deep, var(--lyng-deep)); color: #fff; opacity: 1; }
   :root[data-theme="dark"] .mobiltest .quiz-alt button.valgt { color: #2a1620; }
-  @media not all { :root:not([data-theme="light"]) .mobiltest .quiz-alt button.valgt { color: #2a1620; } }
   .quiz-svar { margin: 0 0 .5rem; font-size: .96rem; }
   .quiz-svar strong { color: var(--accent-deep, var(--lyng-deep)); }
   .quiz-meta { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: .88rem; color: var(--ink-soft); }
@@ -533,20 +455,10 @@
     color: #fff; font-family: "Sofia Sans", sans-serif; font-weight: 750; font-size: 1.15rem;
   }
   :root[data-theme="dark"] .kort-bak { color: #1a1218; }
-  @media not all { :root:not([data-theme="light"]) .kort-bak { color: #1a1218; } }
   .kort-front { background: var(--surface); border: 2px solid var(--hoved); transform: rotateY(180deg); }
   .kort-front .display { color: var(--hoved-tekst); font-size: 1.02rem; font-weight: 700; margin: 0; }
   .kort-front p { margin: 0; font-size: .98rem; }
   .kort-teller { font-size: .82rem; color: var(--ink-soft); margin-top: .5rem; }
-
-  /* ---- Org-kart ---- */
-  .orgkart { width: 100%; min-width: 540px; height: auto; display: block; margin: .4rem 0 1rem; }
-  .orgkart .boks { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.5; rx: 10; }
-  .orgkart .boks-hoved { fill: color-mix(in srgb, var(--eng) 18%, var(--surface)); stroke: var(--eng); }
-  .orgkart text { font-family: "Sofia Sans", sans-serif; font-size: 13px; fill: var(--ink); }
-  .orgkart .t-tittel { font-weight: 700; font-family: "Sofia Sans", sans-serif; font-size: 14.5px; }
-  .orgkart .t-liten { font-size: 11px; fill: var(--ink-soft); }
-  .orgkart .pil { stroke: var(--ink-soft); stroke-width: 1.6; fill: none; marker-end: url(#pilhode); }
 
   .statrekke { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .8rem; margin: 1.2em 0 .8em; }
   .stat { background: var(--surface-2); border-radius: 12px; padding: .7rem .8rem; }
@@ -566,7 +478,6 @@
   }
   .knapp.sekundaer:hover { color: var(--accent-deep, var(--hoved-tekst)); }
   :root[data-theme="dark"] .knapp:not(.sekundaer), :root[data-theme="dark"] .quiz button.neste, :root[data-theme="dark"] .kortstokk button, :root[data-theme="dark"] .quiz-alt button.riktig { color: #2a1620; }
-  @media not all { :root:not([data-theme="light"]) .knapp:not(.sekundaer), :root:not([data-theme="light"]) .quiz button.neste, :root:not([data-theme="light"]) .kortstokk button, :root:not([data-theme="light"]) .quiz-alt button.riktig { color: #2a1620; } }
   ul.sjekk { list-style: none; padding-left: .2rem; }
   ul.sjekk li { position: relative; padding-left: 1.85rem; margin-bottom: .8em; }
   ul.sjekk li::before {
@@ -580,19 +491,7 @@
   p.kort-fortalt strong { color: var(--accent-deep, var(--hoved-tekst)); }
   .hero-cta { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; padding: 1.5rem 1.1rem 0; }
   button.knapp { border: none; cursor: pointer; font-family: "Sofia Sans", sans-serif; }
-  .sak-skjema { display: grid; gap: 1rem; margin: .4rem 0 1rem; }
-  .sak-skjema label { font-weight: 650; display: block; font-size: .96rem; }
-  .sak-skjema input, .sak-skjema textarea, .sak-skjema select {
-    display: block; width: 100%; margin-top: .35rem;
-    font: inherit; color: var(--ink); background: var(--surface-2);
-    border: 1.5px solid var(--line); border-radius: 10px; padding: .6rem .75rem;
-  }
-  .sak-skjema textarea { resize: vertical; }
-  .sak-skjema input:focus-visible, .sak-skjema textarea:focus-visible, .sak-skjema select:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
-  .skjema-rad { display: grid; gap: 1rem; }
-  @media (min-width: 560px) { .skjema-rad { grid-template-columns: 1fr 1fr; } }
   .skjult-felt { position: absolute; left: -9999px; }
-  .skjema-status { background: var(--fyll-bg); color: var(--fyll-ink); border: 1px solid var(--fyll-border); border-radius: 10px; padding: .7rem .9rem; font-size: .95rem; }
   .strek-ikon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .kort-ikon {
     width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
@@ -612,21 +511,6 @@
     100% { transform: translate(var(--dx), calc(var(--dy) + 150px)) rotate(var(--rot)); opacity: 0; }
   }
   .knapp:active, a.card:active, .quiz-alt button:active, .kortstokk button:active, .sak-fab:active { transform: scale(.95); }
-  li.kryssbar { cursor: pointer; border-radius: 8px; transition: background .15s ease; position: relative; }
-  li.kryssbar:hover { background: color-mix(in srgb, var(--hoved) 10%, transparent); }
-  li.kryssbar::before { content: none; }
-  .kryss-knapp {
-    position: absolute; left: 0; top: -.05em;
-    background: none; border: none; cursor: pointer; padding: 0;
-    font-family: "Sofia Sans", sans-serif; font-weight: 850; font-size: 1.15em;
-    color: var(--ink-soft); width: 1.5em; height: 1.5em; line-height: 1;
-  }
-  .kryss-knapp::before { content: "○" / ""; }
-  li.kryssbar.gjort .kryss-knapp { color: var(--eng-deep); }
-  li.kryssbar.gjort .kryss-knapp::before { content: "✓" / ""; }
-  li.kryssbar.gjort { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--hoved) 55%, transparent); color: var(--ink-soft); }
-  li.kryssbar.gjort a { color: var(--hoved); }
-  .sjekk-status { font-weight: 650; color: var(--eng-deep); }
   .sak-fab {
     position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 45;
     display: flex; align-items: center; gap: .45rem;
@@ -640,7 +524,6 @@
   .sak-fab:hover { transform: translateY(-2px) scale(1.04); color: #fff; }
   .sak-fab .strek-ikon { width: 19px; height: 19px; }
   :root[data-theme="dark"] .sak-fab { color: #2a1620; }
-  @media not all { :root:not([data-theme="light"]) .sak-fab { color: #2a1620; } }
   .cta-frittstaaende { margin: 0; }
   .cta-panel {
     display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;
@@ -658,7 +541,6 @@
     background: conic-gradient(var(--accent-deep, var(--hoved)) calc(var(--pct) * 1%), color-mix(in srgb, var(--accent, var(--hoved)) 16%, transparent) 0);
     -webkit-mask: radial-gradient(closest-side, transparent 59%, #000 60%);
     mask: radial-gradient(closest-side, transparent 59%, #000 60%); }
-  .fyll-inn { background: var(--fyll-bg); color: var(--fyll-ink); border: 1px dashed var(--fyll-border); border-radius: 6px; padding: .05em .4em; font-size: .92em; }
   .kilde { font-size: .8rem; color: var(--ink-soft); }
   .aarshjul { list-style: none; margin: 1rem 0; padding: 0 0 0 1.4rem; border-left: 3px solid color-mix(in srgb, var(--hoved) 35%, transparent); display: grid; gap: 1.1rem; }
   .aarshjul li { position: relative; }
@@ -1009,10 +891,6 @@
   .stabel-kort:nth-child(5n+5) { --kort-bg: var(--surface-2); }
   :root[data-theme="dark"] .stabel-kort:nth-child(5n+3) { --kort-bg: color-mix(in srgb, var(--logo-gul) 8%, var(--surface)); }
   :root[data-theme="dark"] .stabel-kort:nth-child(5n+4) { --kort-bg: color-mix(in srgb, var(--logo-rose) 7%, var(--surface)); }
-  @media not all {
-    :root:not([data-theme="light"]) .stabel-kort:nth-child(5n+3) { --kort-bg: color-mix(in srgb, var(--logo-gul) 8%, var(--surface)); }
-    :root:not([data-theme="light"]) .stabel-kort:nth-child(5n+4) { --kort-bg: color-mix(in srgb, var(--logo-rose) 7%, var(--surface)); }
-  }
   .stabel-kort h3 { font-size: 1.28rem; font-weight: 780; margin: .7rem 0 .35rem; color: var(--hoved-tekst); }
   .stabel-kort > :last-child { margin-bottom: 0; }
   .stabel-ikon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--hoved) 13%, transparent); color: var(--hoved-tekst); }
@@ -1050,7 +928,6 @@
   .faq-kat.aktiv { background: var(--hoved); border-color: var(--hoved); color: #fff; }
   .faq-kat.aktiv .antall { background: rgba(255,255,255,.22); color: #fff; }
   :root[data-theme="dark"] .faq-kat.aktiv, :root[data-theme="dark"] .faq-kat.aktiv .antall { color: #2a1620; }
-  @media not all { :root:not([data-theme="light"]) .faq-kat.aktiv, :root:not([data-theme="light"]) .faq-kat.aktiv .antall { color: #2a1620; } }
   main[data-side="faq"] section.sek { scroll-margin-top: calc(var(--hode-h, 72px) + var(--faq-bar-h, 120px) + 12px); }
   .faq-tom { border: 1px dashed var(--hoved); border-radius: 14px; padding: 1.1rem 1.2rem; margin: 0 0 2rem; background: color-mix(in srgb, var(--hoved) 5%, var(--surface)); }
   .faq-tom p { margin: 0 0 .8rem; }
@@ -1213,7 +1090,6 @@
   @keyframes sd-spinn { to { transform: rotate(360deg); } }
   .sd-ferdig .sd-neste { margin-left: 0; }
   :root[data-theme="dark"] .sd-neste, :root[data-theme="dark"] .sd-send, :root[data-theme="dark"] .sd-chip.valgt, :root[data-theme="dark"] .sd-flis.valgt::after, :root[data-theme="dark"] .sak-start-ikon { color: #2a1620; }
-  @media not all { :root:not([data-theme="light"]) .sd-neste, :root:not([data-theme="light"]) .sd-send, :root:not([data-theme="light"]) .sd-chip.valgt, :root:not([data-theme="light"]) .sd-flis.valgt::after, :root:not([data-theme="light"]) .sak-start-ikon { color: #2a1620; } }
   .sd-steg.lett { animation: sd-lett .38s cubic-bezier(.4,0,.6,1) forwards; }
   @keyframes sd-lett { to { opacity: 0; transform: translateY(-34px) scale(.94); filter: blur(6px); } }
   .sd-ferdig { text-align: center; padding: .4rem 0 .2rem; }
@@ -1234,7 +1110,6 @@
   .sd-videre li { display: flex; gap: .7rem; align-items: baseline; margin: 0; padding: .65rem .8rem; border-radius: 12px; background: color-mix(in srgb, var(--hoved) 6%, var(--surface)); font-size: .93rem; }
   .sd-videre b { flex: 0 0 auto; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--hoved); color: #fff; font-size: .8rem; }
   :root[data-theme="dark"] .sd-videre b { color: #2a1620; }
-  @media not all { :root:not([data-theme="light"]) .sd-videre b { color: #2a1620; } }
   body.sd-aapen { overflow: hidden; }
   @media (max-width: 599.98px) {
     dialog.sak-dialog { width: 100%; max-width: 100%; margin: auto 0 0; max-height: 94dvh; }
@@ -1558,36 +1433,6 @@ import { enabled as kanSende, request, submissionId, clearSubmission, pendingSub
 import { challenge } from "/assets/turnstile.js";
   /* ============ INNHOLD ============ */
 
-  const ORGKART = `
-  <svg class="orgkart" viewBox="0 0 640 250" role="img" aria-label="Diagram: Foreldrerådet (alle foresatte) velger FAU, som samarbeider med skolens ledelse, klassekontaktene og utvalgene.">
-    <defs><marker id="pilhode" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="currentColor" opacity=".55"/></marker></defs>
-    <rect class="boks" x="170" y="12" width="300" height="58" rx="12"/>
-    <text class="t-tittel" x="320" y="36" text-anchor="middle">Foreldrerådet</text>
-    <text class="t-liten" x="320" y="55" text-anchor="middle">alle foresatte ved skolen – du er med automatisk</text>
-    <path class="pil" d="M320 70 L320 102"/>
-    <text class="t-liten" x="336" y="92">velger</text>
-    <rect class="boks boks-hoved" x="200" y="106" width="240" height="58" rx="12"/>
-    <text class="t-tittel" x="320" y="130" text-anchor="middle">FAU</text>
-    <text class="t-liten" x="320" y="149" text-anchor="middle">foreldrerådets arbeidsutvalg</text>
-    <path class="pil" d="M240 164 L120 196"/>
-    <path class="pil" d="M320 164 L320 196"/>
-    <path class="pil" d="M400 164 L520 196"/>
-    <rect class="boks" x="30" y="200" width="180" height="42" rx="10"/>
-    <text x="120" y="226" text-anchor="middle">Klassekontaktene</text>
-    <rect class="boks" x="230" y="200" width="180" height="42" rx="10"/>
-    <text x="320" y="226" text-anchor="middle">Skolens ledelse</text>
-    <rect class="boks" x="430" y="200" width="180" height="42" rx="10"/>
-    <text x="520" y="226" text-anchor="middle">Utvalg (SU/SMU)</text>
-  </svg>`;
-
-  const TRAPP = `
-  <div class="trapp" role="list" aria-label="Den digitale trappa i fire trinn">
-    <div class="trinn" role="listitem"><strong>1. Vent</strong><span>Ingen stress – barnet mister ingenting på å vente.</span></div>
-    <div class="trinn" role="listitem"><strong>2. Introduser gradvis</strong><span>Litt om gangen, med avtaler på plass først.</span></div>
-    <div class="trinn" role="listitem"><strong>3. Øv sammen</strong><span>Se, spill og snakk sammen underveis.</span></div>
-    <div class="trinn" role="listitem"><strong>4. Mer frihet</strong><span>Etter modenhet og erfaring – ikke etter mas.</span></div>
-  </div>`;
-
   const QUIZ = [
     { spm: "Hvor gammel må man være for å opprette egen Snapchat-konto?", alternativer: [11, 13, 16, 18], riktig: 1,
       forklaring: "13-årsgrensen gjelder de fleste sosiale medier og kommer fra personvernreglene – plattformene får ikke samle inn opplysninger om yngre barn. Den er altså ingen garanti for at innholdet passer for en 13-åring." },
@@ -1622,6 +1467,22 @@ import { challenge } from "/assets/turnstile.js";
     { tittel: "Rollemodell", tekst: "Snu den mot deg selv: «Synes du jeg bruker mobilen for mye? Når da?»" },
   ];
 
+  function fauKort(ikon, tittel, ingress, innhold) {
+    return '<li><details><summary>'
+      + '<span class="tp-ikon">' + ikonSvg(ikon) + '</span>'
+      + `<strong>${tittel}</strong><span class="fau-kort-ingress">${ingress}</span>`
+      + '<span class="fau-kort-pil" aria-hidden="true">⌄</span>'
+      + `</summary><div class="acc-body">${innhold}</div></details></li>`;
+  }
+
+  function aktueltKort({ ikon, tittel, tekst, href, lenketekst, id, tema }) {
+    const idAttributt = id ? ` id="${id}"` : "";
+    const temaAttributt = tema ? ` data-tema="${tema}"` : "";
+    return `<div class="stabel-kort"${idAttributt}><span class="stabel-ikon">${ikonSvg(ikon)}</span>`
+      + `<h3>${tittel}</h3><p>${tekst}</p>`
+      + `<a class="stabel-lenke" href="${href}"${temaAttributt}>${lenketekst}</a></div>`;
+  }
+
   const PAGES = [
   {
     "slug": "hjem",
@@ -1636,11 +1497,24 @@ import { challenge } from "/assets/turnstile.js";
       },
       {
         "heading": "Hvem sitter i FAU?",
-        "body_html": "<ul class=\"tre-punkt fau-kort\"><li><details><summary><span class=\"tp-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-trapp\"/></svg></span><strong>1.–7. trinn</strong><span class=\"fau-kort-ingress\">Én fra hvert trinn møter fast</span><span class=\"fau-kort-pil\" aria-hidden=\"true\">⌄</span></summary><div class=\"acc-body\"><p>Hver klasse velger én FAU-representant. Alle representantene møter på skoleårets første FAU-møte. Der velges én fra hvert trinn til å møte fast resten av skoleåret. De øvrige er vara. Alle er med i FAUs Spond-gruppe.</p></div></details></li><li><details><summary><span class=\"tp-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-hjerte\"/></svg></span><strong>Kompetanse&shy;avdelingen</strong><span class=\"fau-kort-ingress\">Én representant</span><span class=\"fau-kort-pil\" aria-hidden=\"true\">⌄</span></summary><div class=\"acc-body\"><p>Kompetanseavdelingen gir et tilrettelagt opplæringstilbud ved Hellemyr skole.</p></div></details></li><li><details><summary><span class=\"tp-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-folk\"/></svg></span><strong>Leder</strong><span class=\"fau-kort-ingress\">Leder FAU-møtene</span><span class=\"fau-kort-pil\" aria-hidden=\"true\">⌄</span></summary><div class=\"acc-body\"><p>Lederen følger opp saker sammen med resten av FAU.</p><p><a href=\"#/kontakt\">Kontakt FAU</a></p></div></details></li></ul>"
+        body_html: `<ul class="tre-punkt fau-kort">`
+          + fauKort("ik-trapp", "1.–7. trinn", "Én fra hvert trinn møter fast", `<p>Hver klasse velger én FAU-representant. Alle representantene møter på skoleårets første FAU-møte. Der velges én fra hvert trinn til å møte fast resten av skoleåret. De øvrige er vara. Alle er med i FAUs Spond-gruppe.</p>`)
+          + fauKort("ik-hjerte", "Kompetanse&shy;avdelingen", "Én representant", `<p>Kompetanseavdelingen gir et tilrettelagt opplæringstilbud ved Hellemyr skole.</p>`)
+          + fauKort("ik-folk", "Leder", "Leder FAU-møtene", `<p>Lederen følger opp saker sammen med resten av FAU.</p><p><a href="#/kontakt">Kontakt FAU</a></p>`)
+          + '</ul>'
       },
       {
         "heading": "Slik henger det sammen",
-        "body_html": "<div class=\"orgflyt\" role=\"list\" aria-label=\"Slik henger foreldrearbeidet på Hellemyr skole sammen\"><div class=\"ok-node\" role=\"listitem\"><span class=\"ok-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-folk\"/></svg></span><div><strong>Alle foreldre på skolen</strong><span>Foreldrerådet. Hver klasse velger én FAU-representant.</span></div></div><div class=\"ok-pil\" aria-hidden=\"true\"><span>velger</span></div><div class=\"ok-node ok-hoved\" role=\"listitem\"><span class=\"ok-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-hjerte\"/></svg></span><div><strong>FAU</strong><span>Jobber med saker som gjelder hele skolen.</span></div></div><div class=\"ok-side\" role=\"listitem\"><span class=\"ok-side-tekst\">samarbeider med</span><span class=\"ok-brikke\">Rektor og skolens ledelse</span><span class=\"ok-brikke\">Samarbeidsutvalget (SU) – to foreldreplasser</span></div><div class=\"ok-pil\" aria-hidden=\"true\"><span>holder kontakt med</span></div><div class=\"ok-node\" role=\"listitem\"><span class=\"ok-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-konvolutt\"/></svg></span><div><strong>Klassekontaktene</strong><span>Hver klasse velger én klassekontakt og én vara for klassekontakten, i tillegg til FAU-representanten.</span></div></div><div class=\"ok-pil\" aria-hidden=\"true\"><span>organiserer sammen med</span></div><div class=\"ok-node\" role=\"listitem\"><span class=\"ok-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-sol\"/></svg></span><div><strong>Foreldrene i klassen</strong><span>Vennegrupper, Halloween, jule- og sommeravslutninger og andre aktiviteter klassen blir enig om.</span></div></div></div><p class=\"tp-setning\">Bygger på <a href=\"https://lovdata.no/lov/2023-06-09-30/%C2%A710-5\">opplæringsloven § 10-5</a> og <a href=\"https://lovdata.no/dokument/LF/forskrift/2024-05-29-1902\">Kristiansands skoleforskrift § 5</a>.</p>"
+        body_html: `<div class="orgflyt" role="list" aria-label="Slik henger foreldrearbeidet på Hellemyr skole sammen">`
+          + `<div class="ok-node" role="listitem"><span class="ok-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-folk"/></svg></span><div><strong>Alle foreldre på skolen</strong><span>Foreldrerådet. Hver klasse velger én FAU-representant.</span></div></div>`
+          + `<div class="ok-pil" aria-hidden="true"><span>velger</span></div>`
+          + `<div class="ok-node ok-hoved" role="listitem"><span class="ok-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-hjerte"/></svg></span><div><strong>FAU</strong><span>Jobber med saker som gjelder hele skolen.</span></div></div>`
+          + `<div class="ok-side" role="listitem"><span class="ok-side-tekst">samarbeider med</span><span class="ok-brikke">Rektor og skolens ledelse</span><span class="ok-brikke">Samarbeidsutvalget (SU) – to foreldreplasser</span></div>`
+          + `<div class="ok-pil" aria-hidden="true"><span>holder kontakt med</span></div>`
+          + `<div class="ok-node" role="listitem"><span class="ok-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-konvolutt"/></svg></span><div><strong>Klassekontaktene</strong><span>Hver klasse velger én klassekontakt og én vara for klassekontakten, i tillegg til FAU-representanten.</span></div></div>`
+          + `<div class="ok-pil" aria-hidden="true"><span>organiserer sammen med</span></div>`
+          + `<div class="ok-node" role="listitem"><span class="ok-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-sol"/></svg></span><div><strong>Foreldrene i klassen</strong><span>Vennegrupper, Halloween, jule- og sommeravslutninger og andre aktiviteter klassen blir enig om.</span></div></div></div>`
+          + `<p class="tp-setning">Bygger på <a href="https://lovdata.no/lov/2023-06-09-30/%C2%A710-5">opplæringsloven § 10-5</a> og <a href="https://lovdata.no/dokument/LF/forskrift/2024-05-29-1902">Kristiansands skoleforskrift § 5</a>.</p>`
       },
       {
         "heading": "Fellesskap på Hellemyr",
@@ -1648,7 +1522,23 @@ import { challenge } from "/assets/turnstile.js";
       },
       {
         "heading": "Aktuelle saker",
-        "body_html": "<div class=\"stabel\"><div class=\"stabel-kort\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-sol\"/></svg></span><h3>Skolegården</h3><p>Skolen har noen midler til uteområdet og håper på videre samarbeid med kommunen om oppgraderinger. Målet er flere aktiviteter enn ballspill, og FAU ser på aktuelle tilskuddsordninger. <span class=\"status-dato\">Sist oppdatert: FAU-møtet 7. september 2026</span></p><a class=\"stabel-lenke\" href=\"#/kontakt\" data-tema=\"Skolegården og lekeapparatene\">Gi innspill →</a></div><div class=\"stabel-kort\" id=\"tradisjonene\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-flagg\"/></svg></span><h3>Tradisjonene</h3><p>17. mai i skolegården, vennegrupper og klassefester gjennom året.</p><a class=\"stabel-lenke\" href=\"#/klassen\">Tips til klassen →</a></div><div class=\"stabel-kort\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-mobil\"/></svg></span><h3>Trygg digital hverdag</h3><p>FAUs egen veileder og felles kjøreregler for skjerm og mobil.</p><a class=\"stabel-lenke\" href=\"#/digital-veileder\">Se de seks rådene →</a></div><div class=\"stabel-kort\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-kompass\"/></svg></span><h3>Trygg skolevei</h3><p>Vi deltar i Hjertesone-arbeidet for tryggere skolevei.</p><a class=\"stabel-lenke\" href=\"#/kontakt\" data-tema=\"Trygg skolevei\">Meld fra om skoleveien →</a></div><div class=\"stabel-kort\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-boble\"/></svg></span><h3>Dialog med skolen</h3><p>Vi tar foreldrenes saker videre til ledelsen.</p><a class=\"stabel-lenke\" href=\"#/kontakt\">Meld inn en sak →</a></div></div>"
+        body_html: '<div class="stabel">'
+          + aktueltKort({ ikon: "ik-sol", tittel: "Skolegården",
+            tekst: `Skolen har noen midler til uteområdet og håper på videre samarbeid med kommunen om oppgraderinger. Målet er flere aktiviteter enn ballspill, og FAU ser på aktuelle tilskuddsordninger. <span class="status-dato">Sist oppdatert: FAU-møtet 7. september 2026</span>`,
+            href: "#/kontakt", lenketekst: "Gi innspill →", tema: "Skolegården og lekeapparatene" })
+          + aktueltKort({ ikon: "ik-flagg", tittel: "Tradisjonene", id: "tradisjonene",
+            tekst: `17. mai i skolegården, vennegrupper og klassefester gjennom året.`,
+            href: "#/klassen", lenketekst: "Tips til klassen →" })
+          + aktueltKort({ ikon: "ik-mobil", tittel: "Trygg digital hverdag",
+            tekst: `FAUs egen veileder og felles kjøreregler for skjerm og mobil.`,
+            href: "#/digital-veileder", lenketekst: "Se de seks rådene →" })
+          + aktueltKort({ ikon: "ik-kompass", tittel: "Trygg skolevei",
+            tekst: `Vi deltar i Hjertesone-arbeidet for tryggere skolevei.`,
+            href: "#/kontakt", lenketekst: "Meld fra om skoleveien →", tema: "Trygg skolevei" })
+          + aktueltKort({ ikon: "ik-boble", tittel: "Dialog med skolen",
+            tekst: `Vi tar foreldrenes saker videre til ledelsen.`,
+            href: "#/kontakt", lenketekst: "Meld inn en sak →" })
+          + '</div>'
       },
       {
         "heading": "FAU-møter 2026–2027",
@@ -1952,6 +1842,7 @@ import { challenge } from "/assets/turnstile.js";
   });
 
   function routeFor(slug) { return slug === "hjem" ? "#/" : "#/" + slug; }
+  function seksjonsRute(slug, anker) { return "#/" + slug + "/" + anker; }
   function ankerFraHash() { return location.hash.replace(/^#\/?/, "").split("/")[1] || ""; }
   function lagId(t) { return t.toLowerCase().replace(/<[^>]+>/g, "").replace(/[æ]/g, "ae").replace(/[ø]/g, "o").replace(/[å]/g, "a").replace(/[^a-z0-9\u0600-\u06ff]+/g, "-").replace(/^-|-$/g, ""); }
   function currentSlug() {
@@ -1968,7 +1859,13 @@ import { challenge } from "/assets/turnstile.js";
     fot.innerHTML = NAV_ORDER.filter(sl => sl !== "hjem" && sl !== "kort").map(sl => {
       const pg = PAGES.find(x => x.slug === sl); if (!pg) return "";
       return '<div><h3><a href="#/' + sl + '">' + (NAV_LABELS[sl] || pg.title) + '</a></h3><ul>' +
-        pg.sections.map(x => '<li><a href="#/' + sl + "/" + lagId(x.heading) + '" data-anker="' + lagId(x.heading) + '">' + x.heading + "</a></li>").join("") + (sl === "kontakt" ? '<li><a href="#/personvern">Personvern</a></li>' : "") + "</ul></div>";
+        seksjonsLenker(pg) + (sl === "kontakt" ? '<li><a href="#/personvern">Personvern</a></li>' : "") + "</ul></div>";
+    }).join("");
+  }
+  function seksjonsLenker(side) {
+    return side.sections.map(({ heading }) => {
+      const anker = lagId(heading);
+      return `<li><a href="${seksjonsRute(side.slug, anker)}" data-anker="${anker}">${heading}</a></li>`;
     }).join("");
   }
   function buildMenu() {
@@ -2046,7 +1943,7 @@ import { challenge } from "/assets/turnstile.js";
       setTimeout(() => d.remove(), 1150);
     }
   }
-  function dekorer(slug, erHjem) {
+  function dekorer(slug) {
     main.querySelectorAll(".cards a.card").forEach(a => {
       const rute = (a.getAttribute("href") || "").replace("#/", "");
       const navn = IKON_FOR_RUTE[rute];
@@ -2057,82 +1954,11 @@ import { challenge } from "/assets/turnstile.js";
       const treff = IKON_FOR_H2.find(par => t.includes(par[0]));
       h2.insertAdjacentHTML("afterbegin", ikonSvg(treff ? treff[1] : (IKON_FOR_RUTE[slug] || "ik-sol")));
     });
-    const treTing = [...main.querySelectorAll("section.sek")].find(d => d.querySelector("h2").textContent.includes("ting denne uka") || d.querySelector("h2").textContent.includes("3 ting"));
-    if (treTing) {
-      const punkter = [...treTing.querySelectorAll("ul.sjekk > li")];
-      let lagret = [];
-      try { lagret = JSON.parse(localStorage.getItem("fau-3ting") || "[]"); } catch (e) { lagret = []; }
-      const status = document.createElement("p");
-      status.className = "sjekk-status";
-      status.setAttribute("role", "status");
-      treTing.querySelector(".sek-body").appendChild(status);
-      function oppdaterStatus() {
-        const gjort = punkter.filter(li => li.classList.contains("gjort")).length;
-        status.textContent = gjort === 0 ? "Trykk på punktene når du har gjort dem."
-          : gjort < punkter.length ? gjort + " av " + punkter.length + " gjort – godt i gang!"
-          : "Alle tre gjort. Sterkt levert – uka er i boks!";
-      }
-      punkter.forEach((li, i) => {
-        li.classList.add("kryssbar");
-        if (lagret[i]) li.classList.add("gjort");
-        const navn = (li.querySelector("strong") || li).textContent.trim();
-        const kryss = document.createElement("button");
-        kryss.type = "button";
-        kryss.className = "kryss-knapp";
-        kryss.setAttribute("aria-pressed", li.classList.contains("gjort") ? "true" : "false");
-        kryss.innerHTML = '<span class="skjult-felt">Merk som gjort: ' + navn + "</span>";
-        li.prepend(kryss);
-        function veksle() {
-          const naa = li.classList.toggle("gjort");
-          kryss.setAttribute("aria-pressed", String(naa));
-          if (naa) festSmell(li, 9);
-          const alle = punkter.every(x => x.classList.contains("gjort"));
-          if (naa && alle) setTimeout(() => festSmell(status, 24), 200);
-          try { localStorage.setItem("fau-3ting", JSON.stringify(punkter.map(x => x.classList.contains("gjort")))); } catch (err) {}
-          oppdaterStatus();
-        }
-        li.addEventListener("click", (e) => {
-          if (e.target.closest("a")) return;
-          if (e.target === kryss || kryss.contains(e.target)) return;
-          veksle();
-        });
-        kryss.addEventListener("click", () => veksle());
-      });
-      oppdaterStatus();
-    }
-    if (erHjem) {
-      const SESONG = [
-        "Hvor sover mobilene hjemme hos dere? Januar er fin for å friske opp skjermfri natt.",
-        "Vinterferie: Avtal spilletid før ferien starter – og prøv lysløypa hvis snøen kommer.",
-        "Lysere kvelder: Avtal ute først, skjerm etterpå.",
-        "Våren er perfekt for en ny vennegruppe-runde i klassen.",
-        "17. mai og klassefester er hyggeligst mobilfrie – avtal det på forhånd.",
-        "Sommerferie uten skjermkrangel: Lag ferieavtalen sammen før skolen slutter.",
-        "Ferietid: Reglene kan være rausere – men skjermfri natt gjelder også i juli.",
-        "Nytt skoleår: Ta kjørereglene opp på høstens første foreldremøte.",
-        "Mange vurderer første mobil nå – snakk med de andre foreldrene før dere bestemmer.",
-        "Høstferie: Sjekk aldersgrensen før nye spill lastes ned – PEGI-merkene hjelper.",
-        "Ønskelister: Står det spill eller mobil på lista? Sjekk aldersgrensene i ro og mak nå.",
-        "Juleselskaper uten mobil rundt bordet gir mer av det jula handler om."
-      ];
-      const aktuelt = [...main.querySelectorAll("section.sek")].find(d => d.querySelector("h2").textContent.includes("Aktuelt"));
-      if (aktuelt) {
-        const liste = aktuelt.querySelector("ul");
-        if (liste) liste.insertAdjacentHTML("afterbegin", "<li><strong>Månedens tips:</strong> " + SESONG[new Date().getMonth()] + "</li>");
-      }
-    }
     if (slug !== "kontakt") {
       main.insertAdjacentHTML("beforeend",
         '<section class="sek" data-band="natt"><div class="sek-indre sek-indre-smal vis-inn"><div class="cta-panel cta-frittstaaende"><span class="kort-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-boble"/></svg></span>' +
         '<div class="cta-tekst"><strong>Har du en sak til FAU?</strong><p>Stort eller smått – alle innspill er velkomne.</p></div>' +
         '<a class="knapp" href="#/kontakt">Meld inn sak til FAU</a></div></div></section>');
-    }
-    const orgkart = main.querySelector(".orgkart");
-    if (orgkart) {
-      const beholder = orgkart.parentElement;
-      beholder.setAttribute("tabindex", "0");
-      beholder.setAttribute("role", "region");
-      beholder.setAttribute("aria-label", "Organisasjonskart – kan rulles sideveis");
     }
     main.querySelectorAll(".stat").forEach(stat => {
       const st = stat.querySelector("strong");
@@ -2149,33 +1975,43 @@ import { challenge } from "/assets/turnstile.js";
     });
   }
 
-  const MOTER = ["2026-09-07", "2026-10-05", "2026-11-16", "2027-01-11", "2027-02-22", "2027-04-19", "2027-05-31"];
+  const MOTER = ["2026-09-07", "2026-10-05", "2026-11-16", "2027-01-11", "2027-02-22", "2027-04-19", "2027-05-31"]
+    .map(dato => new Date(dato + "T12:00:00"));
+
+  function startenAvDagen() {
+    return new Date().setHours(0, 0, 0, 0);
+  }
+
   function moteListe() {
-    const idag = new Date(); idag.setHours(0, 0, 0, 0);
-    const tekstFor = dt => { const t = dt.toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); return t.charAt(0).toUpperCase() + t.slice(1); };
-    const datoer = MOTER.map(d => new Date(d + "T12:00:00"));
-    const kommende = datoer.filter(dt => dt >= idag), vart = datoer.filter(dt => dt < idag);
+    const idag = startenAvDagen();
+    const tekstFor = dato => {
+      const tekst = dato.toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      return tekst.charAt(0).toUpperCase() + tekst.slice(1);
+    };
+    const kommende = MOTER.filter(dato => dato >= idag);
+    const vart = MOTER.filter(dato => dato < idag);
     const li = kommende.map((dt, i) => '<li' + (i === 0 ? ' class="neste"' : "") + '>' + tekstFor(dt) + (i === 0 ? ' <span class="neste-merke">Neste møte</span>' : "") + "</li>").join("")
       + (vart.length ? '<li class="mote-skille" aria-hidden="true">Har vært</li>' + vart.map(dt => '<li class="vart"><s>' + tekstFor(dt) + '</s><span class="skjult-felt"> (har vært)</span></li>').join("") : "");
     return '<ul class="moteliste">' + li + '</ul>';
   }
 
-  function nesteMote() {
-    const idag = new Date(); idag.setHours(0, 0, 0, 0);
-    const d = MOTER.map(x => new Date(x + "T12:00:00")).find(x => x >= idag);
-    return d ? d.toLocaleDateString("nb-NO", { day: "numeric", month: "long" }) : "";
+  function visNesteMote() {
+    const idag = startenAvDagen();
+    const dato = MOTER.find(dato => dato >= idag);
+    const felt = document.getElementById("hero-mote");
+    if (!dato || !felt) return;
+
+    const tekst = dato.toLocaleDateString("nb-NO", { day: "numeric", month: "long" });
+    felt.innerHTML = `<a href="${seksjonsRute("hjem", "fau-moter-2026-2027")}" class="hero-mote-lenke">Neste FAU-møte: ${tekst} kl. 17.30</a>`;
+    felt.hidden = false;
   }
   function kompiler(html) {
     return html
-      .replace("{{ORGKART}}", ORGKART)
-      .replace("{{TRAPP}}", TRAPP)
       .replace("{{KORTSTOKK}}", '<div class="kortstokk" id="kortstokk"></div>')
       .replace("{{QUIZ}}", '<div class="quiz" id="quiz"></div>')
       .replace("{{MOBILTEST}}", '<div class="quiz mobiltest" id="mobiltest"></div>')
       .replace("{{SAKSTART}}", SAKSTART)
-      .replace("{{MOTER}}", moteListe())
-      .replace("/*__LOVREF__*/", "")
-      .replace("/*__SUSMU__*/", "");
+      .replace("{{MOTER}}", moteListe);
   }
 
   function render(tilbakeTilTradisjonene = false) {
@@ -2200,7 +2036,7 @@ import { challenge } from "/assets/turnstile.js";
       html += '</div><span class="side-topp-ikon" aria-hidden="true">' + ikonSvg(IKON_FOR_RUTE[slug] || "ik-sol") + "</span></div>";
       if (slug !== "faq" && slug !== "kontakt" && page.sections.length > 1) {
         html += '<nav class="innhold" aria-label="' + (page.sprak === "ar" ? "في هذه الصفحة" : page.sprak === "so" ? "Boggan" : page.sprak === "en" ? "On this page" : "På denne siden") + '"><ul>' +
-          page.sections.map(s => '<li><a href="#/' + slug + "/" + lagId(s.heading) + '" data-anker="' + lagId(s.heading) + '">' + s.heading + "</a></li>").join("") + "</ul></nav>";
+          seksjonsLenker(page) + "</ul></nav>";
       }
       html += "</div>";
     }
@@ -2230,7 +2066,7 @@ import { challenge } from "/assets/turnstile.js";
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     });
 
-    dekorer(slug, erHjem);
+    dekorer(slug);
     byggSkinne();
     const sisteSek = main.querySelector("section.sek:last-of-type");
     document.querySelector(".foot-bolge").style.background = sisteSek ? getComputedStyle(sisteSek).backgroundColor : "";
@@ -2272,7 +2108,7 @@ import { challenge } from "/assets/turnstile.js";
       const bruk = h2.querySelector("svg use");
       const ikon = bruk ? bruk.getAttribute("href").slice(1) : "ik-sol";
       const navn = h2.textContent.trim();
-      return '<a href="#/' + currentSlug() + "/" + sek.id + '" data-anker="' + sek.id + '" aria-label="' + navn + '" title="' + navn + '">' + ikonSvg(ikon) + '<span class="skinne-navn">' + navn + "</span></a>";
+      return '<a href="' + seksjonsRute(currentSlug(), sek.id) + '" data-anker="' + sek.id + '" aria-label="' + navn + '" title="' + navn + '">' + ikonSvg(ikon) + '<span class="skinne-navn">' + navn + "</span></a>";
     }).join("");
     skinneLenker = [...skinne.querySelectorAll("a")];
     skinne.hidden = skinneLenker.length < 2;
@@ -2318,9 +2154,9 @@ import { challenge } from "/assets/turnstile.js";
         const anker = lagId(sek.heading);
         const sporsmal = [...sek.body_html.matchAll(/<details class="acc"><summary>(.*?)<\/summary><div class="acc-body">([\s\S]*?)<\/div><\/details>/g)];
         if (sporsmal.length) {
-          sporsmal.forEach(m => sokIndeks.push({ side: sideNavn, tittel: rensTekst(m[1]), tekst: rensTekst(m[2]), href: "#/" + p.slug + "/" + anker, sprak: p.sprak }));
+          sporsmal.forEach(m => sokIndeks.push({ side: sideNavn, tittel: rensTekst(m[1]), tekst: rensTekst(m[2]), href: seksjonsRute(p.slug, anker), sprak: p.sprak }));
         } else {
-          sokIndeks.push({ side: sideNavn, tittel: rensTekst(sek.heading), tekst: rensTekst(sek.body_html), href: "#/" + (p.slug === "hjem" ? "hjem" : p.slug) + "/" + anker, sprak: p.sprak });
+          sokIndeks.push({ side: sideNavn, tittel: rensTekst(sek.heading), tekst: rensTekst(sek.body_html), href: seksjonsRute(p.slug, anker), sprak: p.sprak });
         }
       });
     });
@@ -3044,7 +2880,7 @@ import { challenge } from "/assets/turnstile.js";
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   buildMenu();
   byggFotNav();
-  (() => { const m = nesteMote(), el = document.getElementById("hero-mote"); if (m && el) { el.innerHTML = '<a href="#/hjem/fau-moter-2026-2027" class="hero-mote-lenke">Neste FAU-møte: ' + m + " kl. 17.30</a>"; el.hidden = false; } })();
+  visNesteMote();
   render();
   let forrigeSlug = currentSlug();
   window.addEventListener("hashchange", () => {
