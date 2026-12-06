@@ -753,6 +753,7 @@
   .foot-inner a { color: var(--logo-krem); }
   .foot-inner a:hover { color: var(--logo-gul); }
   .foot-kred { font-size: .8rem; opacity: .7; margin-top: 1rem; }
+  .foot-dato { display: block; margin-top: .25em; }
   main#innhold { padding-bottom: 0 !important; margin-bottom: 0 !important; }
   .foot-inner { padding-bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px)); }
   @media (min-width: 1100px) { .foot-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
@@ -1439,7 +1440,7 @@
   </div>
 </dialog>
 
-<footer class="site">
+<footer class="site" id="sidefot">
   <svg class="bolge snudd foot-bolge" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 C55 12 68 27 132 27 S218 6 280 6 S372 29 440 29 S525 9 595 9 S690 30 760 30 S852 7 920 7 S1014 25 1085 25 S1160 11 1200 11 V0 H0 Z" fill="currentColor"/></svg>
   <div class="foot-indre">
     <div class="foot-scene" aria-hidden="true">
@@ -1457,13 +1458,21 @@
       <svg class="fs-lag fs-barn" viewBox="0 0 600 70" preserveAspectRatio="xMidYMax meet">
         <g transform="translate(292 34)"><circle cx="0" cy="0" r="6" fill="var(--sol)"/><path d="M0 6 L0 19 M0 9 L-6 14 M0 9 L6 13 M0 19 L-4 28 M0 19 L4 28" stroke="var(--logo-krem)" stroke-width="3" stroke-linecap="round" fill="none"/></g>
         <g transform="translate(322 38)"><circle cx="0" cy="0" r="5.2" fill="var(--lyng)"/><path d="M0 5 L0 17 M0 8 L-5 12 M0 8 L5 11 M0 17 L-3.5 25 M0 17 L3.5 25" stroke="var(--logo-krem)" stroke-width="3" stroke-linecap="round" fill="none"/></g>
+        <g transform="translate(352 37) scale(.65)">
+          <circle cx="-4" cy="31" r="10" fill="var(--natt)" stroke="var(--logo-krem)" stroke-width="2.5"/>
+          <path d="M-4 23 V39 M-12 31 H4" stroke="var(--logo-krem)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="14" cy="38" r="3" fill="var(--logo-krem)"/>
+          <path d="M-11 14 L-8 24 H9 L14 35" stroke="var(--logo-krem)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="-2" cy="0" r="8" fill="var(--logo-gul)"/>
+          <path d="M-2 9 L-4 21 H8 L12 32 H16 M-2 12 L3 17 L-6 22" stroke="var(--logo-krem)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </g>
       </svg>
     </div>
     <div class="foot-inner">
       <nav class="foot-nav" id="foot-nav" aria-label="Innhold på siden"></nav>
       <div class="foot-bunn">
       <p class="foot-merke"><img src="/hellemyr-ikon.svg" width="40" height="40" alt="" class="foot-ikon"><strong>FAU Hellemyr</strong> – foreldrenes egen side</p>
-      <p class="foot-kred">Nettsiden er laget av <a href="https://thygesenperformance.no" rel="noopener">Thygesen Performance</a> · Sist oppdatert 2. november 2026</p>
+      <p class="foot-kred">Idé og design av <a href="https://thygesenperformance.no" rel="noopener">Thygesen Performance</a>. Vedlikeholdes av Hellemyr FAU.<!-- SIST_OPPDATERT --></p>
       </div>
     </div>
   </div>
@@ -1916,9 +1925,9 @@ import { challenge } from "/assets/turnstile.js";
   function byggFotNav() {
     const fot = document.getElementById("foot-nav");
     if (!fot) return;
-    fot.innerHTML = NAV_ORDER.filter(sl => sl !== "hjem" && sl !== "kort").map(sl => {
+    fot.innerHTML = NAV_ORDER.filter(sl => sl !== "kort").map(sl => {
       const pg = PAGES.find(x => x.slug === sl); if (!pg) return "";
-      return '<div><h3><a href="#/' + sl + '">' + (NAV_LABELS[sl] || pg.title) + '</a></h3><ul>' +
+      return '<div><h3><a href="' + routeFor(sl) + '">' + (NAV_LABELS[sl] || pg.title) + '</a></h3><ul>' +
         seksjonsLenker(pg) + (sl === "kontakt" ? '<li><a href="#/personvern">Personvern</a></li>' : "") + "</ul></div>";
     }).join("");
   }
@@ -2192,6 +2201,12 @@ import { challenge } from "/assets/turnstile.js";
     const a = e.target.closest('a[data-anker], a[href^="#/"]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.target && a.target !== "_self") return;
+
+    if (a.hash === "#/" && a.hash === location.hash && a.closest("#foot-nav")) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduserBevegelse ? "auto" : "smooth" });
+      return;
+    }
 
     // Lenker til samme hash utløser ikke en ny hashchange-hendelse.
     const gjeldendeAnker = ankerFraHash();

@@ -1,8 +1,34 @@
+import { execFileSync } from "node:child_process";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+
+function sistOppdatert() {
+  const git = args => execFileSync("git", args, {
+    cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]
+  }).trim();
+  let tidspunkt;
+  try {
+    if (git(["rev-parse", "--is-shallow-repository"]) === "true") return "";
+    tidspunkt = git(["log", "-1", "--format=%cI", "HEAD", "--", "fau-nettside/", "shared/"]);
+  } catch {
+    return "";
+  }
+
+  const dato = new Date(tidspunkt);
+  if (Number.isNaN(dato.getTime())) return "";
+  const timeZone = "Europe/Oslo";
+  const kalenderdato = new Intl.DateTimeFormat("sv-SE", {
+    timeZone, year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(dato);
+  const visningsdato = new Intl.DateTimeFormat("nb-NO", {
+    timeZone, year: "numeric", month: "long", day: "numeric"
+  }).format(dato);
+  return `<span class="foot-dato">Sist oppdatert <time datetime="${kalenderdato}">${visningsdato}</time></span>`;
+}
+
 const production = process.argv.includes("--production");
 const local = process.argv.includes("--local");
 const previewApi = process.argv.includes("--preview-api");
@@ -45,6 +71,9 @@ if (basePath !== "/") {
   }
   await writeFile(resolve(site, "robots.txt"), "User-agent: *\nDisallow: /\n");
 }
+const forside = resolve(site, "index.html");
+const html = await readFile(forside, "utf8");
+await writeFile(forside, html.replace("<!-- SIST_OPPDATERT -->", sistOppdatert()));
 await writeFile(resolve(site, "assets/config.js"), `export default ${JSON.stringify({
   apiBase: apiBase ? new URL(apiBase).origin : "", turnstileSiteKey, enabled: remoteApi || local,
   allowedSiteOrigins: production ? ["https://hellemyrfau.no", "https://www.hellemyrfau.no"] : previewApi ? ["https://hellemyrfau.github.io"] : local ? ["http://localhost:8000", "http://127.0.0.1:8000"] : []
