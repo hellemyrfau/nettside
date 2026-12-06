@@ -1,57 +1,57 @@
-export const QUIZ = [
-  { spm: "Hvor gammel må man være for å opprette egen Snapchat-konto?", alternativer: [11, 13, 16, 18], riktig: 1,
-    forklaring: "13-årsgrensen gjelder de fleste sosiale medier og kommer fra personvernreglene – plattformene får ikke samle inn opplysninger om yngre barn. Den er altså ingen garanti for at innholdet passer for en 13-åring." },
-  { spm: "TikTok har 13-årsgrense – men hvor gammel må man være for å sende direktemeldinger der?", alternativer: [13, 15, 16, 18], riktig: 2,
-    forklaring: "TikTok krever 16 år for direktemeldinger og hele 18 år for LIVE-sendinger. Enkeltfunksjoner kan altså ha strengere grenser enn selve appen." },
-  { spm: "Hvilken PEGI-aldersgrense har Fortnite?", alternativer: [3, 7, 12, 16], riktig: 2,
-    forklaring: "Fortnite har PEGI 12, med merknad om vold og kjøp i spillet." },
-  { spm: "Hva er PEGI-merkingen til Roblox?", alternativer: ["3 år", "7 år", "12 år", "Ingen tallgrense"], riktig: 3,
-    forklaring: "Roblox er fullt av innhold laget av brukerne og får derfor ingen tallgrense hos PEGI – bare merket «foreldreveiledning anbefales». Roblox er nå større enn TikTok blant norske barn." },
-  { spm: "Hvilken PEGI-aldersgrense har Minecraft?", alternativer: [3, 7, 12, 16], riktig: 1,
-    forklaring: "Minecraft har PEGI 7, med merknad om mild vold og noen skumle scener." },
-  { spm: "Hvor mange norske 9–10-åringer har egen mobiltelefon?", alternativer: ["47 %", "67 %", "87 %"], riktig: 2,
-    forklaring: "87 % ifølge Medietilsynets «Barn og medier 2026» – faktisk en nedgang fra 93 % i 2024. Å vente er blitt vanligere." },
-  { spm: "Har Norge i dag en lov om aldersgrense for sosiale medier?", alternativer: ["Ja – 15 år", "Ja – 16 år", "Nei – et forslag er til behandling"], riktig: 2,
-    forklaring: "Regjeringen har foreslått en aldersgrense og sendte forslaget på høring i 2026, men ingen lov er vedtatt ennå (per september 2026). I dag gjelder plattformenes egen 13-årsgrense." },
-  { spm: "Hva anbefaler Helsedirektoratet som maks skjermtid på fritiden for barn 6–12 år?", alternativer: ["En halv til én time om dagen", "1–1,5 timer om dagen", "2–3 timer om dagen", "De har ingen anbefaling"], riktig: 1,
-    forklaring: "Rådet er maks 1–1,5 timer daglig på fritiden, gjerne mindre – og skjermfri siste time før leggetid, skjermfritt soverom og skjermfrie måltider." },
+export const quiz = t => [
+  { spm: t("tester.side.hvor-gammel-ma-man"), alternativer: [11, 13, 16, 18], riktig: 1,
+    forklaring: t("tester.side.13-a-rsgrensen-gjelder") },
+  { spm: t("tester.side.tiktok-har-13-a"), alternativer: [13, 15, 16, 18], riktig: 2,
+    forklaring: t("tester.side.tiktok-krever-16-a") },
+  { spm: t("tester.side.hvilken-pegi-aldersgrense-har"), alternativer: [3, 7, 12, 16], riktig: 2,
+    forklaring: t("tester.side.fortnite-har-pegi-12") },
+  { spm: t("tester.side.hva-er-pegi-merkingen"), alternativer: [t("tester.side.3-a-r"), t("tester.side.7-a-r"), t("tester.side.12-a-r"), t("tester.side.ingen-tallgrense")], riktig: 3,
+    forklaring: t("tester.side.roblox-er-fullt-av") },
+  { spm: t("tester.side.hvilken-pegi-aldersgrense-har-2"), alternativer: [3, 7, 12, 16], riktig: 1,
+    forklaring: t("tester.side.minecraft-har-pegi-7") },
+  { spm: t("tester.side.hvor-mange-norske-9"), alternativer: [t("tester.side.47"), t("tester.side.67"), t("tester.side.87")], riktig: 2,
+    forklaring: t("tester.side.87-ifolge-medietilsynets-barn") },
+  { spm: t("tester.side.har-norge-i-dag"), alternativer: [t("tester.side.ja-15-a-r"), t("tester.side.ja-16-a-r"), t("tester.side.nei-et-forslag-er")], riktig: 2,
+    forklaring: t("tester.side.regjeringen-har-foresla-tt") },
+  { spm: t("tester.side.hva-anbefaler-helsedirektoratet-som"), alternativer: [t("tester.side.en-halv-til-e"), t("tester.side.1-1-5-timer"), t("tester.side.2-3-timer-om"), t("tester.side.de-har-ingen-anbefaling")], riktig: 1,
+    forklaring: t("tester.side.ra-det-er-maks") },
 ];
 
-export const MOBILTEST = [
-  { spm: "Har dere snakket med de andre foreldrene i klassen om mobil?", tips: "FAUs råd 3: Lag felles kjøreregler i klassen – da står ingen alene." },
-  { spm: "Har dere sjekket aldersgrensene på appene barnet vil ha?", tips: "FAUs råd 2: Forhold dere til aldersgrenser. Quizen øverst på siden hjelper." },
-  { spm: "Er dere enige hjemme om når og hvor mobilen kan brukes?", tips: "FAUs råd 4: Ha skjermfrie tider – avtal det før mobilen er i hus." },
-  { spm: "Vet dere hvor mobilen skal sove om natta?", tips: "FAUs råd 4: Skjermfri natt – mobilen sover utenfor soverommet." },
-  { spm: "Tør barnet å fortelle deg når noe går galt på nett?", tips: "FAUs råd 6: Gjør det trygt å fortelle – lytt rolig, uten å straffe." },
-  { spm: "Kommer du til å vise interesse for det barnet gjør på mobilen?", tips: "FAUs råd 5: Vis interesse for barnets digitale liv – spill og se sammen." }
+export const mobiltest = t => [
+  { spm: t("tester.side.har-dere-snakket-med"), tips: t("tester.side.faus-ra-d-3") },
+  { spm: t("tester.side.har-dere-sjekket-aldersgrensene"), tips: t("tester.side.faus-ra-d-2") },
+  { spm: t("tester.side.er-dere-enige-hjemme"), tips: t("tester.side.faus-ra-d-4") },
+  { spm: t("tester.side.vet-dere-hvor-mobilen"), tips: t("tester.side.faus-ra-d-4-2") },
+  { spm: t("tester.side.tor-barnet-a-fortelle"), tips: t("tester.side.faus-ra-d-6") },
+  { spm: t("tester.side.kommer-du-til-a"), tips: t("tester.side.faus-ra-d-5") }
 ];
 
-export default {
+export default t => ({
   slug: "tester",
-  meny: "Test deg selv",
-  title: "Test deg selv",
-  etikett: "Prøv selv",
+  meny: t("tester.side.test-deg-selv"),
+  title: t("tester.side.test-deg-selv"),
+  etikett: t("tester.side.prov-selv"),
   intro_html: `
-    <p>Lær noe nytt på to minutter – og få noe å snakke om ved middagsbordet.</p>
+    <p>${t("tester.side.laer-noe-nytt-pa")}</p>
   `,
   sections: [
     {
       id: "kan-du-aldersgrensene",
       ikon: "ik-spm",
-      heading: "Kan du aldersgrensene?",
+      heading: t("tester.kan-du-aldersgrensene.kan-du-aldersgrensene"),
       body_html: `
-        <p>Sosiale medier og spill har aldersgrenser – test hvor godt du kjenner dem, og les mer i <a href="#/digital-veileder">Digital hverdag</a>.</p>
+        <p>${t("tester.kan-du-aldersgrensene.sosiale-medier-og-spill")} <a href="#/digital-veileder">${t("tester.kan-du-aldersgrensene.digital-hverdag")}</a>.</p>
         {{QUIZ}}
       `
     },
     {
       id: "klar-for-egen-mobil",
       ikon: "ik-mobil",
-      heading: "Klar for egen mobil?",
+      heading: t("tester.klar-for-egen-mobil.klar-for-egen-mobil"),
       body_html: `
-        <p>Vurderer dere barnets første mobil, hjelper denne selvtesten dere å se om dere er klare – og hva dere bør avtale først.</p>
+        <p>${t("tester.klar-for-egen-mobil.vurderer-dere-barnets-forste")}</p>
         {{MOBILTEST}}
       `
     }
   ]
-};
+});

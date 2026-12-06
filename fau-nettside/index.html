@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FAU Hellemyr</title>
-<meta name="description" content="FAU ved Hellemyr skole – foreldrenes egen side. Råd om barnas digitale hverdag, tips til klassen, prosjekter og kontakt.">
+<meta name="description" data-beskrivelse="felles.meta-beskrivelse">
 <meta name="theme-color" content="#2c2230">
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="https://hellemyrfau.no/">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FAU Hellemyr">
 <meta property="og:title" content="FAU på Hellemyr skole – foreldrerådets arbeidsutvalg">
-<meta property="og:description" content="Foreldrenes egen side for Hellemyr skole. Råd om mobil, spill og skjerm. Tips til bursdager, vennegrupper og turer.">
+<meta property="og:description" data-beskrivelse="felles.meta-beskrivelse">
 <meta property="og:url" content="https://hellemyrfau.no/">
 <meta property="og:image" content="https://hellemyrfau.no/og-bilde.png">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <meta property="og:locale" content="nb_NO">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="FAU på Hellemyr skole – foreldrerådets arbeidsutvalg">
-<meta name="twitter:description" content="Råd om mobil, spill og skjerm. Tips til klassen. Fra foreldre, for foreldre.">
+<meta name="twitter:description" data-beskrivelse="felles.meta-beskrivelse">
 <meta name="twitter:image" content="https://hellemyrfau.no/og-bilde.png">
 <link rel="stylesheet" href="/assets/nettside/stil.css">
 <script type="application/ld+json">
@@ -62,7 +62,7 @@
 </head>
 <body>
 
-<a class="skip-link" href="#innhold">Hopp til innholdet</a>
+<a class="skip-link" href="#innhold" data-tekst="felles.hopp"></a>
 
 <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -91,18 +91,16 @@
 </svg>
 
 
-<!-- FJERN DENNE BANNEREN FØR PUBLISERING -->
-
 <header class="site">
   <div class="site-bar">
     <a class="wordmark" href="#/">
       <img src="/hellemyr-ikon.svg" width="48" height="48" alt="" class="logo-merke">
-      <span>FAU på Hellemyr skole<small>Foreldrerådets arbeidsutvalg</small></span>
+      <span><span data-tekst="felles.merke"></span><small data-tekst="felles.fullt-navn"></small></span>
     </a>
-    <button class="sok-knapp" type="button" aria-haspopup="dialog" aria-label="Søk på siden"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-sok"/></svg><span>Søk</span></button>
-    <button class="nav-toggle" aria-expanded="false" aria-controls="hovedmeny">Meny</button>
+    <button class="sok-knapp" type="button" aria-haspopup="dialog" data-etikett="felles.sok-etikett"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-sok"/></svg><span data-tekst="felles.sok"></span></button>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="hovedmeny" data-tekst="felles.meny"></button>
   </div>
-  <nav class="site-nav" aria-label="Hovedmeny">
+  <nav class="site-nav" data-etikett="felles.hovedmeny">
     <ul id="hovedmeny"></ul>
   </nav>
   <div class="lesefremdrift" aria-hidden="true"><span id="lesefremdrift"></span></div>
@@ -186,32 +184,32 @@
       </svg>
     </div>
     <div class="hero-tekst">
-      <p class="hero-etikett"><img src="/hellemyr-ikon.svg" width="28" height="28" alt=""> Foreldrerådets arbeidsutvalg</p>
+      <p class="hero-etikett"><img src="/hellemyr-ikon.svg" width="28" height="28" alt=""> <span data-tekst="felles.fullt-navn"></span></p>
       <h1 class="motto">
-        <span class="m1">Velkommen til FAU</span>
-        <span class="m2">på Hellemyr skole</span>
+        <span class="m1" data-tekst="felles.velkommen"></span>
+        <span class="m2" data-tekst="felles.velkommen-skole"></span>
       </h1>
-      <p class="hero-ingress">Her kan du melde inn saker og følge med på hva som skjer på skolen – og hva FAU jobber med.</p>
+      <p class="hero-ingress" data-tekst="felles.velkommen-ingress"></p>
       <p class="hero-mote" id="hero-mote" hidden></p>
     </div>
   </div>
 </div>
 <div class="hero-cta" id="hero-cta">
-  <a class="knapp" href="#/kontakt">Meld inn en sak til FAU</a>
-  <a class="knapp sekundaer" href="#/hjem/aktuelle-saker">Aktuelle saker</a>
+  <a class="knapp" href="#/kontakt" data-sak data-tekst="felles.meld-sak"></a>
+  <a class="knapp sekundaer" href="#/hjem/aktuelle-saker" data-tekst="felles.aktuelt"></a>
 </div>
 <svg class="bolge" id="bolge" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 C55 12 68 27 132 27 S218 6 280 6 S372 29 440 29 S525 9 595 9 S690 30 760 30 S852 7 920 7 S1014 25 1085 25 S1160 11 1200 11 V0 H0 Z" fill="currentColor"/></svg>
 
 <main id="innhold" tabindex="-1"></main>
 
-<nav class="skinne" id="skinne" aria-label="Seksjoner på siden" hidden></nav>
-<a class="sak-fab" id="sak-fab" href="#/kontakt"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-boble"/></svg><span>Meld inn sak til FAU</span></a>
+<nav class="skinne" id="skinne" data-etikett="felles.seksjoner" hidden></nav>
+<a class="sak-fab" id="sak-fab" href="#/kontakt" data-sak><svg class="strek-ikon" aria-hidden="true"><use href="#ik-boble"/></svg><span data-tekst="felles.meld-sak"></span></a>
 
-<dialog class="sok-dialog" id="sok-dialog" aria-label="Søk på siden">
+<dialog class="sok-dialog" id="sok-dialog" data-etikett="felles.sok-etikett">
   <form method="dialog" class="sok-topp" role="search">
     <svg class="strek-ikon" aria-hidden="true"><use href="#ik-sok"/></svg>
-    <input type="search" id="sok-felt" placeholder="Søk etter bursdag, natteravn, mobil …" autocomplete="off" aria-describedby="sok-status">
-    <button type="submit" class="sok-lukk" aria-label="Lukk søket">Lukk</button>
+    <input type="search" id="sok-felt" dir="auto" data-etikett="felles.sok-etikett" data-plassholder="felles.sok-plassholder" autocomplete="off" aria-describedby="sok-status">
+    <button type="submit" class="sok-lukk" data-etikett="felles.sok-lukk" data-tekst="felles.lukk"></button>
   </form>
   <p class="sok-status" id="sok-status" role="status"></p>
   <ul class="sok-treff" id="sok-treff"></ul>
@@ -221,67 +219,67 @@
     <div class="sd-panel">
       <div class="sd-topp">
         <span class="sd-signal" aria-hidden="true"></span>
-        <p class="sd-merke">Rett til FAU</p>
-        <button type="button" class="sd-lukk" aria-label="Lukk">×</button>
+        <p class="sd-merke" data-tekst="felles.sak-merke"></p>
+        <button type="button" class="sd-lukk" data-etikett="felles.lukk">×</button>
       </div>
       <div class="sd-fremdrift" aria-hidden="true"><span></span><span></span><span></span></div>
-      <p class="sd-steg-tekst" id="sd-steg-tekst" aria-live="polite">Steg 1 av 3</p>
+      <p class="sd-steg-tekst" id="sd-steg-tekst" aria-live="polite"></p>
       <form id="sd-skjema" novalidate>
-        <p class="skjult-felt" aria-hidden="true"><label>Ikke fyll ut dette feltet <input name="bot-felt" tabindex="-1" autocomplete="off"></label></p>
+        <p class="skjult-felt" aria-hidden="true"><label><span data-tekst="felles.sak-honning"></span> <input name="bot-felt" tabindex="-1" autocomplete="off"></label></p>
 
         <section class="sd-steg" data-steg="1">
-          <h2 id="sd-tittel-1" tabindex="-1">Hva gjelder det?</h2>
-          <p class="sd-hint">Trykk på ett tema. Usikker? Bare gå videre.</p>
+          <h2 id="sd-tittel-1" tabindex="-1" data-tekst="felles.sak-tema"></h2>
+          <p class="sd-hint" data-tekst="felles.sak-tema-hint"></p>
           <div class="sd-fliser" id="sd-fliser" role="radiogroup" aria-labelledby="sd-tittel-1"></div>
-          <div class="sd-knapper"><button type="button" class="sd-neste" id="sd-videre-1" data-til="2">Hopp over</button></div>
+          <div class="sd-knapper"><button type="button" class="sd-neste" id="sd-videre-1" data-til="2" data-tekst="felles.sak-hopp"></button></div>
         </section>
 
         <section class="sd-steg" data-steg="2" hidden>
-          <h2 id="sd-tittel-2" tabindex="-1">Fortell kort</h2>
+          <h2 id="sd-tittel-2" tabindex="-1" data-tekst="felles.sak-fortell"></h2>
           <button type="button" class="sd-valgt-tema" id="sd-valgt-tema" data-til="1" hidden></button>
-          <p class="sd-hint">Skriv med dine egne ord. Kort er helt greit.</p>
-          <div class="sd-chips" role="group" aria-label="Forslag til hvordan du kan starte">
-            <button type="button" class="sd-chip" data-start="Jeg lurer på ">Jeg lurer på …</button>
-            <button type="button" class="sd-chip" data-start="Jeg foreslår at ">Jeg foreslår …</button>
-            <button type="button" class="sd-chip" data-start="Det skurrer at ">Det skurrer at …</button>
-            <button type="button" class="sd-chip" data-start="Takk for ">Takk for …</button>
+          <p class="sd-hint" data-tekst="felles.sak-ord"></p>
+          <div class="sd-chips" role="group" data-etikett="felles.sak-start">
+            <button type="button" class="sd-chip" data-starttekst="felles.sak-start-lurer" data-tekst="felles.sak-lurer"></button>
+            <button type="button" class="sd-chip" data-starttekst="felles.sak-start-foreslar" data-tekst="felles.sak-foreslar"></button>
+            <button type="button" class="sd-chip" data-starttekst="felles.sak-start-bekymring" data-tekst="felles.sak-bekymring"></button>
+            <button type="button" class="sd-chip" data-starttekst="felles.sak-start-takk" data-tekst="felles.sak-takk"></button>
           </div>
           <div class="sd-tekstfelt" id="sd-tekstfelt">
-            <label for="sd-melding" class="skjult-felt">Saken din</label>
-            <textarea id="sd-melding" name="melding" rows="5" maxlength="2000" placeholder="F.eks.: Kan FAU ta opp trafikken ved hovedinngangen?"></textarea>
+            <label for="sd-melding" class="skjult-felt" data-tekst="felles.sak-melding"></label>
+            <textarea id="sd-melding" dir="auto" name="melding" rows="5" maxlength="2000" data-plassholder="felles.sak-plassholder"></textarea>
             <span class="sd-teller" aria-hidden="true"><span id="sd-teller-tall">0 / 2000</span><svg viewBox="0 0 22 22"><circle class="spor" cx="11" cy="11" r="9"/><circle class="fyll" id="sd-teller-ring" cx="11" cy="11" r="9"/></svg></span>
           </div>
           <p class="sd-feil" id="sd-feil-2" role="alert" hidden></p>
-          <p class="sd-tips">Tips: Unngå sensitiv informasjon i meldingen din.</p>
+          <p class="sd-tips" data-tekst="felles.sak-sensitiv"></p>
           <p class="sd-lagret" id="sd-lagret" aria-live="polite"></p>
-          <div class="sd-knapper"><button type="button" class="sd-tilbake" data-til="1">← Tilbake</button><button type="button" class="sd-neste" data-til="3">Neste</button></div>
+          <div class="sd-knapper"><button type="button" class="sd-tilbake" data-til="1" data-tekst="felles.tilbake"></button><button type="button" class="sd-neste" data-til="3" data-tekst="felles.neste"></button></div>
         </section>
 
         <section class="sd-steg" data-steg="3" hidden>
-          <h2 id="sd-tittel-3" tabindex="-1">Vil du ha svar?</h2>
-          <p class="sd-hint">Alt her er valgfritt. Uten navn og e-post sender du anonymt.</p>
-          <p class="sd-underoverskrift" id="sd-trinn-tittel">Hvilket trinn gjelder det?</p>
+          <h2 id="sd-tittel-3" tabindex="-1" data-tekst="felles.sak-svar"></h2>
+          <p class="sd-hint" data-tekst="felles.sak-valgfritt"></p>
+          <p class="sd-underoverskrift" id="sd-trinn-tittel" data-tekst="felles.sak-trinn"></p>
           <div class="sd-chips" id="sd-trinn" role="radiogroup" aria-labelledby="sd-trinn-tittel"></div>
           <div class="sd-felt">
-            <label>Navn <input type="text" name="navn" autocomplete="name"></label>
-            <label>E-post <input type="email" name="epost" autocomplete="email" inputmode="email"></label>
+            <label><span data-tekst="felles.sak-navn"></span> <input type="text" name="navn" autocomplete="name"></label>
+            <label><span data-tekst="felles.sak-epost"></span> <input type="email" name="epost" autocomplete="email" inputmode="email"></label>
           </div>
-          <p class="sd-personvern">Vi bruker opplysningene bare til å svare deg. <a href="#/personvern">Les om personvern</a></p>
+          <p class="sd-personvern"><span data-tekst="felles.sak-bruk"></span> <a href="#/personvern" data-tekst="felles.sak-personvern"></a></p>
           <div id="sd-botsjekk"></div>
           <p class="sd-feil" id="sd-feil-3" role="alert" hidden></p>
-          <div class="sd-knapper"><button type="button" class="sd-tilbake" data-til="2">← Tilbake</button><button type="submit" class="sd-send" id="sd-send"><span>Send til FAU</span><svg class="strek-ikon" aria-hidden="true"><use href="#ik-sendt"/></svg></button></div>
+          <div class="sd-knapper"><button type="button" class="sd-tilbake" data-til="2" data-tekst="felles.tilbake"></button><button type="submit" class="sd-send" id="sd-send"><span data-tekst="felles.sak-send"></span><svg class="strek-ikon" aria-hidden="true"><use href="#ik-sendt"/></svg></button></div>
         </section>
 
         <section class="sd-steg sd-ferdig" data-steg="4" hidden>
           <div class="sd-hake-vrapper" aria-hidden="true"><svg class="sd-hake" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7.5 7.5L38 19"/></svg></div>
-          <h2 id="sd-tittel-4" tabindex="-1">Sendt! FAU har saken din.</h2>
-          <p>Takk for at du sier fra – det er slik skolen blir bedre for alle barna.</p>
+          <h2 id="sd-tittel-4" tabindex="-1" data-tekst="felles.sak-mottatt"></h2>
+          <p data-tekst="felles.sak-mottatt-takk"></p>
           <ol class="sd-videre">
-            <li><b>1</b><span>FAU leser saken.</span></li>
-            <li><b>2</b><span>Den tas opp på neste FAU-møte – eller sendes videre til rektor.</span></li>
-            <li><b>3</b><span>La du igjen e-post, hører du fra oss.</span></li>
+            <li><b>1</b><span data-tekst="felles.sak-leses"></span></li>
+            <li><b>2</b><span data-tekst="felles.sak-behandles"></span></li>
+            <li><b>3</b><span data-tekst="felles.sak-tilbakemelding"></span></li>
           </ol>
-          <div class="sd-knapper"><button type="button" class="sd-tilbake" id="sd-ny">Send en sak til</button><button type="button" class="sd-neste" id="sd-ferdigknapp">Ferdig</button></div>
+          <div class="sd-knapper"><button type="button" class="sd-tilbake" id="sd-ny" data-tekst="felles.sak-ny"></button><button type="button" class="sd-neste" id="sd-ferdigknapp" data-tekst="felles.ferdig"></button></div>
         </section>
       </form>
     </div>
@@ -317,10 +315,10 @@
       </svg>
     </div>
     <div class="foot-inner">
-      <nav class="foot-nav" id="foot-nav" aria-label="Innhold på siden"></nav>
+      <nav class="foot-nav" id="foot-nav" data-etikett="felles.fot-innhold"></nav>
       <div class="foot-bunn">
-      <p class="foot-merke"><img src="/hellemyr-ikon.svg" width="40" height="40" alt="" class="foot-ikon"><strong>FAU Hellemyr</strong> – foreldrenes egen side</p>
-      <p class="foot-kred">Idé og design av <a href="https://thygesenperformance.no" rel="noopener">Thygesen Performance</a>. Vedlikeholdes av Hellemyr FAU.<!-- SIST_OPPDATERT --></p>
+      <p class="foot-merke"><img src="/hellemyr-ikon.svg" width="40" height="40" alt="" class="foot-ikon"><strong>FAU Hellemyr</strong> <span data-tekst="felles.fot-foreldre"></span></p>
+      <p class="foot-kred"><span data-tekst="felles.fot-design"></span> <a href="https://thygesenperformance.no" rel="noopener">Thygesen Performance</a><span data-tekst="felles.fot-vedlikehold"></span><!-- SIST_OPPDATERT --></p>
       </div>
     </div>
   </div>

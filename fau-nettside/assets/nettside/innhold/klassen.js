@@ -1,69 +1,67 @@
-import { ressurs } from "../ressurser.js";
-
-export default {
+export default (t, dokument) => ({
   slug: "klassen",
-  meny: "Klassen",
-  title: "Tips til klassen",
-  etikett: "Praktiske tips",
+  meny: t("klassen.side.klassen"),
+  title: t("klassen.side.tips-til-klassen"),
+  etikett: t("klassen.side.praktiske-tips"),
   intro_html: `
-    <p>Bursdager, vennegrupper, turmål og felles kjøreregler – her er tipsene som gjør klassen til et sted der alle er med.</p>
-    <p>Velg ett tips, og ta det med til neste foreldremøte.</p>
+    <p>${t("klassen.side.bursdager-vennegrupper-turma-l")}</p>
+    <p>${t("klassen.side.velg-ett-tips-og")}</p>
   `,
   sections: [
     {
       id: "bursdager",
       ikon: "ik-gave",
-      heading: "Bursdager",
+      heading: t("klassen.bursdager.bursdager"),
       body_html: `
         <ul class="tre-punkt">
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-gave"/></svg></span><strong>Inviter alle</strong><span>Hele klassen, jentene eller guttene</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-gave"/></svg></span><strong>${t("klassen.bursdager.inviter-alle")}</strong><span>${t("klassen.bursdager.hele-klassen-jentene-eller")}</span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-kalender"/></svg></span><strong>Avtal i klassen</strong><span>Ta det opp på foreldremøtet</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-kalender"/></svg></span><strong>${t("klassen.bursdager.avtal-i-klassen")}</strong><span>${t("klassen.bursdager.ta-det-opp-pa")}</span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-folk"/></svg></span><strong>Spør klassekontakten</strong><span>Hør hva din klasse har avtalt</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-folk"/></svg></span><strong>${t("klassen.bursdager.spor-klassekontakten")}</strong><span>${t("klassen.bursdager.hor-hva-din-klasse")}</span>
           </li>
         </ul>
-        <p class="tp-setning">Bursdager er høydepunkter – og stedet der utenforskap gjør mest vondt.</p>
+        <p class="tp-setning">${t("klassen.bursdager.bursdager-er-hoydepunkter-og")}</p>
       `
     },
     {
       id: "vennegrupper",
       ikon: "ik-hjerte",
-      heading: "Vennegrupper",
+      heading: t("klassen.vennegrupper.vennegrupper"),
       body_html: `
         <ul class="tre-punkt">
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-folk"/></svg></span><strong>1. og 2. trinn</strong><span>Her anbefaler FAU vennegrupper</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-folk"/></svg></span><strong>${t("klassen.vennegrupper.1-og-2-trinn")}</strong><span>${t("klassen.vennegrupper.her-anbefaler-fau-vennegrupper")}</span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-kalender"/></svg></span><strong>5–6 treff i året</strong><span>Korte treff, enkel mat</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-kalender"/></svg></span><strong>${t("klassen.vennegrupper.5-6-treff-i")}</strong><span>${t("klassen.vennegrupper.korte-treff-enkel-mat")}</span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-sol"/></svg></span><strong>Hjemme eller ute</strong><span>Med eller uten foreldre</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-sol"/></svg></span><strong>${t("klassen.vennegrupper.hjemme-eller-ute")}</strong><span>${t("klassen.vennegrupper.med-eller-uten-foreldre")}</span>
           </li>
         </ul>
-        <p class="tp-setning">Spør klassekontakten hvordan din klasse gjør det.</p>
+        <p class="tp-setning">${t("klassen.vennegrupper.spor-klassekontakten-hvordan-din")}</p>
       `
     },
     {
       id: "klassearet-i-fire-arstider",
       ikon: "ik-kalender",
-      heading: "Klasseåret i fire årstider",
+      heading: t("klassen.klassearet-i-fire-arstider.klassea-ret-i-fire"),
       body_html: `
-        <p>FAU anbefaler fire små foreldregrupper per klasse, med 2–3 foreldre i hver. Hver gruppe tar én enkel aktivitet – så står ikke klassekontakten alene.</p>
+        <p>${t("klassen.klassearet-i-fire-arstider.fau-anbefaler-fire-sma")}</p>
         <div class="stabel">
           <div class="stabel-kort"><span class="stabel-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-sol"/></svg></span>
-            <h3>Høst: Halloween</h3>
-            <p>Mange barn blir ufrivillig alene på Halloween. En felles plan i klassen hjelper.</p>
+            <h3>${t("klassen.klassearet-i-fire-arstider.host-halloween")}</h3>
+            <p>${t("klassen.klassearet-i-fire-arstider.mange-barn-blir-ufrivillig")}</p>
           </div>
           <div class="stabel-kort"><span class="stabel-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-gave"/></svg></span>
-            <h3>Jul</h3>
-            <p>En liten avslutning. Avtal gjerne med kontaktlæreren om barna kan øve inn en sang.</p>
+            <h3>${t("klassen.klassearet-i-fire-arstider.jul")}</h3>
+            <p>${t("klassen.klassearet-i-fire-arstider.en-liten-avslutning-avtal")}</p>
           </div>
           <div class="stabel-kort"><span class="stabel-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-telt"/></svg></span>
-            <h3>Vinter</h3>
-            <p>En enkel aktivitet, ute eller inne. Målet er at alle er med.</p>
+            <h3>${t("klassen.klassearet-i-fire-arstider.vinter")}</h3>
+            <p>${t("klassen.klassearet-i-fire-arstider.en-enkel-aktivitet-ute")}</p>
           </div>
           <div class="stabel-kort"><span class="stabel-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-flagg"/></svg></span>
-            <h3>Vår og sommer</h3>
-            <p>Avrunding før sommerferien – gjerne med noe barna har øvd inn.</p>
+            <h3>${t("klassen.klassearet-i-fire-arstider.va-r-og-sommer")}</h3>
+            <p>${t("klassen.klassearet-i-fire-arstider.avrunding-for-sommerferien-gjerne")}</p>
           </div>
         </div>
       `
@@ -71,104 +69,104 @@ export default {
     {
       id: "faus-arshjul-for-klassen",
       ikon: "ik-kalender",
-      heading: "FAUs årshjul for klassen",
+      heading: t("klassen.faus-arshjul-for-klassen.faus-a-rshjul-for"),
       body_html: `
-        <p>Hva skjer når i løpet av skoleåret? Her er året fra september til juni, slik FAU anbefaler det.</p>
+        <p>${t("klassen.faus-arshjul-for-klassen.hva-skjer-na-r")}</p>
         <ol class="aarshjul">
-          <li><span class="aar-tid">September</span><strong>FAU-møte med alle klassekontakter</strong><span class="aar-txt">FAU forteller om arbeidet sitt og går gjennom skrivet for klassekontakter.</span>
+          <li><span class="aar-tid">${t("klassen.faus-arshjul-for-klassen.september")}</span><strong>${t("klassen.faus-arshjul-for-klassen.fau-mote-med-alle")}</strong><span class="aar-txt">${t("klassen.faus-arshjul-for-klassen.fau-forteller-om-arbeidet")}</span>
           </li>
-          <li><span class="aar-tid">September</span><strong>Første foreldremøte</strong><span class="aar-txt">Velg klassekontakt og FAU-representant. Avtal datoer for vennegrupper og foreldretreff, bli enige om bursdager, og fordel foreldrene i fire årstidsgrupper.</span>
+          <li><span class="aar-tid">${t("klassen.faus-arshjul-for-klassen.september")}</span><strong>${t("klassen.faus-arshjul-for-klassen.forste-foreldremote")}</strong><span class="aar-txt">${t("klassen.faus-arshjul-for-klassen.velg-klassekontakt-og-fau")}</span>
           </li>
-          <li><span class="aar-tid">Oktober</span><strong>Høst: Halloween</strong><span class="aar-txt">Høstgruppa lager en liten aktivitet. Mange barn blir alene på Halloween – samarbeid så alle får være med.</span>
+          <li><span class="aar-tid">${t("klassen.faus-arshjul-for-klassen.oktober")}</span><strong>${t("klassen.faus-arshjul-for-klassen.host-halloween")}</strong><span class="aar-txt">${t("klassen.faus-arshjul-for-klassen.hostgruppa-lager-en-liten")}</span>
           </li>
-          <li><span class="aar-tid">Desember</span><strong>Jul</strong><span class="aar-txt">Julegruppa avslutter før jul. Avtal gjerne med kontaktlæreren om barna kan øve inn en sang.</span>
+          <li><span class="aar-tid">${t("klassen.faus-arshjul-for-klassen.desember")}</span><strong>${t("klassen.faus-arshjul-for-klassen.jul")}</strong><span class="aar-txt">${t("klassen.faus-arshjul-for-klassen.julegruppa-avslutter-for-jul")}</span>
           </li>
-          <li><span class="aar-tid">Januar–mars</span><strong>Vinter</strong><span class="aar-txt">Vintergruppa finner på noe enkelt ute, for eksempel aking.</span>
+          <li><span class="aar-tid">${t("klassen.faus-arshjul-for-klassen.januar-mars")}</span><strong>${t("klassen.faus-arshjul-for-klassen.vinter")}</strong><span class="aar-txt">${t("klassen.faus-arshjul-for-klassen.vintergruppa-finner-pa-noe")}</span>
           </li>
-          <li><span class="aar-tid">Vinter</span><strong>7. trinn går natteravn</strong><span class="aar-txt">Foreldrene på 7. trinn går natteravn en eller to kvelder i løpet av året. Klassekontakten setter opp vaktlista.</span>
+          <li><span class="aar-tid">${t("klassen.faus-arshjul-for-klassen.vinter")}</span><strong>${t("klassen.faus-arshjul-for-klassen.7-trinn-ga-r")}</strong><span class="aar-txt">${t("klassen.faus-arshjul-for-klassen.foreldrene-pa-7-trinn")}</span>
           </li>
-          <li><span class="aar-tid">16. mai</span><strong>5. trinn pynter skolegården</strong><span class="aar-txt">Klar til 17. mai.</span>
+          <li><span class="aar-tid">${t("klassen.faus-arshjul-for-klassen.16-mai")}</span><strong>${t("klassen.faus-arshjul-for-klassen.5-trinn-pynter-skolega")}</strong><span class="aar-txt">${t("klassen.faus-arshjul-for-klassen.klar-til-17-mai")}</span>
           </li>
-          <li><span class="aar-tid">17. mai</span><strong>6. trinn arrangerer 17. mai</strong><span class="aar-txt">Med vakthold natt til 17. mai. Pengene går til 7. trinns avslutningstur.</span>
+          <li><span class="aar-tid">${t("klassen.faus-arshjul-for-klassen.17-mai")}</span><strong>${t("klassen.faus-arshjul-for-klassen.6-trinn-arrangerer-17")}</strong><span class="aar-txt">${t("klassen.faus-arshjul-for-klassen.med-vakthold-natt-til")}</span>
           </li>
-          <li><span class="aar-tid">Mai–juni</span><strong>Andre foreldremøte</strong><span class="aar-txt">Velg klassekontakt for neste år. På 2., 4. og 6. trinn velges også nye FAU-representanter.</span>
+          <li><span class="aar-tid">${t("klassen.faus-arshjul-for-klassen.mai-juni")}</span><strong>${t("klassen.faus-arshjul-for-klassen.andre-foreldremote")}</strong><span class="aar-txt">${t("klassen.faus-arshjul-for-klassen.velg-klassekontakt-for-neste")}</span>
           </li>
-          <li><span class="aar-tid">Juni</span><strong>Sommeravslutning og 7.-tur</strong><span class="aar-txt">Sommergruppa runder av skoleåret. 7. trinn drar på avslutningstur – helst uten egenandel.</span>
+          <li><span class="aar-tid">${t("klassen.faus-arshjul-for-klassen.juni")}</span><strong>${t("klassen.faus-arshjul-for-klassen.sommeravslutning-og-7-tur")}</strong><span class="aar-txt">${t("klassen.faus-arshjul-for-klassen.sommergruppa-runder-av-skolea")}</span>
           </li>
         </ol>
-        <p class="kilde">Kilde: <a href="${ressurs("dokumenter/klassekontakt-foreldrenettverk-og-valg-til-fau-2024.pdf")}">Klassekontakt, foreldrenettverk og valg til FAU (2024)</a>. Sist oppdatert 20. oktober 2026.</p>
+        <p class="kilde">${t("klassen.faus-arshjul-for-klassen.kilde")} <a href="${dokument("klassekontakt")}">${t("klassen.faus-arshjul-for-klassen.klassekontakt-foreldrenettverk-og-valg")} · ${t("felles.pdf-sprak")}</a>${t("klassen.faus-arshjul-for-klassen.sist-oppdatert-20-oktober")}</p>
       `
     },
     {
       id: "turer-i-naermiljoet",
       ikon: "ik-sol",
-      heading: "Turer i nærmiljøet",
+      heading: t("klassen.turer-i-naermiljoet.turer-i-naermiljoet"),
       body_html: `
         <ul class="tre-punkt">
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-telt"/></svg></span><strong>Flatfjellet</strong><span><a href="https://hellemyrvel.no/hvaskjer/aktuelt/ny-balplass-pa-flatfjellet">Bålplass med benker</a></span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-telt"/></svg></span><strong>${t("klassen.turer-i-naermiljoet.flatfjellet")}</strong><span><a href="https://hellemyrvel.no/hvaskjer/aktuelt/ny-balplass-pa-flatfjellet">${t("klassen.turer-i-naermiljoet.ba-lplass-med-benker")}</a></span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-sol"/></svg></span><strong>Eigevannet</strong><span><a href="https://hellemyrvel.no/turer/badeplasser-pa-hellemyr">Familievennlig badeplass</a></span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-sol"/></svg></span><strong>${t("klassen.turer-i-naermiljoet.eigevannet")}</strong><span><a href="https://hellemyrvel.no/turer/badeplasser-pa-hellemyr">${t("klassen.turer-i-naermiljoet.familievennlig-badeplass")}</a></span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-telt"/></svg></span><strong>Donevann</strong><span><a href="https://www.midt-agderfriluft.no/naturskole/leirsteder/donevann-naturskole">Overnatting for opptil 30</a></span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-telt"/></svg></span><strong>${t("klassen.turer-i-naermiljoet.donevann")}</strong><span><a href="https://www.midt-agderfriluft.no/naturskole/leirsteder/donevann-naturskole">${t("klassen.turer-i-naermiljoet.overnatting-for-opptil-30")}</a></span>
           </li>
         </ul>
-        <p class="tp-setning">Flere turmål i velforeningens <a href="https://hellemyrvel.no/turer/last-ned-hellemyrheftet">Hellemyrheftet</a>.</p>
+        <p class="tp-setning">${t("klassen.turer-i-naermiljoet.flere-turma-l-i")} <a href="https://hellemyrvel.no/turer/last-ned-hellemyrheftet">${t("klassen.turer-i-naermiljoet.hellemyrheftet")}</a>.</p>
       `
     },
     {
       id: "felles-kjoreregler-og-foreldremotet",
       ikon: "ik-kalender",
-      heading: "Felles kjøreregler og foreldremøtet",
+      heading: t("klassen.felles-kjoreregler-og-foreldremotet.felles-kjoreregler-og-foreldremotet"),
       body_html: `
-        <p class="tp-intro"><strong>Smarttelefonfri klasse:</strong> FAU oppfordrer alle 1. klasser til et felles, frivillig valg. <a href="${ressurs("dokumenter/info-og-valg-om-smarttelefonfri-klasse.pdf")}">Last ned skjemaet (PDF)</a>.</p>
+        <p class="tp-intro"><strong>${t("klassen.felles-kjoreregler-og-foreldremotet.smarttelefonfri-klasse")}</strong> ${t("klassen.felles-kjoreregler-og-foreldremotet.fau-oppfordrer-alle-1")} <a href="${dokument("klassevalg")}">${t("klassen.felles-kjoreregler-og-foreldremotet.last-ned-skjemaet")} · ${t("felles.pdf-sprak")}</a>.</p>
         <ul class="tre-punkt">
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-mobil"/></svg></span><strong>Vent sammen</strong><span>Snakk om når barna kan få smarttelefon</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-mobil"/></svg></span><strong>${t("klassen.felles-kjoreregler-og-foreldremotet.vent-sammen")}</strong><span>${t("klassen.felles-kjoreregler-og-foreldremotet.snakk-om-na-r")}</span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-avtale"/></svg></span><strong>Følg aldersgrensene</strong><span>På apper og spill</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-avtale"/></svg></span><strong>${t("klassen.felles-kjoreregler-og-foreldremotet.folg-aldersgrensene")}</strong><span>${t("klassen.felles-kjoreregler-og-foreldremotet.pa-apper-og-spill")}</span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-folk"/></svg></span><strong>Alle skal med</strong><span>Ingen utenfor klasse- og spillgrupper</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-folk"/></svg></span><strong>${t("klassen.felles-kjoreregler-og-foreldremotet.alle-skal-med")}</strong><span>${t("klassen.felles-kjoreregler-og-foreldremotet.ingen-utenfor-klasse-og")}</span>
           </li>
         </ul>
-        <p class="tp-setning">Velg 2–3 punkter de fleste kan stå bak. Mobilfrie bursdager og digital ro om kvelden er også gode forslag.</p>
-        <h3 class="tp-under">Slik tar du det opp på foreldremøtet</h3>
+        <p class="tp-setning">${t("klassen.felles-kjoreregler-og-foreldremotet.velg-2-3-punkter")}</p>
+        <h3 class="tp-under">${t("klassen.felles-kjoreregler-og-foreldremotet.slik-tar-du-det")}</h3>
         <ul class="tre-punkt">
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-lyspaere"/></svg></span><strong>Intro, 3 min</strong><span>Felles regler letter presset på alle</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-lyspaere"/></svg></span><strong>${t("klassen.felles-kjoreregler-og-foreldremotet.intro-3-min")}</strong><span>${t("klassen.felles-kjoreregler-og-foreldremotet.felles-regler-letter-presset")}</span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-spm"/></svg></span><strong>Quiz, 5 min</strong><span><a href="#/tester">Aldersgrense-quizen</a> på storskjerm</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-spm"/></svg></span><strong>${t("klassen.felles-kjoreregler-og-foreldremotet.quiz-5-min")}</strong><span><a href="#/tester">${t("klassen.felles-kjoreregler-og-foreldremotet.aldersgrense-quizen")}</a> ${t("klassen.felles-kjoreregler-og-foreldremotet.pa-storskjerm")}</span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-hake"/></svg></span><strong>Land 2–3 punkter</strong><span>Og del dem i Spond etterpå</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-hake"/></svg></span><strong>${t("klassen.felles-kjoreregler-og-foreldremotet.land-2-3-punkter")}</strong><span>${t("klassen.felles-kjoreregler-og-foreldremotet.og-del-dem-i")}</span>
           </li>
         </ul>
-        <p class="tp-setning">Be om 15–30 minutter – du trenger ikke være ekspert. <a href="https://www.medietilsynet.no/digitale-medier/skole/">Medietilsynet</a> har ferdig samtaleverktøy.</p>
+        <p class="tp-setning">${t("klassen.felles-kjoreregler-og-foreldremotet.be-om-15-30")} <a href="https://www.medietilsynet.no/digitale-medier/skole/">${t("klassen.felles-kjoreregler-og-foreldremotet.medietilsynet")}</a> ${t("klassen.felles-kjoreregler-og-foreldremotet.har-ferdig-samtaleverktoy")}</p>
       `
     },
     {
       id: "for-klassekontakter",
       ikon: "ik-folk",
-      heading: "For klassekontakter",
+      heading: t("klassen.for-klassekontakter.for-klassekontakter"),
       body_html: `
-        <p>Klassekontakt er den viktigste lille jobben i klassen. FUG har gjort mye av tankearbeidet for deg:</p>
+        <p>${t("klassen.for-klassekontakter.klassekontakt-er-den-viktigste")}</p>
         <ul>
-          <li><strong><a href="https://foreldreutvalgene.no/fug/klassekontakt/">Klassekontakt-siden</a>.</strong> Rollen og oppgavene, kort forklart.</li>
-          <li><strong><a href="https://foreldreutvalgene.no/fug/slik-jobber-du-for-et-godt-klassemiljo/">Slik jobber du for et godt klassemiljø</a>.</strong> Møteplasser, sosiale foreldremøter og lav terskel for kontakt.</li>
-          <li><strong><a href="https://foreldreutvalgene.no/fug/materiell/kjaere-foreldre/">Plakaten «Kjære foreldre»</a>.</strong> Ti råd for samarbeid og inkludering. Gratis PDF på bokmål, nynorsk og engelsk.</li>
+          <li><strong><a href="https://foreldreutvalgene.no/fug/klassekontakt/">${t("klassen.for-klassekontakter.klassekontakt-siden")}</a>.</strong> ${t("klassen.for-klassekontakter.rollen-og-oppgavene-kort")}</li>
+          <li><strong><a href="https://foreldreutvalgene.no/fug/slik-jobber-du-for-et-godt-klassemiljo/">${t("klassen.for-klassekontakter.slik-jobber-du-for")}</a>.</strong> ${t("klassen.for-klassekontakter.moteplasser-sosiale-foreldremoter-og")}</li>
+          <li><strong><a href="https://foreldreutvalgene.no/fug/materiell/kjaere-foreldre/">${t("klassen.for-klassekontakter.plakaten-kjaere-foreldre")}</a>.</strong> ${t("klassen.for-klassekontakter.ti-ra-d-for")}</li>
         </ul>
-        <div class="callout"><strong>Husk taushetsplikten.</strong> Sensitive opplysninger om barn og familier deler du ikke videre.</div>
-        <p><a class="knapp" href="#/kontakt">Ta kontakt med FAU</a>
+        <div class="callout"><strong>${t("klassen.for-klassekontakter.husk-taushetsplikten")}</strong> ${t("klassen.for-klassekontakter.sensitive-opplysninger-om-barn")}</div>
+        <p><a class="knapp" href="#/kontakt">${t("klassen.for-klassekontakter.ta-kontakt-med-fau")}</a>
         </p>
       `
     },
     {
       id: "dokument-om-foreldrenettverk",
       ikon: "ik-bok",
-      heading: "Dokument om foreldrenettverk",
+      heading: t("klassen.dokument-om-foreldrenettverk.dokument-om-foreldrenettverk"),
       body_html: `
-        <p>Veilederen for klassekontakter og FAU-representanter, med årshjul, vennegrupper og valg til FAU.</p>
+        <p>${t("klassen.dokument-om-foreldrenettverk.veilederen-for-klassekontakter-og")}</p>
         <ul class="dokliste">
-          <li><a href="${ressurs("dokumenter/klassekontakt-foreldrenettverk-og-valg-til-fau-2024.pdf")}"><strong>Klassekontakt, foreldrenettverk og valg til FAU (2024)</strong><span>Veileder for klassekontakter og FAU-representanter · PDF, 152 kB</span></a>
+          <li><a href="${dokument("klassekontakt")}"><strong>${t("klassen.dokument-om-foreldrenettverk.klassekontakt-foreldrenettverk-og-valg")}</strong><span>${t("klassen.dokument-om-foreldrenettverk.veileder-for-klassekontakter-og")} · ${t("felles.pdf-sprak")}</span></a>
           </li>
         </ul>
       `
     }
   ]
-};
+});

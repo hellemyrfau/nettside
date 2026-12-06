@@ -10,6 +10,7 @@ function felt() {
     disabled: false,
     value: '',
     textContent: '',
+    dataset: {},
     classList: {
       add: (...names) => names.forEach(name => classes.add(name)),
       remove: (...names) => names.forEach(name => classes.delete(name))
@@ -90,13 +91,13 @@ test('retry etter tapt svar og omlasting gjenoppretter hele meldingen og samme I
         .map(control => [control.name, control.value]);
     }
 
-    const open = startSaksdialog({
+    const { aapneSak: open, oppdaterSprak } = startSaksdialog({
       api: { ...persistence, enabled, request },
       challenge: async () => 'challenge-' + ++challenges,
       lukkMeny() {},
       reduserBevegelse: true
     });
-    return { open, fields: () => Object.fromEntries(thisFields()), melding: find('melding'),
+    return { open, oppdaterSprak, fields: () => Object.fromEntries(thisFields()), melding: find('melding'),
       feil: get('sd-feil-3'), submit: () => submit({ preventDefault() {} }) };
   }
 
@@ -113,6 +114,8 @@ test('retry etter tapt svar og omlasting gjenoppretter hele meldingen og samme I
   const reloaded = await import('../shared/innsendingsforsok.js?reload');
   const second = start(reloaded);
   second.open();
+  assert.deepEqual(second.fields(), original);
+  second.oppdaterSprak("ar");
   assert.deepEqual(second.fields(), original);
   await second.submit();
   assert.equal(requests[2].id, requests[0].id);

@@ -1,21 +1,23 @@
 import { ikonSvg } from "./ikoner.js";
 import { festSmell } from "./rulling.js";
+import { htmlTekst, oversetter } from "./sprak.js";
+import { routeFor } from "./ruter.js";
 
-export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse }) {
+export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse, startsprak = "nb" }) {
   const { enabled: kanSende, request, submissionId, clearSubmission, pendingSubmission } = api;
-  const SAK_TEMA = [
-    ["Barnas digitale hverdag", "Skjerm og mobil", "ik-mobil"],
-    ["Skolegården og lekeapparatene", "Skolegården", "ik-sol"],
-    ["Sosiale arrangementer og tradisjoner", "Fest og tradisjon", "ik-flagg"],
-    ["Skolemiljø og trivsel", "Trivsel", "ik-hjerte"],
-    ["Trygg skolevei", "Skolevei", "ik-kompass"],
-    ["Klassen min", "Klassen min", "ik-folk"],
-    ["Jeg vil bidra", "Jeg vil bidra", "ik-gave"],
-    ["Nytt tema – noe FAU ikke jobber med ennå", "Noe nytt", "ik-lyspaere"],
-    ["Annet", "Annet", "ik-spm"]
+  let sprak, t;
+  let temaer;
+  const lagTemaer = t => [
+    ["Barnas digitale hverdag", t("felles.sak-valg-skjerm"), "ik-mobil"],
+    ["Skolegården og lekeapparatene", t("felles.sak-valg-skolegarden"), "ik-sol"],
+    ["Sosiale arrangementer og tradisjoner", t("felles.sak-valg-tradisjon"), "ik-flagg"],
+    ["Skolemiljø og trivsel", t("felles.sak-valg-trivsel"), "ik-hjerte"],
+    ["Trygg skolevei", t("felles.sak-valg-skolevei"), "ik-kompass"],
+    ["Klassen min", t("felles.sak-valg-klassen"), "ik-folk"],
+    ["Jeg vil bidra", t("felles.sak-valg-bidra"), "ik-gave"],
+    ["Nytt tema – noe FAU ikke jobber med ennå", t("felles.sak-valg-nytt"), "ik-lyspaere"],
+    ["Annet", t("felles.sak-valg-annet"), "ik-spm"]
   ];
-  const SAK_TRINN = [["1. trinn", "1."], ["2. trinn", "2."], ["3. trinn", "3."], ["4. trinn", "4."], ["5. trinn", "5."],
-    ["6. trinn", "6."], ["7. trinn", "7."], ["Kompetanseavdelingen", "Kompetanseavdelingen"], ["Gjelder hele skolen", "Hele skolen"]];
   const UTKAST_NOKKEL = "fau-sak-utkast";
   const sakDialog = document.getElementById("sak-dialog");
   const sakSkjema = document.getElementById("sd-skjema");
@@ -26,20 +28,67 @@ export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse }) 
   let ventTil = 0;
   let sakNaa = 1;
 
-  document.getElementById("sd-fliser").innerHTML = SAK_TEMA.map(t =>
-    '<label class="sd-flis"><input type="radio" name="tema" value="' + t[0] + '">' + ikonSvg(t[2]) + "<span>" + t[1] + "</span></label>").join("");
-  document.getElementById("sd-trinn").innerHTML = SAK_TRINN.map(t =>
-    '<label class="sd-chip"><input type="radio" name="trinn" value="' + t[0] + '"><span>' + t[1] + "</span></label>").join("");
+  const trinn = [...Array.from({ length: 7 }, (_, i) => `${i + 1}. trinn`),
+    "Kompetanseavdelingen", "Gjelder hele skolen"];
+  document.getElementById("sd-fliser").innerHTML = lagTemaer(oversetter(startsprak)).map(([verdi, , ikon]) =>
+    `<label class="sd-flis"><input type="radio" name="tema" value="${verdi}">${ikonSvg(ikon)}<span></span></label>`).join("");
+  document.getElementById("sd-trinn").innerHTML = trinn.map(verdi =>
+    `<label class="sd-chip"><input type="radio" name="trinn" value="${verdi}"><span></span></label>`).join("");
+  const temaetiketter = sakDialog.querySelectorAll("#sd-fliser label span");
+  const trinnetiketter = sakDialog.querySelectorAll("#sd-trinn label span");
+
+  function oppdaterSprak(nyttSprak) {
+    if (nyttSprak === sprak) return;
+    sprak = nyttSprak;
+    t = oversetter(sprak);
+    temaer = lagTemaer(t);
+    temaetiketter.forEach((etikett, i) => { etikett.textContent = temaer[i][1]; });
+    trinnetiketter.forEach((etikett, i) => {
+      etikett.textContent = i < 7 ? t("felles.sak-trinn-nr", i + 1)
+        : i === 7 ? t("felles.sak-tilrettelagt") : t("felles.sak-hele-skolen");
+    });
+    oppdaterValgt();
+    oppdaterStegtekst(sakNaa);
+    ["sd-feil-2", "sd-feil-3", "sd-lagret"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el.dataset.melding) el.textContent = meldinger()[el.dataset.melding];
+    });
+    if (sender) document.querySelector("#sd-send span").textContent = t("felles.sak-sender");
+  }
+
+  function meldinger() {
+    return {
+      kortMelding: t("felles.sak-kort-melding"),
+      forsok: t("felles.sak-forsok-beholdt"),
+      utkast: t("felles.sak-utkast-beholdt"),
+      lagret: t("felles.sak-utkast-lagret"),
+      forhåndsvisning: t("felles.sak-preview"),
+      vent: t("felles.sak-vent"),
+      ubekreftet: t("felles.sak-ubekreftet"),
+      botsjekk: t("felles.sak-botsjekk"),
+      feil: t("felles.sak-feil")
+    };
+  }
+
+  function visMelding(id, melding = "") {
+    const el = document.getElementById(id);
+    el.dataset.melding = melding;
+    el.textContent = melding ? meldinger()[melding] : "";
+  }
+
+  function oppdaterStegtekst(steg) {
+    document.getElementById("sd-steg-tekst").textContent = steg <= 3 ? t("felles.sak-steg", steg) : t("felles.ferdig");
+  }
 
   function oppdaterValgt() {
     sakDialog.querySelectorAll(".sd-flis, label.sd-chip").forEach(l => l.classList.toggle("valgt", l.querySelector("input").checked));
     const valgt = sakSkjema.querySelector('input[name="tema"]:checked');
-    document.getElementById("sd-videre-1").textContent = valgt ? "Neste" : "Hopp over";
+    document.getElementById("sd-videre-1").textContent = valgt ? t("felles.neste") : t("felles.sak-hopp");
     const merke = document.getElementById("sd-valgt-tema");
     if (valgt) {
-      const t = SAK_TEMA.find(x => x[0] === valgt.value);
-      merke.innerHTML = ikonSvg(t[2]) + "<span>" + t[1] + "</span><span aria-hidden=\"true\">· endre</span>";
-      merke.setAttribute("aria-label", "Tema: " + t[1] + ". Trykk for å endre");
+      const [, navn, ikon] = temaer.find(x => x[0] === valgt.value);
+      merke.innerHTML = ikonSvg(ikon) + `<span>${htmlTekst(navn)}</span><span aria-hidden="true">· ${htmlTekst(t("felles.sak-endre"))}</span>`;
+      merke.setAttribute("aria-label", t("felles.sak-endreetikett", navn));
       merke.hidden = false;
     } else merke.hidden = true;
   }
@@ -49,12 +98,14 @@ export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse }) 
       const er = Number(s.dataset.steg) === n;
       s.hidden = !er;
       s.classList.remove("inn-hoyre", "inn-venstre", "lett");
-      if (er && retning && !reduserBevegelse) s.classList.add(retning > 0 ? "inn-hoyre" : "inn-venstre");
+      if (er && retning && !reduserBevegelse) {
+        const fraHoyre = sprak === "ar" ? retning < 0 : retning > 0;
+        s.classList.add(fraHoyre ? "inn-hoyre" : "inn-venstre");
+      }
     });
     sakNaa = n;
     sakFremdrift.forEach((b, i) => b.classList.toggle("fylt", i < Math.min(n, 3)));
-    const tekst = document.getElementById("sd-steg-tekst");
-    tekst.textContent = n <= 3 ? "Steg " + n + " av 3" : "Ferdig";
+    oppdaterStegtekst(n);
     sakDialog.setAttribute("aria-labelledby", "sd-tittel-" + n);
     const h2 = document.getElementById("sd-tittel-" + n);
     if (h2) h2.focus({ preventScroll: true });
@@ -80,16 +131,16 @@ export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse }) 
     sakSkjema.reset();
     oppdaterValgt();
     oppdaterTeller();
-    document.getElementById("sd-lagret").textContent = "";
+    visMelding("sd-lagret");
     ["sd-feil-2", "sd-feil-3"].forEach(id => { document.getElementById(id).hidden = true; });
     const send = document.getElementById("sd-send");
     send.classList.remove("sender");
-    send.querySelector("span").textContent = "Send til FAU";
+    send.querySelector("span").textContent = t("felles.sak-send");
   }
 
   function aapneSak(valg) {
     valg = valg || {};
-    if (typeof sakDialog.showModal !== "function") { location.hash = "#/kontakt"; return; }
+    if (typeof sakDialog.showModal !== "function") { location.hash = routeFor("kontakt", sprak); return; }
     if (sakNaa === 4) nullstillSak();
     if (!sakMelding.value) {
       const pending = pendingSubmission();
@@ -99,7 +150,7 @@ export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse }) 
           if (control.type === "radio") control.checked = control.value === pending[control.name];
           else control.value = pending[control.name];
         });
-        document.getElementById("sd-lagret").textContent = "Vi tok vare på sendeforsøket ditt. Du kan prøve igjen.";
+        visMelding("sd-lagret", "forsok");
       } else {
         try {
           const u = JSON.parse(localStorage.getItem(UTKAST_NOKKEL) || "null");
@@ -107,7 +158,7 @@ export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse }) 
             sakMelding.value = u.melding;
             const r = u.tema && sakSkjema.querySelector('input[name="tema"][value="' + u.tema + '"]');
             if (r) r.checked = true;
-            document.getElementById("sd-lagret").textContent = "Vi tok vare på utkastet ditt.";
+            visMelding("sd-lagret", "utkast");
           }
         } catch (e) {}
       }
@@ -131,7 +182,13 @@ export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse }) 
     document.body.classList.remove("sd-aapen");
     if (sakNaa === 4 || !sakMelding.value.trim()) { nullstillSak(); slettUtkast(); visSakSteg(1, 0); }
   });
-  sakDialog.addEventListener("click", (e) => { if (e.target === sakDialog) lukkSak(); });
+  sakDialog.addEventListener("click", e => {
+    if (e.target === sakDialog) lukkSak();
+    const lenke = e.target.closest(".sd-personvern a");
+    if (!lenke || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (sender) e.preventDefault();
+    else lukkSak();
+  });
   sakDialog.querySelector(".sd-lukk").addEventListener("click", lukkSak);
   document.getElementById("sd-ferdigknapp").addEventListener("click", lukkSak);
   document.getElementById("sd-ny").addEventListener("click", () => { nullstillSak(); visSakSteg(1, -1); });
@@ -139,7 +196,7 @@ export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse }) 
   function gaaTil(n) {
     if (n === 3 && sakMelding.value.trim().length < 3) {
       const feil = document.getElementById("sd-feil-2");
-      feil.textContent = "Skriv noen ord først – så vet FAU hva saken gjelder.";
+      visMelding("sd-feil-2", "kortMelding");
       feil.hidden = false;
       const felt = document.getElementById("sd-tekstfelt");
       felt.classList.remove("rist"); void felt.offsetWidth; felt.classList.add("rist");
@@ -173,7 +230,7 @@ export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse }) 
   sakSkjema.addEventListener("change", () => { oppdaterValgt(); lagreUtkast(); });
 
   sakDialog.querySelectorAll("[data-start]").forEach(chip => chip.addEventListener("click", () => {
-    const start = chip.dataset.start;
+    const start = chip.dataset.start.trimEnd() + " ";
     if (!sakMelding.value.trim()) sakMelding.value = start;
     else if (!sakMelding.value.includes(start.trim())) sakMelding.value = sakMelding.value.replace(/\s*$/, " ") + start;
     sakMelding.focus();
@@ -188,7 +245,7 @@ export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse }) 
     clearTimeout(lagreTid);
     lagreTid = setTimeout(() => {
       lagreUtkast();
-      document.getElementById("sd-lagret").textContent = sakMelding.value.trim() ? "Utkastet er lagret på denne enheten." : "";
+      visMelding("sd-lagret", sakMelding.value.trim() ? "lagret" : "");
     }, 600);
   });
 
@@ -202,7 +259,7 @@ export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse }) 
     sender = true;
     send.disabled = true;
     send.classList.add("sender");
-    send.querySelector("span").textContent = "Sender …";
+    send.querySelector("span").textContent = t("felles.sak-sender");
     // Lås også tilbakeknapper og felter mens vi venter; innholdet må ikke endres under sending.
     const formData = new FormData(sakSkjema);
     // Botsjekkens skjulte token endres mellom forsøk og er ikke del av meldingen.
@@ -211,16 +268,22 @@ export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse }) 
     const controls = [...sakSkjema.querySelectorAll("input, textarea, button")];
     const previousDisabled = controls.map(control => control.disabled);
     controls.forEach(control => { control.disabled = true; });
+    let feilmelding = "feil";
     try {
-      if (!kanSende) throw new Error("Innsending er deaktivert i denne forhåndsvisningen. Ingenting er sendt.");
-      if (Date.now() < ventTil) throw new Error("Vent litt før du prøver igjen. Utkastet er beholdt.");
+      if (!kanSende) { feilmelding = "forhåndsvisning"; throw new Error(feilmelding); }
+      if (Date.now() < ventTil) { feilmelding = "vent"; throw new Error(feilmelding); }
       const id = await submissionId(fields);
-      const turnstileToken = await challenge(document.getElementById("sd-botsjekk"));
+      feilmelding = "botsjekk";
+      const turnstileToken = await challenge(document.getElementById("sd-botsjekk"), sprak);
+      feilmelding = "feil";
       const result = await request("/api/saker", { method: "POST", data: { ...fields, id, turnstileToken } });
-      if (result.mottatt !== true) throw new Error("Fikk ingen bekreftelse på lagring. Prøv igjen.");
+      if (result.mottatt !== true) { feilmelding = "ubekreftet"; throw new Error(feilmelding); }
     } catch (error) {
-      if (error.status === 429) ventTil = Date.now() + Math.max(error.retryAfter, 60) * 1000;
-      feil.textContent = error.message || "Det gikk ikke å sende akkurat nå. Prøv igjen – eller si fra til klassekontakten.";
+      if (error.status === 429) {
+        ventTil = Date.now() + Math.max(error.retryAfter, 60) * 1000;
+        feilmelding = "vent";
+      }
+      visMelding("sd-feil-3", feilmelding);
       feil.hidden = false;
       return;
     } finally {
@@ -228,7 +291,7 @@ export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse }) 
       controls.forEach((control, i) => { control.disabled = previousDisabled[i]; });
       send.disabled = false;
       send.classList.remove("sender");
-      send.querySelector("span").textContent = "Send til FAU";
+      send.querySelector("span").textContent = t("felles.sak-send");
     }
     clearSubmission();
     slettUtkast();
@@ -238,12 +301,13 @@ export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse }) 
   });
 
   document.addEventListener("click", (e) => {
-    const utloser = e.target.closest('[data-sak], a[href="#/kontakt"]');
+    const utloser = e.target.closest("[data-sak]");
     if (!utloser || utloser.closest("nav.site-nav") || utloser.closest("#sak-dialog")) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     aapneSak({ tema: utloser.dataset.tema || "" });
   });
 
-  return aapneSak;
+  oppdaterSprak(startsprak);
+  return { aapneSak, oppdaterSprak };
 }

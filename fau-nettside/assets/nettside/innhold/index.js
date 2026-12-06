@@ -4,10 +4,15 @@ import klassen from "./klassen.js";
 import dialog from "./dialog.js";
 import tester from "./tester.js";
 import kontakt from "./kontakt.js";
-import en from "./en.js";
-import ar from "./ar.js";
-import so from "./so.js";
 import personvern from "./personvern.js";
+import { dokument } from "../ressurser.js";
+import { htmlTekst, oversetter } from "../sprak.js";
 
-export const sider = [hjem, digitalveileder, klassen, dialog, tester, kontakt, en, ar, so, personvern];
-export const menysider = sider.filter(side => side.meny);
+const maler = { hjem, "digital-veileder": digitalveileder, klassen, dialog, tester, kontakt, personvern };
+export const sideSlugs = Object.keys(maler);
+
+export function hentSider(sprak) {
+  const t = oversetter(sprak);
+  const tHtml = (nokkel, ...verdier) => htmlTekst(t(nokkel, ...verdier));
+  return Object.values(maler).map(lagSide => lagSide(tHtml, dokument, sprak));
+}
