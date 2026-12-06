@@ -796,10 +796,29 @@
   .tp-intro { margin: 0 0 1rem; padding: .8rem 1rem; border-radius: 14px; background: color-mix(in srgb, var(--hoved) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--hoved) 22%, transparent); }
   .tp-under { margin: 2rem 0 .6rem; font-size: 1.1rem; text-align: center; }
   .tp-setning { margin: 1rem 0 0; font-weight: 650; color: var(--ink-soft); text-align: center; }
-  .mote-delvis:not(.apen) .moteliste { max-height: 10.2rem; overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
-  .mote-mer { display: inline-flex; align-items: center; gap: .35rem; margin-top: -.2rem; border: 1.5px solid var(--line); background: var(--surface); color: var(--hoved-tekst); font: inherit; font-size: .9rem; font-weight: 750; border-radius: 999px; padding: .4rem 1rem; cursor: pointer; }
-  .mote-mer:hover { border-color: var(--hoved); }
-  .mote-delvis.apen .mote-mer span { display: inline-block; transform: rotate(180deg); }
+  .tre-punkt.fau-kort li { display: block; justify-items: stretch; padding: 0; }
+  .fau-kort summary {
+    display: grid; justify-items: center; gap: .35rem; padding: 1.1rem .6rem;
+    list-style: none; cursor: pointer; border-radius: 18px;
+  }
+  .fau-kort summary::-webkit-details-marker { display: none; }
+  .fau-kort summary:hover { color: var(--hoved-tekst); }
+  .fau-kort summary strong { min-width: 0; max-width: 100%; hyphens: manual; }
+  .fau-kort-ingress { color: var(--ink-soft); font-size: .92rem; line-height: 1.3; }
+  .fau-kort-pil { color: var(--hoved-tekst); line-height: 1; }
+  .fau-kort details[open] .fau-kort-pil { transform: rotate(180deg); }
+  .fau-kort .acc-body { padding-inline: .8rem; text-align: left; font-size: .92rem; }
+  @media (max-width: 520px) {
+    .tre-punkt.fau-kort { grid-template-columns: minmax(0, 1fr); }
+    .fau-kort summary {
+      grid-template-columns: auto minmax(0, 1fr) auto; column-gap: .75rem;
+      justify-items: start; align-items: center; padding: .85rem; text-align: left;
+    }
+    .fau-kort summary .tp-ikon, .fau-kort-pil { grid-row: 1 / span 2; }
+    .fau-kort summary strong { grid-area: 1 / 2; }
+    .fau-kort-ingress { grid-area: 2 / 2; }
+    .fau-kort-pil { grid-column: 3; }
+  }
   .mote-skille { background: none !important; border: none !important; padding: .6rem .2rem .1rem !important; font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
   .orgflyt { display: grid; justify-items: center; gap: 0; max-width: 34rem; margin: .4rem auto 0; }
   .ok-node { width: 100%; display: flex; align-items: center; gap: .9rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
@@ -809,10 +828,10 @@
   .ok-ikon svg { width: 22px; height: 22px; }
   .ok-hoved { border: 2px solid var(--hoved); background: color-mix(in srgb, var(--hoved) 7%, var(--surface)); }
   .ok-hoved .ok-ikon { background: var(--hoved); color: #fff; }
-  .ok-pil { position: relative; display: grid; justify-items: center; padding: .35rem 0 .45rem; }
+  .ok-pil { position: relative; display: grid; justify-items: center; width: 100%; padding: .35rem 0 .45rem; }
   .ok-pil::before { content: ""; width: 2px; height: 34px; background: color-mix(in srgb, var(--hoved) 45%, transparent); }
   .ok-pil::after { content: ""; position: absolute; bottom: .3rem; width: 10px; height: 10px; border-right: 2px solid color-mix(in srgb, var(--hoved) 60%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--hoved) 60%, transparent); transform: rotate(45deg); }
-  .ok-pil span { position: absolute; top: 50%; left: calc(50% + 14px); transform: translateY(-60%); font-size: .76rem; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .ok-pil span { position: absolute; top: 50%; left: calc(50% + 14px); right: 0; transform: translateY(-60%); font-size: .76rem; font-weight: 700; color: var(--ink-soft); }
   .ok-side { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4rem; margin-top: .6rem; }
   .ok-side-tekst { font-size: .76rem; font-weight: 700; color: var(--ink-soft); }
   .ok-brikke { font-size: .82rem; font-weight: 700; color: var(--hoved-tekst); background: color-mix(in srgb, var(--logo-gul) 30%, var(--surface)); border-radius: 999px; padding: .25rem .7rem; }
@@ -1613,27 +1632,27 @@ import { challenge } from "/assets/turnstile.js";
     "sections": [
       {
         "heading": "Hva er FAU?",
-        "body_html": "<p>FAU er foreldrenes arbeidsutvalg på skolen: foreldre som jobber på vegne av alle foresatte, for et godt skolemiljø og godt samarbeid mellom hjem og skole.</p><p class=\"kilde\">Etter <a href=\"https://lovdata.no/lov/2023-06-09-30/%C2%A710-5\">opplæringsloven § 10-5</a> skal hver grunnskole ha et arbeidsutvalg valgt av foreldrene. Denne siden er laget og driftet av foreldre – ikke av skolen eller kommunen.</p>"
+        "body_html": "<p>FAU er foreldrenes arbeidsutvalg på skolen: foreldre som jobber på vegne av alle foresatte, for et godt skolemiljø og godt samarbeid mellom hjem og skole.</p><p class=\"kilde\"><a href=\"https://lovdata.no/lov/2023-06-09-30/%C2%A710-5\">Opplæringsloven § 10-5</a> sier at foreldrene kan velge hvordan de vil organisere seg. På Hellemyr har vi et FAU. Denne siden er laget og driftet av foreldre – ikke av skolen eller kommunen.</p>"
       },
       {
         "heading": "Hvem sitter i FAU?",
-        "body_html": "<ul class=\"tre-punkt\"><li><span class=\"tp-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-trapp\"/></svg></span><strong>1.–7. trinn</strong><span>Én forelder fra hvert trinn</span></li><li><span class=\"tp-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-hjerte\"/></svg></span><strong>Kompetanse&shy;avdelingen</strong><span>Én egen representant</span></li><li><span class=\"tp-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-folk\"/></svg></span><strong>Leder</strong><span>Leder FAU-møtene</span></li></ul><p class=\"tp-setning\">Alle velges for to år av gangen.</p>"
+        "body_html": "<ul class=\"tre-punkt fau-kort\"><li><details><summary><span class=\"tp-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-trapp\"/></svg></span><strong>1.–7. trinn</strong><span class=\"fau-kort-ingress\">Én fra hvert trinn møter fast</span><span class=\"fau-kort-pil\" aria-hidden=\"true\">⌄</span></summary><div class=\"acc-body\"><p>Hver klasse velger én FAU-representant. Alle representantene møter på skoleårets første FAU-møte. Der velges én fra hvert trinn til å møte fast resten av skoleåret. De øvrige er vara. Alle er med i FAUs Spond-gruppe.</p></div></details></li><li><details><summary><span class=\"tp-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-hjerte\"/></svg></span><strong>Kompetanse&shy;avdelingen</strong><span class=\"fau-kort-ingress\">Én representant</span><span class=\"fau-kort-pil\" aria-hidden=\"true\">⌄</span></summary><div class=\"acc-body\"><p>Kompetanseavdelingen gir et tilrettelagt opplæringstilbud ved Hellemyr skole.</p></div></details></li><li><details><summary><span class=\"tp-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-folk\"/></svg></span><strong>Leder</strong><span class=\"fau-kort-ingress\">Leder FAU-møtene</span><span class=\"fau-kort-pil\" aria-hidden=\"true\">⌄</span></summary><div class=\"acc-body\"><p>Lederen følger opp saker sammen med resten av FAU.</p><p><a href=\"#/kontakt\">Kontakt FAU</a></p></div></details></li></ul>"
       },
       {
         "heading": "Slik henger det sammen",
-        "body_html": "<div class=\"orgflyt\" role=\"list\" aria-label=\"Slik henger foreldrearbeidet på Hellemyr skole sammen\"><div class=\"ok-node\" role=\"listitem\"><span class=\"ok-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-folk\"/></svg></span><div><strong>Alle foreldre på skolen</strong><span>Foreldrerådet – velger FAU fra hvert trinn</span></div></div><div class=\"ok-pil\" aria-hidden=\"true\"><span>velger</span></div><div class=\"ok-node ok-hoved\" role=\"listitem\"><span class=\"ok-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-hjerte\"/></svg></span><div><strong>FAU</strong><span>Leder + én fra hvert trinn og fra kompetanseavdelingen</span></div></div><div class=\"ok-side\" role=\"listitem\"><span class=\"ok-side-tekst\">samarbeider med</span><span class=\"ok-brikke\">Rektor og skolens ledelse</span><span class=\"ok-brikke\">Samarbeidsutvalget (SU) – to foreldreplasser</span></div><div class=\"ok-pil\" aria-hidden=\"true\"><span>holder kontakt med</span></div><div class=\"ok-node\" role=\"listitem\"><span class=\"ok-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-konvolutt\"/></svg></span><div><strong>Klassekontaktene</strong><span>Én i hver klasse, valgt på foreldremøtet</span></div></div><div class=\"ok-pil\" aria-hidden=\"true\"><span>organiserer sammen med</span></div><div class=\"ok-node\" role=\"listitem\"><span class=\"ok-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-sol\"/></svg></span><div><strong>Foreldrene i klassen</strong><span>Vennegrupper, årstidsgrupper og bursdager</span></div></div></div><p class=\"tp-setning\">Bygger på <a href=\"https://lovdata.no/lov/2023-06-09-30/%C2%A710-5\">opplæringsloven § 10-5</a> og <a href=\"https://lovdata.no/dokument/LF/forskrift/2024-05-29-1902\">Kristiansands skoleforskrift § 5</a>.</p>"
+        "body_html": "<div class=\"orgflyt\" role=\"list\" aria-label=\"Slik henger foreldrearbeidet på Hellemyr skole sammen\"><div class=\"ok-node\" role=\"listitem\"><span class=\"ok-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-folk\"/></svg></span><div><strong>Alle foreldre på skolen</strong><span>Foreldrerådet. Hver klasse velger én FAU-representant.</span></div></div><div class=\"ok-pil\" aria-hidden=\"true\"><span>velger</span></div><div class=\"ok-node ok-hoved\" role=\"listitem\"><span class=\"ok-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-hjerte\"/></svg></span><div><strong>FAU</strong><span>Jobber med saker som gjelder hele skolen.</span></div></div><div class=\"ok-side\" role=\"listitem\"><span class=\"ok-side-tekst\">samarbeider med</span><span class=\"ok-brikke\">Rektor og skolens ledelse</span><span class=\"ok-brikke\">Samarbeidsutvalget (SU) – to foreldreplasser</span></div><div class=\"ok-pil\" aria-hidden=\"true\"><span>holder kontakt med</span></div><div class=\"ok-node\" role=\"listitem\"><span class=\"ok-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-konvolutt\"/></svg></span><div><strong>Klassekontaktene</strong><span>Hver klasse velger én klassekontakt og én vara for klassekontakten, i tillegg til FAU-representanten.</span></div></div><div class=\"ok-pil\" aria-hidden=\"true\"><span>organiserer sammen med</span></div><div class=\"ok-node\" role=\"listitem\"><span class=\"ok-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-sol\"/></svg></span><div><strong>Foreldrene i klassen</strong><span>Vennegrupper, Halloween, jule- og sommeravslutninger og andre aktiviteter klassen blir enig om.</span></div></div></div><p class=\"tp-setning\">Bygger på <a href=\"https://lovdata.no/lov/2023-06-09-30/%C2%A710-5\">opplæringsloven § 10-5</a> og <a href=\"https://lovdata.no/dokument/LF/forskrift/2024-05-29-1902\">Kristiansands skoleforskrift § 5</a>.</p>"
+      },
+      {
+        "heading": "Fellesskap på Hellemyr",
+        "body_html": "<p>På kompetanseavdelingen ved Hellemyr skole får elevene et tilrettelagt opplæringstilbud. Vi er stolte av å være en skole der barn med ulike behov får lære, leke og bidra i fellesskapet.</p><p><a href=\"https://www.minskole.no/hellemyr/seksjon/22912\">Les mer om kompetanseavdelingen på skolens nettside</a>.</p>"
       },
       {
         "heading": "Aktuelle saker",
-        "body_html": "<div class=\"stabel\"><div class=\"stabel-kort\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-sol\"/></svg></span><h3>Skolegården</h3><p>Skolen har noen midler til uteområdet og håper på videre samarbeid med kommunen om oppgraderinger. Målet er flere aktiviteter enn ballspill, og FAU ser på aktuelle tilskuddsordninger. <span class=\"status-dato\">Sist oppdatert: FAU-møtet 7. september 2026</span></p><a class=\"stabel-lenke\" href=\"#/kontakt\" data-tema=\"Skolegården og lekeapparatene\">Gi innspill →</a></div><div class=\"stabel-kort\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-flagg\"/></svg></span><h3>Tradisjonene</h3><p>17. mai i skolegården, vennegrupper og klassefester gjennom året.</p><a class=\"stabel-lenke\" href=\"#/klassen\">Tips til klassen →</a></div><div class=\"stabel-kort\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-mobil\"/></svg></span><h3>Trygg digital hverdag</h3><p>FAUs egen veileder og felles kjøreregler for skjerm og mobil.</p><a class=\"stabel-lenke\" href=\"#/digital-veileder\">Se de seks rådene →</a></div><div class=\"stabel-kort\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-kompass\"/></svg></span><h3>Trygg skolevei</h3><p>Vi deltar i Hjertesone-arbeidet for tryggere skolevei.</p><a class=\"stabel-lenke\" href=\"#/kontakt\" data-tema=\"Trygg skolevei\">Meld fra om skoleveien →</a></div><div class=\"stabel-kort\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-boble\"/></svg></span><h3>Dialog med skolen</h3><p>Vi tar foreldrenes saker videre til ledelsen.</p><a class=\"stabel-lenke\" href=\"#/kontakt\">Meld inn en sak →</a></div></div>"
+        "body_html": "<div class=\"stabel\"><div class=\"stabel-kort\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-sol\"/></svg></span><h3>Skolegården</h3><p>Skolen har noen midler til uteområdet og håper på videre samarbeid med kommunen om oppgraderinger. Målet er flere aktiviteter enn ballspill, og FAU ser på aktuelle tilskuddsordninger. <span class=\"status-dato\">Sist oppdatert: FAU-møtet 7. september 2026</span></p><a class=\"stabel-lenke\" href=\"#/kontakt\" data-tema=\"Skolegården og lekeapparatene\">Gi innspill →</a></div><div class=\"stabel-kort\" id=\"tradisjonene\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-flagg\"/></svg></span><h3>Tradisjonene</h3><p>17. mai i skolegården, vennegrupper og klassefester gjennom året.</p><a class=\"stabel-lenke\" href=\"#/klassen\">Tips til klassen →</a></div><div class=\"stabel-kort\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-mobil\"/></svg></span><h3>Trygg digital hverdag</h3><p>FAUs egen veileder og felles kjøreregler for skjerm og mobil.</p><a class=\"stabel-lenke\" href=\"#/digital-veileder\">Se de seks rådene →</a></div><div class=\"stabel-kort\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-kompass\"/></svg></span><h3>Trygg skolevei</h3><p>Vi deltar i Hjertesone-arbeidet for tryggere skolevei.</p><a class=\"stabel-lenke\" href=\"#/kontakt\" data-tema=\"Trygg skolevei\">Meld fra om skoleveien →</a></div><div class=\"stabel-kort\"><span class=\"stabel-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-boble\"/></svg></span><h3>Dialog med skolen</h3><p>Vi tar foreldrenes saker videre til ledelsen.</p><a class=\"stabel-lenke\" href=\"#/kontakt\">Meld inn en sak →</a></div></div>"
       },
       {
         "heading": "FAU-møter 2026–2027",
-        "body_html": "<p>Alle møtene er kl. 17.30–19.00 på personalrommet («lærerværelset») på Hellemyr skole. Møtene som har vært, er strøket over.</p>{{MOTER}}<p><a href=\"/moter.ics\" download>Legg møtene i kalenderen</a> · Referatene ligger på <a href=\"https://www.minskole.no/hellemyr/Underside/20225\">skolens FAU-side</a>.</p><p class=\"status-dato\">Møteplan 2026/27 · sist oppdatert 20. oktober 2026</p><p>Har du en sak til møtet? Meld den inn i god tid, så kommer den på sakslisten.</p><a class=\"knapp\" href=\"#/kontakt\" data-tema=\"Sak til FAU-møtet\">Meld inn en sak til FAU</a>"
-      },
-      {
-        "heading": "Også for kompetanseavdelingen",
-        "body_html": "<ul class=\"tre-punkt\"><li><span class=\"tp-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-folk\"/></svg></span><strong>Alle foreldre</strong><span>FAU representerer også dere</span></li><li><span class=\"tp-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-hjerte\"/></svg></span><strong>Plass til alle</strong><span>I vennegrupper, bursdager og arrangementer</span></li><li><span class=\"tp-ikon\"><svg class=\"strek-ikon\" aria-hidden=\"true\"><use href=\"#ik-bok\"/></svg></span><strong>Les mer</strong><span><a href=\"https://www.kristiansand.kommune.no/navigasjon/barnehage-og-skole/skole-og-sfo/kompetanseavdeling/\">Kristiansand kommune</a></span></li></ul><p class=\"tp-setning\">FAU er der for alle foreldre på Hellemyr skole.</p>"
+        "body_html": "<p>Alle møtene er kl. 17.30–19.00 på personalrommet («lærerværelset») på Hellemyr skole.</p>{{MOTER}}<p><a href=\"/moter.ics\" download>Legg møtene i kalenderen</a> · Referatene ligger på <a href=\"https://www.minskole.no/hellemyr/Underside/20225\">skolens FAU-side</a>.</p><p class=\"status-dato\">Møteplan 2026/27 · sist oppdatert 20. oktober 2026</p><p>Har du en sak til møtet? Meld den inn i god tid, så kommer den på sakslisten.</p><a class=\"knapp\" href=\"#/kontakt\" data-tema=\"Sak til FAU-møtet\">Meld inn en sak til FAU</a>"
       },
       {
         "heading": "Vil du bidra litt?",
@@ -2000,7 +2019,7 @@ import { challenge } from "/assets/turnstile.js";
     ["egen mobil", "ik-mobil"], ["Direkte kontakt", "ik-konvolutt"],
     ["Dette gj\u00f8r FAU", "ik-sol"], ["godt selskap", "ik-folk"],
     ["Om FAU", "ik-folk"], ["Bli med", "ik-hjerte"], ["Skolehverdagen", "ik-bok"], ["Skjerm og nett", "ik-mobil"],
-    ["\u00e5rstider", "ik-kalender"], ["henger det sammen", "ik-kompass"], ["Få hjelp", "ik-livboye"], ["Gode samtaler", "ik-boble"], ["Aktuelle saker", "ik-flagg"], ["Samtale\u00e5pnere", "ik-boble"], ["Sp\u00f8rsm\u00e5l om", "ik-spm"], ["Godteri", "ik-gave"], ["Dokument", "ik-bok"], ["Hva er FAU", "ik-folk"], ["Hva FAU jobber", "ik-lyspaere"], ["kompetanseavdelingen", "ik-hjerte"], ["saken din videre", "ik-kompass"],
+    ["\u00e5rstider", "ik-kalender"], ["henger det sammen", "ik-kompass"], ["Få hjelp", "ik-livboye"], ["Gode samtaler", "ik-boble"], ["Aktuelle saker", "ik-flagg"], ["Samtale\u00e5pnere", "ik-boble"], ["Sp\u00f8rsm\u00e5l om", "ik-spm"], ["Godteri", "ik-gave"], ["Dokument", "ik-bok"], ["Hva er FAU", "ik-folk"], ["Hva FAU jobber", "ik-lyspaere"], ["Fellesskap på Hellemyr", "ik-hjerte"], ["saken din videre", "ik-kompass"],
     ["ما هو", "ik-folk"], ["رسالتنا", "ik-hjerte"], ["مساعدة", "ik-livboye"], ["تواصلوا", "ik-konvolutt"],
     ["Waa maxay", "ik-folk"], ["Fariintayada", "ik-hjerte"], ["Hel caawimaad", "ik-livboye"], ["Nala soo", "ik-konvolutt"]
   ];
@@ -2138,9 +2157,7 @@ import { challenge } from "/assets/turnstile.js";
     const kommende = datoer.filter(dt => dt >= idag), vart = datoer.filter(dt => dt < idag);
     const li = kommende.map((dt, i) => '<li' + (i === 0 ? ' class="neste"' : "") + '>' + tekstFor(dt) + (i === 0 ? ' <span class="neste-merke">Neste møte</span>' : "") + "</li>").join("")
       + (vart.length ? '<li class="mote-skille" aria-hidden="true">Har vært</li>' + vart.map(dt => '<li class="vart"><s>' + tekstFor(dt) + '</s><span class="skjult-felt"> (har vært)</span></li>').join("") : "");
-    const antall = kommende.length + vart.length;
-    return '<div class="mote-delvis"><ul class="moteliste" id="moteliste">' + li + '</ul>'
-      + (antall > 3 ? '<button type="button" class="mote-mer" aria-expanded="false" aria-controls="moteliste">Vis alle møtene <span aria-hidden="true">↓</span></button>' : "") + "</div>";
+    return '<ul class="moteliste">' + li + '</ul>';
   }
 
   function nesteMote() {
@@ -2161,7 +2178,7 @@ import { challenge } from "/assets/turnstile.js";
       .replace("/*__SUSMU__*/", "");
   }
 
-  function render() {
+  function render(tilbakeTilTradisjonene = false) {
     const slug = currentSlug();
     const page = PAGES.find(p => p.slug === slug) || PAGES[0];
     const erHjem = slug === "hjem";
@@ -2189,7 +2206,7 @@ import { challenge } from "/assets/turnstile.js";
     }
     page.sections.forEach((s, i) => {
       const band = s.band || BAND_REKKE[i % BAND_REKKE.length];
-      const neste = slug !== "faq" && page.sections[i + 1];
+      const neste = !erHjem && slug !== "faq" && page.sections[i + 1];
       const hint = neste ? '<button type="button" class="neste-sek" data-neste="' + (i + 1) + '">' + ({ en: "Next", ar: "التالي", so: "Xiga xiga" }[page.sprak] || "Neste") + ": " + neste.heading + ' <span aria-hidden="true">↓</span></button>' : "";
       html += '<section class="sek" id="' + lagId(s.heading) + '" data-band="' + band + '" data-nr="' + i + '"><div class="sek-indre vis-inn"><h2>' + s.heading + '</h2><div class="sek-body">' + kompiler(s.body_html) + hint + "</div></div></section>";
     });
@@ -2203,14 +2220,22 @@ import { challenge } from "/assets/turnstile.js";
     lukkMeny(false);
     main.focus({ preventScroll: true });
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+    requestAnimationFrame(() => {
+      if (tilbakeTilTradisjonene) {
+        const kort = main.querySelector("#aktuelle-saker #tradisjonene");
+        gaaTilSeksjon(kort?.id || "aktuelle-saker", false);
+        kort?.querySelector("a")?.focus({ preventScroll: true });
+        return;
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    });
 
     dekorer(slug, erHjem);
     byggSkinne();
     const sisteSek = main.querySelector("section.sek:last-of-type");
     document.querySelector(".foot-bolge").style.background = sisteSek ? getComputedStyle(sisteSek).backgroundColor : "";
     const anker = ankerFraHash();
-    if (anker) setTimeout(() => gaaTilSeksjon(anker, false), 90);
+    if (anker && !tilbakeTilTradisjonene) setTimeout(() => gaaTilSeksjon(anker, false), 90);
     document.querySelectorAll(".sprak-valg a").forEach(a => a.toggleAttribute("aria-current", a.dataset.sprak === (page.sprak || "nb")));
     document.getElementById("sak-fab").hidden = slug === "kontakt";
     startReveals();
@@ -2222,11 +2247,11 @@ import { challenge } from "/assets/turnstile.js";
     oppdaterFremdrift();
   }
 
-  document.addEventListener("click", (e) => {
-    const k = e.target.closest(".mote-mer"); if (!k) return;
-    const boks = k.closest(".mote-delvis"); const apen = boks.classList.toggle("apen");
-    k.setAttribute("aria-expanded", String(apen));
-    k.firstChild.textContent = apen ? "Vis færre " : "Vis alle møtene ";
+  main.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (e.target.closest('#tradisjonene a[href="#/klassen"]')) {
+      history.replaceState({ ...history.state, tilbakeTilTradisjonene: true }, "");
+    }
   });
 
   /* ============ ANKRE OG SKINNE ============ */
@@ -2235,7 +2260,8 @@ import { challenge } from "/assets/turnstile.js";
   function gaaTilSeksjon(id, myk) {
     const mal = document.getElementById(id);
     if (!mal) return;
-    const indre = mal.querySelector(".sek-indre"); if (indre) indre.classList.add("vist");
+    const indre = mal.closest(".sek-indre") || mal.querySelector(".sek-indre");
+    if (indre) indre.classList.add("vist");
     const topp = mal.getBoundingClientRect().top + window.scrollY - (document.querySelector("header.site").offsetHeight + 8);
     window.scrollTo({ top: topp, behavior: myk && !reduserBevegelse ? "smooth" : "auto" });
   }
@@ -2282,7 +2308,7 @@ import { challenge } from "/assets/turnstile.js";
   const sokTreff = document.getElementById("sok-treff");
   const sokStatus = document.getElementById("sok-status");
   const brett = t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/æ/g, "ae").replace(/ø/g, "o");
-  const rensTekst = h => h.replace(/\{\{[A-Z]+\}\}/g, " ").replace(/<\/(p|li|summary|h3|strong)>/g, ". ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/(\. )+/g, ". ").replace(/([:.!?»])\. /g, "$1 ").trim();
+  const rensTekst = h => h.replace(/\{\{[A-Z]+\}\}/g, " ").replace(/<\/(p|li|summary|h3|strong)>/g, ". ").replace(/<[^>]+>/g, " ").replace(/&shy;/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/(\. )+/g, ". ").replace(/([:.!?»])\. /g, "$1 ").trim();
   let sokIndeks = null;
   function byggSokIndeks() {
     sokIndeks = [];
@@ -3025,7 +3051,7 @@ import { challenge } from "/assets/turnstile.js";
     const nySlug = currentSlug();
     if (nySlug === forrigeSlug && ankerFraHash()) { gaaTilSeksjon(ankerFraHash(), true); return; }
     forrigeSlug = nySlug;
-    render();
+    render(nySlug === "hjem" && history.state?.tilbakeTilTradisjonene === true);
   });
 </script>
 </body>
