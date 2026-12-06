@@ -491,7 +491,7 @@
   p.kort-fortalt strong { color: var(--accent-deep, var(--hoved-tekst)); }
   .hero-cta {
     display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center;
-    padding: 1.5rem 1.1rem 0; background: var(--myr-front);
+    padding: 1.5rem 1.1rem 1.25rem; background: var(--myr-front);
   }
   button.knapp { border: none; cursor: pointer; font-family: "Sofia Sans", sans-serif; }
   .skjult-felt { position: absolute; left: -9999px; }
@@ -1322,7 +1322,7 @@
   <a class="knapp" href="#/kontakt">Meld inn en sak til FAU</a>
   <a class="knapp sekundaer" href="#/hjem/aktuelle-saker">Aktuelle saker</a>
 </div>
-<svg class="bolge" id="bolge" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 Q75 30 150 15 T300 18 T450 10 T600 20 T750 12 T900 18 T1050 10 T1200 16 L1200 0 Z" fill="currentColor"/></svg>
+<svg class="bolge" id="bolge" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 C55 12 68 27 132 27 S218 6 280 6 S372 29 440 29 S525 9 595 9 S690 30 760 30 S852 7 920 7 S1014 25 1085 25 S1160 11 1200 11 V0 H0 Z" fill="currentColor"/></svg>
 
 <main id="innhold" tabindex="-1" data-accent="gran"></main>
 
@@ -1411,7 +1411,7 @@
 </dialog>
 
 <footer class="site">
-  <svg class="bolge snudd foot-bolge" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 Q75 30 150 15 T300 18 T450 10 T600 20 T750 12 T900 18 T1050 10 T1200 16 L1200 0 Z" fill="currentColor"/></svg>
+  <svg class="bolge snudd foot-bolge" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 C55 12 68 27 132 27 S218 6 280 6 S372 29 440 29 S525 9 595 9 S690 30 760 30 S852 7 920 7 S1014 25 1085 25 S1160 11 1200 11 V0 H0 Z" fill="currentColor"/></svg>
   <div class="foot-indre">
     <div class="foot-scene" aria-hidden="true">
       <svg class="fs-lag fs-stjerner" viewBox="0 0 600 70" preserveAspectRatio="xMidYMax meet">
@@ -2160,8 +2160,18 @@ import { challenge } from "/assets/turnstile.js";
     skinneTimer = setTimeout(() => skinne.classList.remove("aktiv"), 1600);
   }
   document.addEventListener("click", (e) => {
-    const a = e.target.closest("a[data-anker]");
-    if (!a || e.metaKey || e.ctrlKey) return;
+    const a = e.target.closest('a[data-anker], a[href^="#/"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target && a.target !== "_self") return;
+
+    // Lenker til samme hash utløser ikke en ny hashchange-hendelse.
+    const gjeldendeAnker = ankerFraHash();
+    if (a.hash === location.hash && gjeldendeAnker) {
+      e.preventDefault();
+      gaaTilSeksjon(gjeldendeAnker, true);
+      return;
+    }
+    if (!a.dataset.anker) return;
     const [, malSlug] = a.getAttribute("href").match(/^#\/([^/]*)/) || [];
     if (malSlug && malSlug !== currentSlug() && !(malSlug === "hjem" && currentSlug() === "hjem")) return;
     e.preventDefault();
