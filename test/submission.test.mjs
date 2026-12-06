@@ -1,87 +1,137 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFile } from 'node:fs/promises';
-import { runInNewContext } from 'node:vm';
-import { webcrypto } from 'node:crypto';
+import { startSaksdialog } from '../fau-nettside/assets/nettside/saksdialog.js';
+import * as innsending from '../shared/innsendingsforsok.js';
 
-test('retry etter tapt svar og omlasting gjenoppretter hele meldingen og samme ID', async () => {
-  const html = await readFile(new URL('../fau-nettside/index.html', import.meta.url), 'utf8');
-  const api = await readFile(new URL('../shared/api.js', import.meta.url), 'utf8');
-  const handler = html.slice(html.indexOf('  sakSkjema.addEventListener("submit",'), html.indexOf('\n  document.addEventListener("click",', html.indexOf('  sakSkjema.addEventListener("submit",')));
-  assert.ok(handler.includes('submissionId(fields)'));
+function felt() {
+  const classes = new Set();
+  return {
+    hidden: false,
+    disabled: false,
+    value: '',
+    textContent: '',
+    classList: {
+      add: (...names) => names.forEach(name => classes.add(name)),
+      remove: (...names) => names.forEach(name => classes.delete(name))
+    },
+    setAttribute() {},
+    style: {},
+    focus() {},
+    addEventListener() {},
+    querySelector() { return this; },
+    querySelectorAll() { return []; }
+  };
+}
 
-  const fields = { melding: 'En oppdiktet sak', tema: 'Annet', navn: 'Testforelder', epost: 'forelder@example.test', trinn: '3. trinn', 'bot-felt': '' };
-  const originalFields = { ...fields };
+test('retry etter tapt svar og omlasting gjenoppretter hele meldingen og samme ID', async t => {
+  const original = { melding: 'En oppdiktet sak', tema: 'Annet', navn: 'Testforelder', epost: 'forelder@example.test', trinn: '3. trinn', 'bot-felt': '' };
   const stored = new Map();
+  const storage = {
+    getItem: key => stored.get(key),
+    setItem: (key, value) => stored.set(key, value),
+    removeItem: key => stored.delete(key)
+  };
+  for (const name of ['document', 'sessionStorage', 'localStorage', 'FormData', 'setTimeout']) {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, name);
+    t.after(() => {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+      else delete globalThis[name];
+    });
+  }
+  globalThis.sessionStorage = storage;
+  globalThis.localStorage = storage;
+  globalThis.setTimeout = () => 0;
+
   const cases = new Map();
   const requests = [];
-  const control = { disabled: false, classList: { add() {}, remove() {} }, querySelector: () => ({ textContent: '' }) };
-  let submit;
   let challenges = 0;
-  let context = {
-    crypto: webcrypto, TextEncoder,
-    sessionStorage: { getItem: key => stored.get(key), setItem: (key, value) => stored.set(key, value), removeItem: key => stored.delete(key) },
-    FormData: class {
-      constructor() { this.data = new Map(Object.entries(fields)); }
+  const request = async (path, { data }) => {
+    assert.equal(path, '/api/saker');
+    requests.push(data);
+    cases.set(data.id, data);
+    if (requests.length <= 2) throw new Error('Response lost after saving');
+    return { mottatt: true };
+  };
+
+  function start(persistence, initial = {}, enabled = true) {
+    const ids = new Map();
+    const controls = Object.entries(original).map(([name, value]) => {
+      const radio = ['tema', 'trinn'].includes(name);
+      return { ...felt(), name, type: radio ? 'radio' : 'text',
+        value: radio ? value : initial[name] ?? '', checked: initial[name] === value };
+    });
+    const find = name => controls.find(control => control.name === name);
+    ids.set('sd-melding', find('melding'));
+    const get = id => {
+      if (!ids.has(id)) ids.set(id, felt());
+      return ids.get(id);
+    };
+
+    let submit;
+    const form = get('sd-skjema');
+    form.addEventListener = (type, listener) => { if (type === 'submit') submit = listener; };
+    form.querySelectorAll = () => controls;
+    form.querySelector = selector => controls.find(control => control.checked && selector.includes(`name="${control.name}"`));
+    const dialog = get('sak-dialog');
+    dialog.showModal = () => {};
+
+    globalThis.document = { body: felt(), getElementById: get, addEventListener() {} };
+    globalThis.FormData = class {
+      constructor(skjema) {
+        assert.equal(skjema, form);
+        this.data = new Map(thisFields());
+        this.data.set('cf-turnstile-response', 'gammelt-token');
+      }
       delete(key) { this.data.delete(key); }
       [Symbol.iterator]() { return this.data[Symbol.iterator](); }
-    },
-    document: { getElementById: () => control },
-    sakSkjema: { addEventListener: (event, callback) => { assert.equal(event, 'submit'); submit = callback; }, querySelectorAll: () => [control] },
-    sakMelding: { value: fields.melding }, sender: false, kanSende: true, ventTil: 0,
-    challenge: async () => {
-      const token = 'challenge-' + ++challenges;
-      fields['cf-turnstile-response'] = token;
-      return token;
-    },
-    request: async (path, { data }) => {
-      requests.push(data);
-      cases.set(data.id, data);
-      if (requests.length <= 2) throw new Error('Response lost after saving');
-      return { mottatt: true };
-    },
-    slettUtkast() {}, visSakSteg() {}, sakFremdrift: [], setTimeout() {}
-  };
-  // Use the real fingerprint implementation and the actual form submit handler.
-  const script = api.slice(api.indexOf('let attempt;')).replaceAll('export ', '') + '\n' + handler;
-  runInNewContext(script, context);
-  const event = { preventDefault() {} };
-  await submit(event);
-  await submit(event);
+    };
+    function thisFields() {
+      return controls.filter(control => control.type !== 'radio' || control.checked)
+        .map(control => [control.name, control.value]);
+    }
+
+    const open = startSaksdialog({
+      api: { ...persistence, enabled, request },
+      challenge: async () => 'challenge-' + ++challenges,
+      lukkMeny() {},
+      reduserBevegelse: true
+    });
+    return { open, fields: () => Object.fromEntries(thisFields()), melding: find('melding'),
+      feil: get('sd-feil-3'), submit: () => submit({ preventDefault() {} }) };
+  }
+
+  const first = start(innsending, original);
+  await first.submit();
+  await first.submit();
   assert.equal(requests.length, 2);
   assert.equal(requests[0].id, requests[1].id);
   assert.notEqual(requests[0].turnstileToken, requests[1].turnstileToken);
   assert.equal('cf-turnstile-response' in requests[1], false);
   assert.equal(cases.size, 1);
 
-  // Simulate a reload: fresh module state and empty form, same tab storage.
-  for (const name of Object.keys(fields)) delete fields[name];
-  const restoredControls = Object.keys(originalFields).map(name => ({
-    name, type: ['tema', 'trinn'].includes(name) ? 'radio' : 'text',
-    get value() { return this.type === 'radio' ? originalFields[name] : fields[name] || ''; },
-    set value(value) { fields[name] = value; },
-    set checked(value) { if (value) fields[name] = originalFields[name]; }
-  }));
-  context = { ...context, sakMelding: { value: '' },
-    sakSkjema: { ...context.sakSkjema, querySelectorAll: selector => selector === 'input, textarea' ? restoredControls : [control] }
-  };
-  const open = html.slice(html.indexOf('  function aapneSak(valg)'), html.indexOf('  window.aapneSak ='));
-  const restore = open.slice(open.indexOf('    if (!sakMelding.value)'), open.indexOf('    if (valg.tema)'));
-  runInNewContext(script + '\n' + restore, context);
-  assert.deepEqual(fields, originalFields);
-  context.sakMelding.value = fields.melding;
-  await submit(event);
+  // Last inn modulen på nytt med tomt skjema og den samme faneøkten.
+  const reloaded = await import('../shared/innsendingsforsok.js?reload');
+  const second = start(reloaded);
+  second.open();
+  assert.deepEqual(second.fields(), original);
+  await second.submit();
   assert.equal(requests[2].id, requests[0].id);
   assert.equal(cases.size, 1);
   assert.equal(stored.has('fau-innsending'), false);
 
-  fields.melding = context.sakMelding.value = 'En endret sak';
-  await submit(event);
+  second.melding.value = 'En endret sak';
+  await second.submit();
   assert.notEqual(requests[3].id, requests[2].id);
   assert.equal(cases.size, 2);
 
-  await context.submissionId(fields);
-  context.clearSubmission();
+  await reloaded.submissionId(original);
+  reloaded.clearSubmission();
   assert.equal(stored.has('fau-innsending'), false);
-  assert.equal(context.pendingSubmission(), undefined);
+  assert.equal(reloaded.pendingSubmission(), undefined);
+
+  const preview = start(reloaded, original, false);
+  await preview.submit();
+  assert.match(preview.feil.textContent, /Ingenting er sendt/);
+  assert.equal(requests.length, 4);
+  assert.equal(challenges, 4);
 });

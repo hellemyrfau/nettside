@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
+import { lagMoteKalender } from "./kalender.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
@@ -51,7 +52,7 @@ if (remoteApi) {
 }
 const site = resolve(root, "dist");
 const publicFiles = [
-  "index.html", "404.html", "takk.html", "qr-ukeplan.html", "robots.txt", "sitemap.xml", "moter.ics",
+  "index.html", "404.html", "takk.html", "qr-ukeplan.html", "robots.txt", "sitemap.xml",
   "dokumenter", "fonts", "favicon.ico", "favicon.svg", "apple-touch-icon.png", "og-bilde.png", "hellemyr-ikon.svg"
 ];
 await rm(site, { recursive: true, force: true });
@@ -59,6 +60,8 @@ await mkdir(site, { recursive: true });
 for (const name of publicFiles) await cp(resolve(root, "fau-nettside", name), resolve(site, name), { recursive: true });
 await cp(resolve(root, "fau-admin/admin"), resolve(site, "admin"), { recursive: true });
 await cp(resolve(root, "shared"), resolve(site, "assets"), { recursive: true });
+await cp(resolve(root, "fau-nettside/assets/nettside"), resolve(site, "assets/nettside"), { recursive: true });
+await writeFile(resolve(site, "moter.ics"), lagMoteKalender());
 if (basePath !== "/") {
   // Bare nettstedsressurser skrives om; API-stier og hash-ruter beholdes.
   for (const name of [...publicFiles.filter(name => name.endsWith(".html")), "admin/index.html"]) {
