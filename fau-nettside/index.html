@@ -254,6 +254,9 @@
   .hero { position: relative; overflow: hidden; background: linear-gradient(var(--himmel-topp), var(--himmel-bunn)); }
   .hero-scene { position: relative; height: clamp(480px, 50vw, 680px); height: clamp(480px, min(50vw, 100svh - 280px), 680px); max-width: 100%; }
   .hero-scene svg.lag { position: absolute; left: 50%; bottom: -2px; transform: translate3d(-50%, 0, 0); width: 100%; height: max(480px, 26.667vw); display: block; will-change: transform; }
+  @media (max-width: 650px) {
+    .hero-skolemiljo { transform: translate(-138px, 12px); }
+  }
   .hero-tekst {
     will-change: opacity, transform;
     position: absolute; z-index: 5; inset: 0;
@@ -779,6 +782,7 @@
   /* ---- Hero: barna i egne lag + scroll-styrt bevegelse (følger fingeren også ved rask scrolling) ---- */
   .hero-barn-ramme { position: absolute; left: 50%; bottom: -2px; width: 1800px; height: 480px; margin-left: -900px; transform-origin: 50% 100%; pointer-events: none; z-index: 2; will-change: transform; }
   .hero-barn { position: absolute; width: 28px; height: 62px; overflow: visible; transform-origin: 14px 36px; will-change: transform; }
+  .hero-hjul-eiker { transform-box: fill-box; transform-origin: center; }
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
       .hero-scene svg.lag { animation: hero-lag-1 linear both; animation-timeline: scroll(root block); animation-range: 0px 900px; }
@@ -788,6 +792,8 @@
       .hero-barn-ramme { animation: hero-lag-barn linear both; animation-timeline: scroll(root block); animation-range: 0px 900px; }
       #hero-barn1 { animation: hero-barn-1 linear both; animation-timeline: scroll(root block); animation-range: 0px 306px; }
       #hero-barn2 { animation: hero-barn-2 linear both; animation-timeline: scroll(root block); animation-range: 0px 306px; }
+      #hero-barn3 { animation: hero-barn-rull linear both; animation-timeline: scroll(root block); animation-range: 0px 306px; }
+      .hero-hjul-eiker { animation: hero-hjul-rull linear both; animation-timeline: scroll(root block); animation-range: 0px 306px; }
       .hero-tekst { animation: hero-tekst-ut linear both; animation-timeline: scroll(root block); animation-range: 0px 440px; }
     }
   }
@@ -796,6 +802,8 @@
   @keyframes hero-lag-3 { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(-50%, 222.8px, 0); } }
   @keyframes hero-lag-4 { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(-50%, 346.5px, 0); } }
   @keyframes hero-lag-barn { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 346.5px, 0); } }
+  @keyframes hero-barn-rull { from { transform: translate(0, 0); } to { transform: translate(260px, -15.6px); } }
+  @keyframes hero-hjul-rull { from { transform: rotate(0deg); } to { transform: rotate(1490deg); } }
   @keyframes hero-tekst-ut { to { opacity: 0; transform: translate3d(0, 79px, 0); } }
   @keyframes hero-barn-1 {
     0.00% { transform: translate3d(0.0px, -0.0px, 0) rotate(0.00deg); }
@@ -1267,16 +1275,30 @@
     </svg>
     <svg class="lag" data-fart="0.45" viewBox="0 0 1800 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <path d="M0 372 Q300 305 640 348 T1250 338 Q1550 330 1800 355 L1800 480 L0 480 Z" fill="var(--aas-naer)"/>
-      <!-- skolen på høyden -->
-      <g transform="translate(1050 268)">
-        <rect x="0" y="22" width="92" height="52" fill="var(--skole-vegg)" rx="3"/>
-        <path d="M-8 24 L46 -6 L100 24 Z" fill="var(--skole-tak)"/>
-        <rect x="12" y="36" width="14" height="14" fill="var(--fjord)" rx="2"/>
-        <rect x="39" y="36" width="14" height="14" fill="var(--fjord)" rx="2"/>
-        <rect x="66" y="36" width="14" height="14" fill="var(--fjord)" rx="2"/>
-        <rect x="39" y="56" width="14" height="18" fill="var(--natt)" rx="2"/>
-        <rect x="88" y="-26" width="3" height="34" fill="var(--skole-vegg)"/>
-        <path d="M91 -26 L112 -20 L91 -12 Z" fill="var(--lyng)"/>
+      <!-- Skolen og skolegården på høyden -->
+      <g class="hero-skolemiljo">
+        <g transform="translate(1040 278)">
+          <g class="hero-skole">
+            <path d="M0 23 L52 1 L104 23 V72 Q104 76 100 76 H4 Q0 76 0 72 Z" fill="var(--skole-vegg)"/>
+            <path d="M-6 24 L52 -6 L110 24" fill="none" stroke="var(--skole-tak)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="hero-skoleklokke" stroke="var(--skole-tak)" stroke-width="2">
+              <circle cx="52" cy="18" r="8" fill="var(--logo-krem)"/>
+              <path d="M52 13 V18 L56 20" fill="none" stroke-linecap="round"/>
+            </g>
+            <g fill="var(--fjord)">
+              <rect x="10" y="37" width="13" height="15" rx="2"/>
+              <rect x="27" y="37" width="13" height="15" rx="2"/>
+              <rect x="64" y="37" width="13" height="15" rx="2"/>
+              <rect x="81" y="37" width="13" height="15" rx="2"/>
+            </g>
+            <path d="M43 76 V59 Q43 53 49 53 H55 Q61 53 61 59 V76 Z" fill="var(--natt)"/>
+            <path d="M39 76 H65" stroke="var(--logo-krem)" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g class="hero-sklie" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M-57 75 L-44 49 H-38 V75 M-53 67 H-47 M-49 59 H-43" stroke="var(--natt)" stroke-width="2.5"/>
+            <path d="M-43 49 H-37 C-29 49 -26 71 -14 72 H-9" stroke="var(--skole-tak)" stroke-width="5"/>
+          </g>
+        </g>
       </g>
     </svg>
     <svg class="lag" data-fart="0.7" viewBox="0 0 1800 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -1304,7 +1326,14 @@
       <svg class="hero-barn hero-barn-2" id="hero-barn2" viewBox="-14 -14 28 62" style="left: 884px; top: 388px;">
         <circle cx="0" cy="0" r="8" fill="var(--lyng)"/>
         <path d="M0 8 L0 27 M0 13 L-8 18 M0 13 L8 16 M0 27 L-6 40 M0 27 L6 40" stroke="var(--natt)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-        <rect x="6" y="12" width="7" height="11" rx="2" fill="var(--fjord)" transform="rotate(12 9 17)"/>
+      </svg>
+      <svg class="hero-barn" id="hero-barn3" viewBox="-14 -14 28 62" style="left: 926px; top: 389px;">
+        <circle cx="-4" cy="31" r="10" fill="var(--skole-vegg)" stroke="var(--natt)" stroke-width="2.5"/>
+        <path class="hero-hjul-eiker" d="M-4 23 V39 M-12 31 H4" stroke="var(--fjord)" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="14" cy="38" r="3" fill="var(--natt)"/>
+        <path d="M-11 14 L-8 24 H9 L14 35" stroke="var(--natt)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="-2" cy="0" r="8" fill="var(--logo-gul)"/>
+        <path d="M-2 9 L-4 21 H8 L12 32 H16 M-2 12 L3 17 L-6 22" stroke="var(--natt)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
     </div>
     <div class="hero-tekst">
@@ -2301,6 +2330,8 @@ import { challenge } from "/assets/turnstile.js";
   const heroTekst = document.querySelector(".hero-tekst");
   const heroBarn1 = document.getElementById("hero-barn1");
   const heroBarn2 = document.getElementById("hero-barn2");
+  const heroBarn3 = document.getElementById("hero-barn3");
+  const heroHjul = heroBarn3.querySelector(".hero-hjul-eiker");
   let venterPaaFrame = false;
   let sistDx = -1, sistLagY = -1, sistTekstY = -1;
   const scrollTidslinje = window.CSS && CSS.supports("animation-timeline: scroll()");
@@ -2326,6 +2357,8 @@ import { challenge } from "/assets/turnstile.js";
       const hopp2 = Math.abs(Math.sin(dx * 0.075 + 1.4)) * 13;
       heroBarn1.style.transform = "translate3d(" + dx.toFixed(1) + "px, " + (-dx * 0.06 - hopp1).toFixed(1) + "px, 0) rotate(" + (Math.sin(dx * 0.075) * 5).toFixed(2) + "deg)";
       heroBarn2.style.transform = "translate3d(" + (dx * 0.96).toFixed(1) + "px, " + (-dx * 0.06 - hopp2).toFixed(1) + "px, 0) rotate(" + (Math.sin(dx * 0.075 + 1.4) * 5).toFixed(2) + "deg)";
+      heroBarn3.style.transform = `translate(${dx}px, ${-dx * 0.06}px)`;
+      heroHjul.style.transform = `rotate(${dx * 180 / (Math.PI * 10)}deg)`;
     }
     if (yHero !== sistLagY) {
       sistLagY = yHero;
