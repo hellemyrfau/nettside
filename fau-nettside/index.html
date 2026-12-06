@@ -691,7 +691,7 @@
   .fau-kort-pil { color: var(--hoved-tekst); line-height: 1; }
   .fau-kort details[open] .fau-kort-pil { transform: rotate(180deg); }
   .fau-kort .acc-body { padding-inline: .8rem; text-align: left; font-size: .92rem; }
-  #kompetanseavdelingen h2 { hyphens: auto; overflow-wrap: anywhere; }
+  #kompetanseavdelingen h2 { hyphens: manual; overflow-wrap: normal; text-wrap: wrap; }
   @media (max-width: 520px) {
     .tre-punkt.fau-kort { grid-template-columns: minmax(0, 1fr); }
     .fau-kort summary {
@@ -1520,6 +1520,7 @@ import { challenge } from "/assets/turnstile.js";
       },
       {
         "heading": "Kompetanseavdelingen",
+        "heading_html": "Kompetanse&shy;avdelingen",
         "body_html": "<p>På kompetanseavdelingen ved Hellemyr skole får elevene et tilrettelagt opplæringstilbud. Vi er stolte av å være en skole der barn med ulike behov får lære, leke og bidra i fellesskapet.</p><p><a href=\"https://www.minskole.no/hellemyr/seksjon/22912\">Les mer om kompetanseavdelingen på skolens nettside</a>.</p>"
       },
       {
@@ -1952,7 +1953,7 @@ import { challenge } from "/assets/turnstile.js";
       if (navn) a.insertAdjacentHTML("afterbegin", '<span class="kort-ikon">' + ikonSvg(navn) + "</span>");
     });
     main.querySelectorAll(".sek-indre > h2").forEach(h2 => {
-      const t = h2.textContent;
+      const t = h2.textContent.replaceAll("\u00AD", "");
       const treff = IKON_FOR_H2.find(par => t.includes(par[0]));
       h2.insertAdjacentHTML("afterbegin", ikonSvg(treff ? treff[1] : (IKON_FOR_RUTE[slug] || "ik-sol")));
     });
@@ -2046,7 +2047,7 @@ import { challenge } from "/assets/turnstile.js";
       const band = s.band || BAND_REKKE[i % BAND_REKKE.length];
       const neste = !erHjem && slug !== "faq" && page.sections[i + 1];
       const hint = neste ? '<button type="button" class="neste-sek" data-neste="' + (i + 1) + '">' + ({ en: "Next", ar: "التالي", so: "Xiga xiga" }[page.sprak] || "Neste") + ": " + neste.heading + ' <span aria-hidden="true">↓</span></button>' : "";
-      html += '<section class="sek" id="' + lagId(s.heading) + '" data-band="' + band + '" data-nr="' + i + '"><div class="sek-indre vis-inn"><h2>' + s.heading + '</h2><div class="sek-body">' + kompiler(s.body_html) + hint + "</div></div></section>";
+      html += '<section class="sek" id="' + lagId(s.heading) + '" data-band="' + band + '" data-nr="' + i + '"><div class="sek-indre vis-inn"><h2>' + (s.heading_html || s.heading) + '</h2><div class="sek-body">' + kompiler(s.body_html) + hint + "</div></div></section>";
     });
     main.innerHTML = html;
 
@@ -2109,7 +2110,7 @@ import { challenge } from "/assets/turnstile.js";
       const h2 = sek.querySelector("h2");
       const bruk = h2.querySelector("svg use");
       const ikon = bruk ? bruk.getAttribute("href").slice(1) : "ik-sol";
-      const navn = h2.textContent.trim();
+      const navn = h2.textContent.replaceAll("\u00AD", "").trim();
       return '<a href="' + seksjonsRute(currentSlug(), sek.id) + '" data-anker="' + sek.id + '" aria-label="' + navn + '" title="' + navn + '">' + ikonSvg(ikon) + '<span class="skinne-navn">' + navn + "</span></a>";
     }).join("");
     skinneLenker = [...skinne.querySelectorAll("a")];
