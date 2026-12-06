@@ -489,7 +489,10 @@
     border-radius: 12px; padding: .75rem 1rem; margin: 0 0 1.3em; font-size: .99rem;
   }
   p.kort-fortalt strong { color: var(--accent-deep, var(--hoved-tekst)); }
-  .hero-cta { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; padding: 1.5rem 1.1rem 0; }
+  .hero-cta {
+    display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center;
+    padding: 1.5rem 1.1rem 0; background: var(--myr-front);
+  }
   button.knapp { border: none; cursor: pointer; font-family: "Sofia Sans", sans-serif; }
   .skjult-felt { position: absolute; left: -9999px; }
   .strek-ikon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -1315,12 +1318,11 @@
     </div>
   </div>
 </div>
-<svg class="bolge" id="bolge" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 Q75 30 150 15 T300 18 T450 10 T600 20 T750 12 T900 18 T1050 10 T1200 16 L1200 0 Z" fill="currentColor"/></svg>
-
 <div class="hero-cta" id="hero-cta">
   <a class="knapp" href="#/kontakt">Meld inn en sak til FAU</a>
-  <a class="knapp sekundaer" href="#/hjem/aktuelle-saker">Se hva FAU jobber med</a>
+  <a class="knapp sekundaer" href="#/hjem/aktuelle-saker">Aktuelle saker</a>
 </div>
+<svg class="bolge" id="bolge" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 Q75 30 150 15 T300 18 T450 10 T600 20 T750 12 T900 18 T1050 10 T1200 16 L1200 0 Z" fill="currentColor"/></svg>
 
 <main id="innhold" tabindex="-1" data-accent="gran"></main>
 
