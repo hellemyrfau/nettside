@@ -691,7 +691,15 @@
   .fau-kort-pil { color: var(--hoved-tekst); line-height: 1; }
   .fau-kort details[open] .fau-kort-pil { transform: rotate(180deg); }
   .fau-kort .acc-body { padding-inline: .8rem; text-align: left; font-size: .92rem; }
-  #kompetanseavdelingen h2 { hyphens: manual; overflow-wrap: normal; text-wrap: wrap; }
+  #kompetanseavdelingen-i-fau h2 { hyphens: manual; overflow-wrap: normal; text-wrap: wrap; }
+  #kompetanseavdelingen-i-fau .tre-punkt { margin-bottom: 1rem; }
+  #kompetanseavdelingen-i-fau .tre-punkt li {
+    align-content: start; justify-items: start; gap: .6rem; padding: 1rem; text-align: left;
+  }
+  #kompetanseavdelingen-i-fau .tre-punkt p { margin: 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.45; }
+  @media (max-width: 640px) {
+    #kompetanseavdelingen-i-fau .tre-punkt { grid-template-columns: minmax(0, 1fr); }
+  }
   @media (max-width: 520px) {
     .tre-punkt.fau-kort { grid-template-columns: minmax(0, 1fr); }
     .fau-kort summary {
@@ -1519,9 +1527,27 @@ import { challenge } from "/assets/turnstile.js";
           + `<p class="tp-setning">Bygger på <a href="https://lovdata.no/lov/2023-06-09-30/%C2%A710-5">opplæringsloven § 10-5</a> og <a href="https://lovdata.no/dokument/LF/forskrift/2024-05-29-1902">Kristiansands skoleforskrift § 5</a>.</p>`
       },
       {
-        "heading": "Kompetanseavdelingen",
-        "heading_html": "Kompetanse&shy;avdelingen",
-        "body_html": "<p>På kompetanseavdelingen ved Hellemyr skole får elevene et tilrettelagt opplæringstilbud. Vi er stolte av å være en skole der barn med ulike behov får lære, leke og bidra i fellesskapet.</p><p><a href=\"https://www.minskole.no/hellemyr/seksjon/22912\">Les mer om kompetanseavdelingen på skolens nettside</a>.</p>"
+        "heading": "Kompetanseavdelingen i FAU",
+        "heading_html": "Kompetanse&shy;avdelingen i FAU",
+        body_html: `<p>Vi er stolte av en skole der barn med ulike behov får lære, leke og bidra i fellesskapet. I FAU jobber foreldre fra hele skolen sammen for en god skolehverdag.</p>
+          <ul class="tre-punkt">
+            <li>
+              <span class="tp-ikon">${ikonSvg("ik-folk")}</span>
+              <strong>En stemme i FAU</strong>
+              <p>Foreldrene ved kompetanseavdelingen har en egen representant i FAU som løfter saker de er opptatt av.</p>
+            </li>
+            <li>
+              <span class="tp-ikon">${ikonSvg("ik-boble")}</span>
+              <strong>Med fra starten</strong>
+              <p>Målet er at foreldrene ved kompetanseavdelingen får bidra tidlig i alle saker FAU tar opp, mens det fortsatt er mulig å påvirke hvilke løsninger vi vurderer.</p>
+            </li>
+            <li>
+              <span class="tp-ikon">${ikonSvg("ik-lyspaere")}</span>
+              <strong>Felles saker, ulike behov</strong>
+              <p>Fra skolegården og trafikksikkerhet til felles arrangementer kan den samme saken bety ulike ting for ulike familier. Derfor lytter vi til hva barna og familiene trenger, og ser etter løsninger som fungerer i praksis.</p>
+            </li>
+          </ul>
+          <p><a href="https://www.minskole.no/hellemyr/seksjon/22912">Les mer om kompetanseavdelingen på skolens nettside</a>.</p>`
       },
       {
         "heading": "Aktuelle saker",
