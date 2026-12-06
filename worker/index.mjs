@@ -1,5 +1,5 @@
 import { addresses, authenticate } from "./auth.mjs";
-import { emailEnabled, emailStatus, receiveReply, sendReply } from "./email.mjs";
+import { canEmail, emailEnabled, emailRetry, emailSending, receiveEnabled, sendReply } from "./email.mjs";
 
 const STATUSES = ["ny", "under behandling", "besvart", "arkivert"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -87,10 +87,13 @@ async function submit(req, env, services) {
   return json({ mottatt: true }, 201);
 }
 
-async function getCases(db, id) {
+async function getCases(env, id) {
+  const { DB: db } = env;
   const cases = await (id ? db.prepare("SELECT * FROM saker WHERE id = ?").bind(id) : db.prepare("SELECT * FROM saker ORDER BY mottatt DESC")).all();
   const events = await (id ? db.prepare("SELECT * FROM hendelser WHERE sak_id = ? ORDER BY nr").bind(id) : db.prepare("SELECT * FROM hendelser ORDER BY nr")).all();
-  const byId = new Map(cases.results.map(({ fingerprint: _private, arkivert: _archive, ...s }) => [s.id, { ...s, svar: [], notater: [], logg: [], epostmeldinger: [] }]));
+  const byId = new Map(cases.results.map(({ fingerprint: _private, arkivert: _archive, ...s }) => [s.id, {
+    ...s, kanSvarePaEpost: canEmail(s.epost), svar: [], notater: [], logg: [], epostmeldinger: []
+  }]));
   for (const e of events.results) {
     const s = byId.get(e.sak_id);
     if (!s) continue;
@@ -98,11 +101,17 @@ async function getCases(db, id) {
     if (e.type === "logg") s.logg.push({ ...event, hva: e.tekst });
     else s[e.type === "svar" ? "svar" : "notater"].push({ ...event, tekst: e.tekst });
   }
-  const emailQuery = "SELECT id, sak_id, retning, tid, hvem, tekst, tilstand FROM sak_epost";
+  const emailQuery = `SELECT e.id, e.sak_id, e.retning, e.tid, e.hvem, e.tekst, e.tilstand, e.leverandor, e.sendekonto, e.startet,
+    EXISTS (SELECT 1 FROM sak_epost WHERE erstatter = e.id) AS erstattet FROM sak_epost AS e`;
   const emails = await (id ? db.prepare(emailQuery + " WHERE sak_id = ?").bind(id) : db.prepare(emailQuery)).all();
-  for (const { sak_id, ...row } of emails.results) {
-    const sak = byId.get(sak_id);
-    if (sak) sak.epostmeldinger.push({ ...row, tilstand: emailStatus(row) });
+  const now = Date.now();
+  for (const row of emails.results) {
+    const sak = byId.get(row.sak_id);
+    if (sak) sak.epostmeldinger.push({
+      id: row.id, retning: row.retning, tid: row.tid, hvem: row.hvem, tekst: row.tekst,
+      tilstand: emailSending(row, now) ? "sender" : row.tilstand,
+      nyttForsok: emailRetry(row, env, now), erstattet: Boolean(row.erstattet)
+    });
   }
   return [...byId.values()];
 }
@@ -111,14 +120,23 @@ async function admin(req, env, services, sendEmail = false) {
   const user = await services.authenticate(req, env);
   if (!user || !addresses(env.ADMIN_EPOSTER).includes(user.epost)) fail(401, "Logg inn med en Google-konto som har FAU-tilgang.");
   if (sendEmail && req.method !== "POST") fail(405, "Metoden støttes ikke.");
-  if (req.method === "GET") return json({ bruker: user, saker: await getCases(env.DB), admins: addresses(env.ADMIN_EPOSTER), epostSending: emailEnabled(env) });
+  if (req.method === "GET") {
+    const epostMottak = receiveEnabled(env);
+    const postkasse = epostMottak && await env.DB.prepare("SELECT siste_synk FROM epost_postkasse WHERE adresse = ?").bind(env.EMAIL_FROM).first();
+    return json({ bruker: user, saker: await getCases(env), admins: addresses(env.ADMIN_EPOSTER),
+      epostSending: emailEnabled(env), epostMottak, epostSynk: postkasse?.siste_synk || null });
+  }
   if (!["POST", "DELETE"].includes(req.method)) fail(405, "Metoden støttes ikke.");
   const d = await body(req, sendEmail ? 65536 : undefined);
   if (!UUID.test(d.id || "")) fail(400, "Ugyldig sak-ID.");
   if (sendEmail) {
-    if (!UUID.test(d.sendId || "")) fail(400, "Ugyldig sende-ID.");
-    await sendReply(env, user, { id: d.id, sendId: d.sendId, reply: text(d.svar, 10000, 1) }, fail);
-    const [sak] = await getCases(env.DB, d.id);
+    if (typeof d.sendId !== "string" || !UUID.test(d.sendId)) fail(400, "Ugyldig sende-ID.");
+    if (d.erstatter !== undefined && (typeof d.erstatter !== "string" || !UUID.test(d.erstatter) || d.erstatter.toLowerCase() === d.sendId.toLowerCase() || d.provIgjen === true)) {
+      fail(400, "Ugyldig referanse til sendeforsøk.");
+    }
+    await sendReply(env, user, { id: d.id, sendId: d.sendId.toLowerCase(), reply: text(d.svar, 10000, 1),
+      retry: d.provIgjen === true, replaces: d.erstatter?.toLowerCase() || null, confirmed: d.bekreftet === true }, fail, services.sendSmtp);
+    const [sak] = await getCases(env, d.id);
     if (!sak) fail(404, "Fant ikke saken.");
     return json({ sak });
   }
@@ -154,7 +172,7 @@ async function admin(req, env, services, sendEmail = false) {
     SELECT id, ?, ?, ?, ?, ? FROM saker WHERE id = ?`).bind(event.type, now, user.navn, user.epost, event.value, d.id));
   // D1 batch er én transaksjon: tekst og logg lagres samlet, uten read/modify/write av hele saken.
   await env.DB.batch(statements);
-  const [sak] = await getCases(env.DB, d.id);
+  const [sak] = await getCases(env, d.id);
   if (!sak) fail(404, "Fant ikke saken.");
   return json({ sak });
 }
@@ -164,11 +182,6 @@ export async function handleRequest(req, env, services = { authenticate, verifyT
   const path = new URL(req.url).pathname;
   let response;
   try {
-    if (path === "/api/webhooks/resend") {
-      if (req.method !== "POST") fail(405, "Metoden støttes ikke.");
-      await receiveReply(env, req, readBytes, fail);
-      return json({ mottatt: true });
-    }
     if (!origin || !list(env.ALLOWED_ORIGINS).includes(origin)) fail(403, "Nettstedet har ikke tilgang.");
     if (req.method === "OPTIONS") {
       if (!["GET", "POST", "DELETE"].includes(req.headers.get("access-control-request-method"))) fail(405, "Metoden støttes ikke.");
@@ -212,6 +225,12 @@ export async function purgeArchived(env, now) {
 export default {
   fetch(req, env) { return handleRequest(req, env); },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(purgeArchived(env, new Date(event.scheduledTime)).catch(() => { console.error("Automatisk sletting feilet; kontroller databasetilgang."); }));
+    if (event.cron === "*/5 * * * *") {
+      if (!receiveEnabled(env)) return;
+      ctx.waitUntil(import("./email/imap.mjs").then(({ syncInbox }) => syncInbox(env))
+        .catch(() => { throw new Error("Import fra FAU-postkassen feilet."); }));
+    } else {
+      ctx.waitUntil(purgeArchived(env, new Date(event.scheduledTime)).catch(() => { console.error("Automatisk sletting feilet; kontroller databasetilgang."); }));
+    }
   }
 };

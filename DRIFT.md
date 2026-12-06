@@ -187,50 +187,79 @@ navnetjenere før endring. Ikke bytt navnetjenere som en del av denne flyttingen
 
 ## Svar på e-post
 
-E-postsending er av som standard (`EMAIL_SEND_ENABLED=false`). Mens den er av,
-kan administratorer fortsatt lagre interne notater, og skjemaet mottar nye saker.
-Når sending er aktiv, går svar fra FAU Hellemyr via Resend. `Sendt på e-post`
-betyr at Resend har akseptert meldingen. Kontroller leverandørens status ved
-behov. Innkommende svar fra adressen på saken vises etter «Oppdater innboks».
-Vedlegg og HTML-innhold importeres ikke. Ren tekst lagres med en grense på
-10 000 tegn. E-post med eksplisitt DMARC-feil avvises. Ingen ny sak opprettes fra e-post.
+Oppsettet bruker én egen FAU-postkasse hos Webhuset for saksdialogen. Den samme adressen brukes
+som avsender og svaradresse. Worker sender over SMTP med TLS, og leser INBOX
+med IMAP hvert femte minutt. «Oppdater innboks» viser importerte svar og tidspunktet
+for siste vellykkede synkronisering. Passord og meldingsinnhold skal holdes
+utenfor driftsloggen.
 
-1. Opprett en FAU-eid Resend-konto og begrens tilgang til navngitte driftsansvarlige.
-   Resend mottar e-postadresser og meldingstekst. Avklar databehandleravtale,
-   dataoverføring, tilgang, oppbevaring og sletting før ekte saksdata brukes.
-   Slett oppdiktede testmeldinger både fra FAU-innboksen og hos leverandøren der
-   det er mulig. Sjekk Resends gjeldende vilkår, kvoter og lagringstid.
-2. Verifiser `mail.hellemyrfau.no` hos Resend. Be Webhuset/DNS-ansvarlig legge
-   inn bare postene Resend genererer for senderdomenet. Behold nettsidens DNS
-   og eksisterende e-postruting. Avklar DNS-endringene før de utføres.
-3. Bruk kontoens tildelte `*.resend.app`-domene for innkommende svar.
-   Angi det som `EMAIL_REPLY_DOMAIN`. Sett `RESEND_SEND_KEY` til en nøkkel
-   begrenset til sending fra det verifiserte domenet og `RESEND_RECEIVE_KEY`
-   til en separat nøkkel med lesetilgang til innkommende e-post (Resend Full
-   access hvis påkrevd). Sett `RESEND_WEBHOOK_SECRET` til signeringsnøkkelen for
-   `email.received` på `https://<worker>/api/webhooks/resend`. Legg nøklene i
-   Worker-secrets. Bruk separate nøkler og inbound-domene i test og produksjon.
-4. Test først med egen test-Worker og egen D1-database, oppdiktet sak og en
-   kontrollert e-postadresse. Kjør begge migreringene i testdatabasen. Send
-   fra admin, svar fra postkassen, og sjekk at begge meldingene vises én gang
-   i samme sak. Bekreft at en sak uten adresse bare kan få interne notater.
-5. Etter godkjent PR og varsling, kjør `npx wrangler d1 migrations apply DB
-   --remote --env ""` før første publisering av ny Worker-kode. Bekreft riktig
-   database og la `EMAIL_SEND_ENABLED=false` ved første deploy. Etter godkjent
-   test og avtalt åpning kan sending aktiveres med
-   `npx wrangler deploy --env "" --var EMAIL_SEND_ENABLED:true`. Behold
-   `EMAIL_REPLY_DOMAIN` i Worker-konfigurasjonen eller som Worker-secret og
-   ikke i nettleserbygget. Gjør en ende-til-ende-test med oppdiktede data
-   på sluttdomenet og slett testsaken. Oppdater deretter
-   `EMAIL_SEND_ENABLED` i repoet via PR for å beholde innstillingen ved neste
+### Oppsett og verifisering
+
+1. Etter flytting av kundeforholdet, få bekreftet tilgang for to driftsansvarlige,
+   pris, databehandleravtale og at Webhuset tillater SMTP/IMAP fra Cloudflare Workers.
+   Bruk en egen FAU-postkasse. Hold den tilgjengelig i webmail for oppfølging av
+   returer og svar som ligger utenfor automatisk import.
+2. Bruk separat test-Worker, D1-database og testpostkasse. Preview-nettsiden er
+   koblet til produksjons-API-et og er uegnet som isolert testmiljø. Kjør alle
+   migreringer på testdatabasen. Sett `EMAIL_FROM` til den fulle postkasseadressen,
+   `EMAIL_PROVIDER=webhuset` og legg passordet i Worker-secret
+   `WEBHUSET_MAIL_PASSWORD`. Bruk `EMAIL_RECEIVE_ENABLED=true` og
+   `EMAIL_SEND_ENABLED=true` kun for testmiljøet. I lokal utvikling kan disse
+   verdiene angis i den ignorerte filen `.dev.vars.local`.
+3. Send en oppdiktet sak fra testpostkassen, svar fra admin og sjekk at Webhuset
+   godtar meldingen. Bruk «Svar» i testpostkassen, vent på IMAP-jobben og oppdater
+   innboksen. Kontroller at utgående og innkommende melding vises én gang hver,
+   at en besvart eller arkivert sak gjenåpnes og at arkiveringsdatoen nullstilles.
+   Test dobbeltklikk, pause, feil avsender og sak uten adresse. Kontroller at
+   IMAP-jobben fullfører på Workers Free og at Webhusets spamfilter ikke skjuler
+   gyldige svar. Fjern oppdiktede meldinger fra D1 og testpostkassen etter testen.
+4. Etter godkjent test og uttrykkelig avtale, kjør produksjonsmigreringen før
+   Worker-koden publiseres. Avtal deploy og aktivering hver for seg. Behold
+   av/på-verdiene i Worker-konfigurasjonen, slik at de er synlige ved neste
    ordinære publisering.
-6. For å pause sending, publiser med `EMAIL_SEND_ENABLED=false`. Allerede
-   sendte meldinger kan fortsatt få svar via webhooken. Ved usikkert
-   sendeforsøk, bruk «Prøv sendingen igjen» på den eksisterende meldingen.
-   Etter 23 timer må utfallet kontrolleres hos Resend før svaret sendes på nytt.
 
-Resend: https://resend.com/docs/dashboard/domains/introduction og
-https://resend.com/docs/dashboard/receiving/introduction
+### Sending, mottak og pause
+
+- «Akseptert av e-posttjenesten» betyr at sendetjenesten har tatt imot
+  meldingen. Kontroller returer i webmail eller AhaSends leveringslogg hvis
+  den tjenesten ble brukt. «Sending ikke bekreftet» betyr at utfallet er
+  ukjent. Sjekk først leverandøren og velg deretter eventuelt «Vurder ny
+  utsending» i admin. Et nytt SMTP-forsøk kan gi mottakeren en kopi.
+- Aktive forsøk sperrer samtidige nye forsøk på samme melding. En Worker
+  som avbrytes før utfallet er lagret, viser forsøket som uavklart etter
+  ett minutt. Ved et nytt forsøk beholdes det opprinnelige i saksloggen.
+- Ved feil i IMAP-jobben kan svar fortsatt leses i webmail. Kontroller
+  tidspunktet for siste synkronisering og Cron-hendelser i Cloudflare. La
+  meldinger bli i INBOX til de er importert. Worker husker hvor den slapp
+  når et oppslag feiler. Ukjente eller slettede saker, avvikende avsendere,
+  autosvar og returer importeres ikke. E-poster over 256 KiB håndteres
+  manuelt i webmail. Importen lagrer inntil 10 000 tegn som ren tekst.
+- Pause utsending ved å publisere med `EMAIL_SEND_ENABLED=false`. La
+  `EMAIL_RECEIVE_ENABLED=true` stå for å fortsette å motta svar.
+  Skjemainnsending og interne notater er uavhengige av disse bryterne.
+- Arkivering og sletting i D1 sletter ikke kopiene i postkassen. Avtal en
+  rutine for sletting av disse kopiene, inkludert papirkurven, i tråd med
+  FAUs personvern og oppbevaring.
+
+### Valgfri AhaSend
+
+Bruk Webhuset som standard. Ved senere godkjenning av AhaSend, verifiser at
+AhaSend kan sende fra den samme FAU-adressen. Avklar avsenderpostene for DNS,
+lagringstid og databehandleravtale. Bruk en nøkkel med kun sendetilgang til
+domenet. Sett `AHASEND_ACCOUNT_ID` og `EMAIL_PROVIDER=ahasend` i Worker og
+`AHASEND_API_KEY` som Worker-secret. Test en ekte utsending og et svar før
+aktivering. Vanlig mottak går fortsatt til Webhuset.
+
+Sett `EMAIL_PROVIDER=webhuset` for å bytte tilbake. Nye forsøk bruker også
+Webhuset hvis AhaSend-nøkkelen eller konto-ID-en mangler. Et tidligere forsøk
+flyttes aldri automatisk. Innen 23 timer kan det prøves med samme sende-ID
+hvis den opprinnelige AhaSend-kontoen fortsatt er tilgjengelig. Ellers kan admin
+velge et nytt, eksplisitt bekreftet forsøk. Avklar den faktiske tjenesten og
+oppbevaringen i personvernteksten før aktivering.
+
+- [Serverinnstillinger hos Webhuset](https://www.webhuset.no/hjelp/email/serverinnstillinger-for-epost-komplett-referanse)
+- [Sende-API hos AhaSend](https://ahasend.com/docs/api-reference/messages/create-message)
+- [Gjentatte sendeforsøk hos AhaSend](https://ahasend.com/docs/api-reference/idempotency)
 
 ## Daglig drift og tilgang
 
@@ -246,8 +275,12 @@ slettefeil logger bare en fast feilmelding. Undersøk med oppdiktede data, og
 unngå å aktivere logging av meldingsinnhold.
 
 Ved styrebytte: oppdater `ADMIN_EPOSTER` med secret put, og fjern gamle tilganger
-hos Cloudflare, Google og GitHub. Google-token ligger bare i adminnettleserens
-sessionStorage til utlogging/utløp. Foreldre trenger ingen konto. IP-adresse brukes
+hos Cloudflare, Google og GitHub. Gi minst to navngitte driftsansvarlige egne
+innlogginger med tofaktor hos Webhuset og e-postleverandøren der det støttes.
+Overlever fakturakontakt, ansvar for driftspostkasse og returer, leverandørlogg,
+DNS-oppføringer, mottaksadresse, Worker-secrets og rutinen for å pause utsending.
+Roter nøkler ved behov og test med en oppdiktet sak etter bytte. Google-token
+ligger bare i adminnettleserens sessionStorage til utlogging eller utløp. Foreldre trenger ingen konto. IP-adresse brukes
 kortvarig som nøkkel i Cloudflares trafikkbegrenser, ikke i saksdatabasen.
 
 Et ubekreftet sendeforsøk lagres med hele skjemainnholdet (også eventuelt navn,

@@ -100,6 +100,7 @@
   .skriv.notat-modus .send { background: #c9a43c; }
   .send:disabled { opacity: .35; cursor: default; }
   .skriv-hjelp { font-size: .75rem; color: var(--ink-soft); }
+  #epost-synk { margin: 0 .8rem .5rem; text-align: center; }
 
   .detaljer { position: fixed; top: 56px; right: 0; bottom: 0; width: min(22rem, 100vw); background: #fff; border-left: 1px solid var(--line); box-shadow: -10px 0 30px rgba(44,34,48,.08); padding: 1.1rem; overflow-y: auto; z-index: 6; display: grid; gap: 1rem; align-content: start; }
   .detaljer h3 { margin: 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
@@ -155,6 +156,7 @@
     </div>
     <div class="favoritter" id="temaer" role="group" aria-label="Kategorier"></div>
     <button class="lenkeknapp" id="oppdater" type="button">Oppdater innboks</button>
+    <p class="skriv-hjelp" id="epost-synk" role="status" hidden></p>
     <ul class="samtaler" id="samtaler"></ul>
   </aside>
 
@@ -204,8 +206,8 @@ import { request } from "/assets/api.js";
   const AVATARFARGER = ["#a8475a", "#c0703a", "#5a8a52", "#4a7fa5", "#8a5aa5", "#b08a2e"];
   let token = null, saker = [], admins = [], meg = null, filter = "aktive", tema = "alle", valgt = null, modus = "svar";
   let epostSending = false, opptatt = false;
-  const utkast = new Map(), sendeforsok = new Map();
-  const epostStatus = { sendt: "Sendt på e-post", venter: "Sending ikke bekreftet", feil: "Kunne ikke sende", kontroller: "Sending må kontrolleres før du sender på nytt" };
+  const utkast = new Map(), sendeforsok = new Map(), erstatninger = new Map();
+  const epostStatus = { sendt: "Akseptert av e-posttjenesten", sender: "Sender e-post …", venter: "Sending ikke bekreftet", feil: "Kunne ikke sende" };
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const klokke = iso => new Date(iso).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" });
@@ -235,7 +237,7 @@ import { request } from "/assets/api.js";
   }
 
   function loggUt(melding) {
-    token = null; saker = []; valgt = null; utkast.clear(); sendeforsok.clear();
+    token = null; saker = []; valgt = null; utkast.clear(); sendeforsok.clear(); erstatninger.clear();
     $("tekst").value = "";
     try { sessionStorage.removeItem("fau-admin-token"); } catch (e) {}
     if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
@@ -245,6 +247,9 @@ import { request } from "/assets/api.js";
   async function hent() {
     const d = await api("GET");
     saker = d.saker; admins = d.admins || []; meg = d.bruker; epostSending = d.epostSending === true;
+    const synk = $("epost-synk");
+    synk.hidden = !d.epostMottak;
+    synk.textContent = d.epostSynk ? "Sist hentet e-post " + new Date(d.epostSynk).toLocaleString("nb-NO") : "E-post er ennå ikke hentet.";
     for (const s of saker) {
       const sendId = sendeforsok.get(s.id);
       if (sendId && s.epostmeldinger?.some(m => m.retning === "ut" && m.id === sendId)) {
@@ -311,8 +316,8 @@ import { request } from "/assets/api.js";
       const dag = dagNavn(h.tid); const dagHtml = dag !== forrigeDag ? `<div class="dag">${dag}</div>` : ""; forrigeDag = dag;
       const under = h.type === "inn" ? `${esc(avsender(s))} · ${klokke(h.tid)}` : h.type === "ut" ? `${esc(h.hvem)} · ${klokke(h.tid)}` : `Internt notat · ${esc(h.hvem)} · ${klokke(h.tid)}`;
       const status = h.type === "ut" && h.tilstand ? " · " + esc(epostStatus[h.tilstand] || "") : "";
-      const retry = epostSending && ["venter", "feil"].includes(h.tilstand)
-        ? `<button type="button" class="lenkeknapp prov-igjen" data-send-id="${esc(h.id)}" ${opptatt ? "disabled" : ""}>Prøv sendingen igjen</button>` : "";
+      const retry = kanSvare(s) && h.nyttForsok
+        ? `<button type="button" class="lenkeknapp prov-igjen" data-send-id="${esc(h.id)}" ${opptatt ? "disabled" : ""}>${h.nyttForsok === "bekreft" ? "Vurder ny utsending" : "Prøv sendingen igjen"}</button>` : "";
       return dagHtml + `<div class="boble ${h.type}">${esc(h.tekst)}</div><div class="under ${h.type}">${under}${status}</div>` + retry;
     }).join("") + (s.status === "arkivert" ? `<div class="system">Saken er arkivert</div>` : "");
     $("meldinger").scrollTop = $("meldinger").scrollHeight;
@@ -323,7 +328,7 @@ import { request } from "/assets/api.js";
     $("d-logg").innerHTML = (s.logg || []).slice().reverse().map(l => `<li>${new Date(l.tid).toLocaleString("nb-NO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} – ${esc(l.hvem)}: ${esc(l.hva)}</li>`).join("") || "<li>Ingen endringer ennå</li>";
     $("bekreft").hidden = true; $("slett").hidden = false;
   }
-  const kanSvare = s => Boolean(s?.epost && epostSending);
+  const kanSvare = s => Boolean(s?.kanSvarePaEpost && epostSending);
   const utkastNokkel = () => valgt + "/" + modus;
   function oppdaterSkriv(s) {
     if (!kanSvare(s)) modus = "notat";
@@ -345,6 +350,7 @@ import { request } from "/assets/api.js";
     $("send").disabled = opptatt || !$("tekst").value.trim();
     $("skriv-hjelp").textContent = notat
       ? (!s.epost ? "Innsenderen oppga ingen e-postadresse. Du kan lagre et internt notat."
+        : !s.kanSvarePaEpost && epostSending ? "Saken har ingen gyldig e-postadresse. Du kan lagre et internt notat."
         : !epostSending ? "E-postsending er stengt. Interne notater kan fortsatt lagres." : "Notatet vises bare for FAU.")
       : "Svaret sendes på e-post og vises her i saken.";
   }
@@ -412,6 +418,20 @@ import { request } from "/assets/api.js";
       if (feil && valgt === data.id) $("meldinger").insertAdjacentHTML("beforeend", `<div class="melding-feil">${esc(feil)}</div>`);
     }
   }
+  function provEpostIgjen(sak, melding) {
+    if (!kanSvare(sak) || !melding.nyttForsok || opptatt || $("oppdater").disabled) return;
+    const bekreftet = melding.nyttForsok === "bekreft";
+    if (bekreftet && !window.confirm("E-posttjenesten kan allerede ha sendt denne meldingen. En ny utsending kan gi mottakeren to kopier. Vil du sende på nytt?")) return;
+    const samme = melding.nyttForsok === "samme";
+    const sendId = samme ? melding.id : (erstatninger.get(melding.id) || crypto.randomUUID());
+    if (!samme) erstatninger.set(melding.id, sendId);
+    void lagreMelding("/api/admin/svar", { id: sak.id, sendId, svar: melding.tekst,
+      ...(samme ? { provIgjen: true } : { erstatter: melding.id, bekreftet }) }, () => {
+      erstatninger.delete(melding.id);
+      const nokkel = sak.id + "/svar";
+      if (utkast.get(nokkel)?.trim() === melding.tekst) utkast.delete(nokkel);
+    });
+  }
   $("skriv").addEventListener("submit", e => {
     e.preventDefault();
     const t = tekst.value.trim(), id = valgt, nokkel = utkastNokkel();
@@ -420,7 +440,14 @@ import { request } from "/assets/api.js";
       void lagreMelding("/api/admin", { id, notatNy: t }, () => utkast.delete(nokkel));
       return;
     }
-    if (!kanSvare(saker.find(x => x.id === id))) return;
+    const sak = saker.find(x => x.id === id);
+    if (!kanSvare(sak)) return;
+    const tidligere = sak.epostmeldinger?.find(m => m.retning === "ut" && m.tekst === t && m.tilstand !== "sendt" && !m.erstattet);
+    if (tidligere) {
+      if (tidligere.nyttForsok) provEpostIgjen(sak, tidligere);
+      else $("skriv-hjelp").textContent = "Det finnes et sendeforsøk med denne teksten. Oppdater innboksen for å sjekke status.";
+      return;
+    }
     const sendId = sendeforsok.get(id) || crypto.randomUUID();
     sendeforsok.set(id, sendId);
     void lagreMelding("/api/admin/svar", { id, sendId, svar: t }, () => {
@@ -432,14 +459,7 @@ import { request } from "/assets/api.js";
     const b = e.target.closest("[data-send-id]");
     const s = saker.find(x => x.id === valgt);
     const melding = s?.epostmeldinger?.find(m => m.retning === "ut" && m.id === b?.dataset.sendId);
-    if (melding && epostSending && ["venter", "feil"].includes(melding.tilstand)) {
-      void lagreMelding("/api/admin/svar", { id: s.id, sendId: melding.id, svar: melding.tekst }, () => {
-        if (sendeforsok.get(s.id) === melding.id) {
-          sendeforsok.delete(s.id);
-          utkast.delete(s.id + "/svar");
-        }
-      });
-    }
+    if (melding) provEpostIgjen(s, melding);
   });
   $("oppdater").addEventListener("click", async () => {
     const knapp = $("oppdater");

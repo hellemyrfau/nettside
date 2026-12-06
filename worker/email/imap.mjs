@@ -1,0 +1,112 @@
+import { ImapFlow } from "imapflow";
+import PostalMime, { addressParser } from "postal-mime";
+import { compile } from "html-to-text";
+import { canEmail, receiveEnabled } from "../email.mjs";
+
+const maxBytes = 256 * 1024;
+const maxMessages = 10;
+const messageId = /^<[^<>\s]+@[^<>\s]+>$/;
+const toText = compile({ wordwrap: false, selectors: [
+  { selector: "img", format: "skip" }, { selector: "a", options: { ignoreHref: true } }
+] });
+const mimeLimits = { forceRfc822Attachments: true, maxHeadersSize: 64 * 1024, maxPartCount: 64, maxNestingDepth: 20 };
+
+async function importReply(db, mail, imapId) {
+  const header = name => mail.headers.find(h => h.key === name)?.value.trim() || "";
+  const automatic = header("auto-submitted").toLowerCase();
+  if ((automatic && automatic !== "no") || header("return-path") === "<>"
+    || /^(bulk|junk|list)$/i.test(header("precedence"))
+    || /(?:report-type\s*=\s*"?|message\/)(?:delivery-status|disposition-notification)/i.test(header("content-type"))
+    || header("x-autoreply") || header("x-autorespond")
+    || /^(?:mailer-daemon|postmaster)@/i.test(mail.from?.address || "")) return;
+
+  const fromFields = mail.headers.filter(h => h.key === "from");
+  const from = fromFields.length === 1 ? addressParser(fromFields[0].value) : [];
+  const sender = from.length === 1 ? from[0].address : "";
+  if (!canEmail(sender)) return;
+  const reply = mail.text?.trim() || (mail.html ? toText(mail.html).trim() : "");
+  if (!reply) return;
+
+  const tokens = [...new Set([...(mail.subject || "").matchAll(/\[FAU-([a-f0-9]{32})\]/gi)].map(m => m[1].toLowerCase()))];
+  if (tokens.length > 1) return;
+  const refs = [...new Set(((mail.inReplyTo || "") + " " + (mail.references || "")).match(/<[^<>\s]+@[^<>\s]+>/g) || [])];
+  if (refs.length > 40) return;
+  // Både emne og meldingsreferanser kan identifisere saken. Ved konflikt lar vi e-posten ligge i postkassen.
+  const related = await db.prepare(`SELECT sak_id, 'emne' AS kilde FROM epost_trader WHERE token = ?
+    UNION SELECT sak_id, 'referanse' FROM sak_epost WHERE retning = 'ut' AND melding_id IN (${refs.map(() => "?").join(",") || "NULL"})`)
+    .bind(tokens[0] || "", ...refs).all();
+  if (tokens.length && !related.results.some(row => row.kilde === "emne")) return;
+  const cases = new Set(related.results.map(row => row.sak_id));
+  if (cases.size !== 1) return;
+  const [caseId] = cases;
+
+  const id = mail.messageId?.trim();
+  const identity = messageId.test(id || "") ? ["message-id", id, reply]
+    : mail.date ? ["date", mail.date, sender.toLowerCase(), mail.subject, reply] : ["imap", imapId];
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([caseId, ...identity])));
+  const key = btoa(String.fromCharCode(...new Uint8Array(hash)));
+  await db.prepare(`INSERT INTO sak_epost (id, retning, sak_id, tid, hvem, epost, tekst, tilstand)
+    SELECT ?, 'inn', id, ?, COALESCE(NULLIF(navn, ''), 'Innsender'), epost, ?, 'mottatt'
+    FROM saker WHERE id = ? AND lower(epost) = lower(?) ON CONFLICT DO NOTHING`)
+    .bind(key, new Date().toISOString(), reply.slice(0, 10000), caseId, sender).run();
+}
+
+export async function syncInbox(env, makeClient = options => new ImapFlow(options)) {
+  if (!receiveEnabled(env)) return;
+  const { DB: db } = env;
+  const address = env.EMAIL_FROM;
+  const lease = new Date(Date.now() + 90000).toISOString();
+  const previous = await db.prepare(`INSERT INTO epost_postkasse (adresse, lease) VALUES (?, ?)
+    ON CONFLICT(adresse) DO UPDATE SET lease = excluded.lease
+    WHERE lease IS NULL OR lease <= ? RETURNING uidvalidity, siste_uid`)
+    .bind(address, lease, new Date().toISOString()).first();
+  if (!previous) return;
+
+  let client;
+  try {
+    client = makeClient({
+      host: "imap.webhuset.no", port: 993, secure: true,
+      auth: { user: address, pass: env.WEBHUSET_MAIL_PASSWORD },
+      logger: false, disableAutoIdle: true,
+      connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 8000
+    });
+    // ImapFlow rapporterer også avbrudd via en EventEmitter. Kallet som pågår feiler separat.
+    client.on("error", () => {});
+    await client.connect();
+    const inbox = await client.mailboxOpen("INBOX", { readOnly: true });
+    const epoch = String(inbox.uidValidity);
+    let cursor = epoch === previous.uidvalidity ? previous.siste_uid : 0;
+    const maxUid = inbox.uidNext - 1;
+    if (cursor < maxUid) {
+      const uids = await client.search({ uid: `${cursor + 1}:${maxUid}` }, { uid: true });
+      const next = uids.sort((a, b) => a - b).slice(0, maxMessages);
+      for (const uid of next) {
+        // Gi neste kjøring tid til å overta ved en treg forbindelse.
+        if (Date.parse(lease) - Date.now() < 20000) break;
+        const meta = await client.fetchOne(uid, { size: true }, { uid: true });
+        if (meta && !Number.isFinite(meta.size)) throw new Error("Manglende meldingsstørrelse.");
+        if (meta && meta.size <= maxBytes) {
+          const item = await client.fetchOne(uid, { source: true }, { uid: true });
+          if (item) {
+            if (!item.source) throw new Error("Mangler e-postinnhold.");
+            const mail = await PostalMime.parse(item.source, mimeLimits).catch(error => {
+              // Uvanlig store eller dypt nøstede e-poster blir liggende for manuell oppfølging.
+              if (!/^EMAX/.test(error.code || "")) throw error;
+              return null;
+            });
+            if (mail) await importReply(db, mail, `${address}/${epoch}/${uid}`);
+          }
+        }
+        // Lagre fremdrift først etter at meldingen er håndtert.
+        cursor = uid;
+        await db.prepare(`UPDATE epost_postkasse SET uidvalidity = ?, siste_uid = ?
+          WHERE adresse = ? AND lease = ?`).bind(epoch, cursor, address, lease).run();
+      }
+    }
+    await db.prepare(`UPDATE epost_postkasse SET uidvalidity = ?, siste_uid = ?, siste_synk = ?
+      WHERE adresse = ? AND lease = ?`).bind(epoch, cursor, new Date().toISOString(), address, lease).run();
+  } finally {
+    client?.close();
+    await db.prepare("UPDATE epost_postkasse SET lease = NULL WHERE adresse = ? AND lease = ?").bind(address, lease).run();
+  }
+}

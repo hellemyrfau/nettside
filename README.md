@@ -37,7 +37,7 @@ Ikke kjør `wrangler dev --remote` eller pek lokale bygg mot produksjonsdatabase
 ## Innhold
 
 - `fau-nettside/`: offentlig nettside, dokumenter og skrifttyper.
-- `fau-admin/admin/`: admininnboks; samme innlogging og e-postflyt som før.
+- `fau-admin/admin/`: admininnboks med Google-innlogging.
 - `shared/`: nettlesermoduler for API og botsjekk.
 - `worker/`: API, Google-verifisering, databasemigrering og automatisk sletting.
 - `scripts/build.mjs`: samler offentlige filer i `dist/`.
@@ -58,8 +58,9 @@ Worker-mottaket. Se DRIFT.md for Google/Turnstile, testperiode og opprydding.
 `PAGES_PRODUCTION=true` er et separat, avtalt lanseringssteg for det endelige domenet.
 Worker og migreringer publiseres manuelt fra gjennomgått kode. Ingen Cloudflare-token lagres i GitHub Actions.
 
-Når e-post er aktivert, kan admin sende svar fra saken. E-postsvar fra
-innsenderen vises i samme sak. Nye saker starter fortsatt på nettsiden.
+Når e-post er aktivert, sender admin svar fra saken. Meldinger fra innsenderen
+hentes fra Webhuset-postkassen og vises i samme sak. Webhuset er også standard
+for utsending, med AhaSend som valgfri sendetjeneste. Se [DRIFT.md](DRIFT.md).
 
 ## Samarbeid og lisens
 
