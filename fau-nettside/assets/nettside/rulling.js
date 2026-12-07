@@ -67,6 +67,7 @@ export function startRulling({ main, hero, reduserBevegelse }) {
       return;
     }
     avslor();
+    beOmRulleFrame();
   }
   function avslor() {
     if (!uavslorte.length) return;
@@ -86,19 +87,72 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     });
   }
 
-  const lag = document.querySelectorAll(".hero-scene .lag");
-  const heroTekst = document.querySelector(".hero-tekst");
-  const heroBarn1 = document.getElementById("hero-barn1");
-  const heroBarn2 = document.getElementById("hero-barn2");
-  const heroBarn3 = document.getElementById("hero-barn3");
-  const heroHjul = heroBarn3.querySelector(".hero-hjul-eiker");
+  const lag = [...hero.querySelectorAll(".lag[data-fart]")].map(el => ({
+    el,
+    fart: Number(el.dataset.fart)
+  }));
+  const heroTekst = hero.querySelector(".hero-tekst");
+  const forgrunn = document.getElementById("hero-forgrunn");
+  const sti = document.getElementById("hero-sti");
+  const barna = [...forgrunn.querySelectorAll(".hero-barn")];
+  const rullestol = barna.at(-1);
+  const heroHjul = rullestol.querySelector(".hero-hjul-eiker");
   let venterPaaFrame = false;
-  let sistDx = -1, sistLagY = -1, sistTekstY = -1;
-  const scrollTidslinje = window.CSS && CSS.supports("animation-timeline: scroll()");
-  const barneRamme = document.getElementById("hero-barn-ramme");
-  function skalerBarn() { barneRamme.style.scale = String(Math.max(1, window.innerWidth / 1800)); }
-  skalerBarn();
-  window.addEventListener("resize", skalerBarn, { passive: true });
+  let sistHeroRulling = -1;
+  let stiLengde, startAvstander, heroMaal;
+
+  function avstandVedX(x) {
+    let venstre = 0, hoyre = stiLengde;
+    // Stien går hele veien mot høyre, så x kan slås opp langs kurven.
+    while (hoyre - venstre > 0.1) {
+      const midt = (venstre + hoyre) / 2;
+      if (sti.getPointAtLength(midt).x < x) venstre = midt;
+      else hoyre = midt;
+    }
+    return (venstre + hoyre) / 2;
+  }
+  function maalHero() {
+    if (!startAvstander) {
+      stiLengde = sti.getTotalLength();
+      startAvstander = barna.map(barn => avstandVedX(barn.transform.baseVal.getItem(0).matrix.e));
+    }
+    // xMidYMax slice beskjærer like mye på begge sider.
+    const { width, height } = forgrunn.viewBox.baseVal;
+    const skala = Math.max(forgrunn.clientWidth / width, forgrunn.clientHeight / height);
+    const hoyreKant = (width + forgrunn.clientWidth / skala) / 2;
+    const sluttX = Math.min(1240, hoyreKant - 20);
+    return {
+      hoyde: hero.clientHeight,
+      maksStrekning: Math.max(0, avstandVedX(sluttX) - startAvstander.at(-1))
+    };
+  }
+  function oppdaterHero() {
+    heroMaal ??= maalHero();
+    const { hoyde, maksStrekning } = heroMaal;
+    const y = Math.min(Math.max(window.scrollY, 0), hoyde);
+    if (y === sistHeroRulling) return;
+    sistHeroRulling = y;
+
+    for (const { el, fart } of lag) {
+      el.style.transform = `translate3d(-50%, ${(y * fart).toFixed(1)}px, 0)`;
+    }
+    const tekstFremdrift = Math.min(y / 440, 1);
+    heroTekst.style.opacity = (1 - tekstFremdrift).toFixed(3);
+    heroTekst.style.transform = `translate3d(0, ${(tekstFremdrift * 30).toFixed(1)}px, 0)`;
+
+    const strekning = y / hoyde * maksStrekning;
+    const stegStyrke = Math.min(strekning / 12, 1);
+    barna.forEach((barn, i) => {
+      const { x, y } = sti.getPointAtLength(startAvstander[i] + strekning);
+      let transform = `translate(${x.toFixed(2)} ${y.toFixed(2)})`;
+      if (barn !== rullestol) {
+        const steg = Math.sin(strekning * 0.1 + i * 1.4) * stegStyrke;
+        transform += ` translate(0 ${(-Math.abs(steg) * 6).toFixed(2)}) rotate(${(steg * 4).toFixed(2)})`;
+      }
+      barn.setAttribute("transform", transform);
+    });
+    heroHjul.setAttribute("transform", `rotate(${(strekning * 180 / (Math.PI * 10)).toFixed(2)} -4 31)`);
+  }
   function vedScroll() {
     venterPaaFrame = false;
     avslor();
@@ -106,38 +160,18 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     oppdaterSkinne();
     if (reduserBevegelse) return;
     oppdaterStabler();
-    if (hero.hidden || scrollTidslinje) return;
-    const y = window.scrollY;
-    const yHero = Math.min(y, 900);
-    const dx = Math.min(yHero * 0.85, 260);
-    if (dx !== sistDx) {
-      sistDx = dx;
-      const hopp1 = Math.abs(Math.sin(dx * 0.075)) * 13;
-      const hopp2 = Math.abs(Math.sin(dx * 0.075 + 1.4)) * 13;
-      heroBarn1.style.transform = "translate3d(" + dx.toFixed(1) + "px, " + (-dx * 0.06 - hopp1).toFixed(1) + "px, 0) rotate(" + (Math.sin(dx * 0.075) * 5).toFixed(2) + "deg)";
-      heroBarn2.style.transform = "translate3d(" + (dx * 0.96).toFixed(1) + "px, " + (-dx * 0.06 - hopp2).toFixed(1) + "px, 0) rotate(" + (Math.sin(dx * 0.075 + 1.4) * 5).toFixed(2) + "deg)";
-      heroBarn3.style.transform = `translate(${dx}px, ${-dx * 0.06}px)`;
-      heroHjul.style.transform = `rotate(${dx * 180 / (Math.PI * 10)}deg)`;
-    }
-    if (yHero !== sistLagY) {
-      sistLagY = yHero;
-      lag.forEach(l => {
-        const fart = parseFloat(l.dataset.fart || "0.3");
-        l.style.transform = "translate3d(-50%, " + (yHero * fart * 0.55).toFixed(1) + "px, 0)";
-      });
-      barneRamme.style.transform = "translate3d(0, " + (yHero * 0.385).toFixed(1) + "px, 0)";
-    }
-    const yTekst = Math.min(y, 440);
-    if (yTekst !== sistTekstY) {
-      sistTekstY = yTekst;
-      heroTekst.style.opacity = Math.max(0, 1 - yTekst / 420).toFixed(3);
-      heroTekst.style.transform = "translate3d(0, " + (yTekst * 0.18).toFixed(1) + "px, 0)";
-    }
+    if (!hero.hidden) oppdaterHero();
   }
-  window.addEventListener("scroll", () => {
+  function beOmRulleFrame() {
     if (!venterPaaFrame) { venterPaaFrame = true; requestAnimationFrame(vedScroll); }
+  }
+  window.addEventListener("scroll", beOmRulleFrame, { passive: true });
+  window.addEventListener("resize", () => {
+    maalHode();
+    sistHeroRulling = -1;
+    heroMaal = undefined;
+    beOmRulleFrame();
   }, { passive: true });
-  window.addEventListener("resize", () => { maalHode(); avslor(); oppdaterStabler(); }, { passive: true });
   if (!reduserBevegelse) {
     document.addEventListener("visibilitychange", () => { if (!document.hidden) requestAnimationFrame(avslor); });
   }

@@ -109,7 +109,7 @@
 <!-- Hero: stien over Hellemyr (kun forsiden) -->
 <div class="hero" id="hero">
   <div class="hero-scene">
-    <svg class="lag" data-fart="0.12" viewBox="0 0 1800 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg class="lag" data-fart="0.066" viewBox="0 0 1800 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <circle cx="1230" cy="142" r="52" fill="var(--sol-skive)"/>
       <g fill="var(--surface)" opacity="0.75"><circle cx="554" cy="123" r="20.9"/><circle cx="590" cy="115" r="29.7"/><circle cx="628" cy="124" r="19.8"/><rect x="524" y="121" width="133" height="22.0" rx="11.0"/></g>
       <g fill="var(--surface)" opacity="0.6"><circle cx="645" cy="140" r="15.2"/><circle cx="670" cy="134" r="21.6"/><circle cx="697" cy="141" r="14.4"/><rect x="623" y="138" width="94" height="16.0" rx="8.0"/></g>
@@ -117,14 +117,14 @@
       <g fill="var(--surface)" opacity="0.6"><circle cx="1518" cy="119" r="18.1"/><circle cx="1550" cy="112" r="25.7"/><circle cx="1584" cy="120" r="17.1"/><rect x="1492" y="117" width="117" height="19.0" rx="9.5"/></g>
       <g fill="var(--surface)" opacity="0.55"><circle cx="151" cy="109" r="17.1"/><circle cx="180" cy="103" r="24.3"/><circle cx="212" cy="110" r="16.2"/><rect x="125" y="107" width="109" height="18.0" rx="9.0"/></g>
     </svg>
-    <svg class="lag" data-fart="0.28" viewBox="0 0 1800 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg class="lag" data-fart="0.154" viewBox="0 0 1800 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <path d="M0 320 Q250 240 530 280 T1110 270 Q1300 250 1500 285 T1800 290 L1800 480 L0 480 Z" fill="var(--aas-fjern)"/>
     </svg>
-    <svg class="lag" data-fart="0.45" viewBox="0 0 1800 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg class="lag" id="hero-forgrunn" data-fart="0.135" viewBox="0 0 1800 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <path d="M0 372 Q300 305 640 348 T1250 338 Q1550 330 1800 355 L1800 480 L0 480 Z" fill="var(--aas-naer)"/>
       <!-- Skolen og skolegården på høyden -->
       <g class="hero-skolemiljo">
-        <g transform="translate(1040 278)">
+        <g transform="translate(1064 278)">
           <g class="hero-skole">
             <path d="M0 23 L52 1 L104 23 V72 Q104 76 100 76 H4 Q0 76 0 72 Z" fill="var(--skole-vegg)"/>
             <path d="M-6 24 L52 -6 L110 24" fill="none" stroke="var(--skole-tak)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -147,12 +147,10 @@
           </g>
         </g>
       </g>
-    </svg>
-    <svg class="lag" data-fart="0.7" viewBox="0 0 1800 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <path d="M0 438 Q350 385 890 420 T1800 408 L1800 480 L0 480 Z" fill="var(--myr)"/>
       <path d="M0 480 Q400 435 990 462 T1800 448 L1800 480 Z" fill="var(--myr-front)"/>
       <!-- stien -->
-      <path d="M300 480 Q560 432 820 440 T1170 400 Q1350 382 1520 394 T1800 386" stroke="var(--sti)" stroke-width="14" stroke-linecap="round" fill="none" stroke-dasharray="1 26" opacity="0.95"/>
+      <path id="hero-sti" d="M300 480 Q560 432 820 440 T1170 394 Q1350 376 1520 388 T1800 380" stroke="var(--sti)" stroke-width="14" stroke-linecap="round" fill="none" stroke-dasharray="1 26" opacity="0.95"/>
       <!-- lyngdotter -->
       <g fill="var(--lyngdott)">
         <circle cx="150" cy="456" r="7"/><circle cx="172" cy="464" r="5"/>
@@ -164,25 +162,29 @@
         <circle cx="1300" cy="428" r="6"/><circle cx="1322" cy="436" r="4.5"/>
         <circle cx="1560" cy="420" r="6"/><circle cx="1582" cy="428" r="4.5"/>
       </g>
+      <g class="hero-barn" id="hero-barn1" transform="translate(831 440)">
+        <g transform="translate(0 -44)">
+          <circle cx="0" cy="0" r="9" fill="var(--sol)"/>
+          <path d="M0 9 L0 30 M0 14 L-9 22 M0 14 L9 20 M0 30 L-7 44 M0 30 L7 44" stroke="var(--natt)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+        </g>
+      </g>
+      <g class="hero-barn" id="hero-barn2" transform="translate(874 441)">
+        <g transform="translate(0 -40)">
+          <circle cx="0" cy="0" r="8" fill="var(--lyng)"/>
+          <path d="M0 8 L0 27 M0 13 L-8 18 M0 13 L8 16 M0 27 L-6 40 M0 27 L6 40" stroke="var(--natt)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+        </g>
+      </g>
+      <g class="hero-barn" id="hero-barn3" transform="translate(916 441)">
+        <g transform="translate(0 -41)">
+          <circle cx="-4" cy="31" r="10" fill="var(--skole-vegg)" stroke="var(--natt)" stroke-width="2.5"/>
+          <path class="hero-hjul-eiker" d="M-4 23 V39 M-12 31 H4" stroke="var(--fjord)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="14" cy="38" r="3" fill="var(--natt)"/>
+          <path d="M-11 14 L-8 24 H9 L14 35" stroke="var(--natt)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="-2" cy="0" r="8" fill="var(--logo-gul)"/>
+          <path d="M-2 9 L-4 21 H8 L12 32 H16 M-2 12 L3 17 L-6 22" stroke="var(--natt)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </g>
+      </g>
     </svg>
-    <div class="hero-barn-ramme" id="hero-barn-ramme" aria-hidden="true">
-      <svg class="hero-barn" id="hero-barn1" viewBox="-14 -14 28 62" style="left: 841px; top: 384px;">
-        <circle cx="0" cy="0" r="9" fill="var(--sol)"/>
-        <path d="M0 9 L0 30 M0 14 L-9 22 M0 14 L9 20 M0 30 L-7 44 M0 30 L7 44" stroke="var(--natt)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-      </svg>
-      <svg class="hero-barn hero-barn-2" id="hero-barn2" viewBox="-14 -14 28 62" style="left: 884px; top: 388px;">
-        <circle cx="0" cy="0" r="8" fill="var(--lyng)"/>
-        <path d="M0 8 L0 27 M0 13 L-8 18 M0 13 L8 16 M0 27 L-6 40 M0 27 L6 40" stroke="var(--natt)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-      </svg>
-      <svg class="hero-barn" id="hero-barn3" viewBox="-14 -14 28 62" style="left: 926px; top: 389px;">
-        <circle cx="-4" cy="31" r="10" fill="var(--skole-vegg)" stroke="var(--natt)" stroke-width="2.5"/>
-        <path class="hero-hjul-eiker" d="M-4 23 V39 M-12 31 H4" stroke="var(--fjord)" stroke-width="1.5" stroke-linecap="round"/>
-        <circle cx="14" cy="38" r="3" fill="var(--natt)"/>
-        <path d="M-11 14 L-8 24 H9 L14 35" stroke="var(--natt)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        <circle cx="-2" cy="0" r="8" fill="var(--logo-gul)"/>
-        <path d="M-2 9 L-4 21 H8 L12 32 H16 M-2 12 L3 17 L-6 22" stroke="var(--natt)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      </svg>
-    </div>
     <div class="hero-tekst">
       <p class="hero-etikett"><img src="/hellemyr-ikon.svg" width="28" height="28" alt=""> <span data-tekst="felles.fullt-navn"></span></p>
       <h1 class="motto">
