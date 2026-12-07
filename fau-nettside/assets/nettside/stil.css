@@ -708,107 +708,6 @@ main#innhold { padding-bottom: 0 !important; margin-bottom: 0 !important; }
 .neste-sek:hover span { transform: translateY(3px); }
 section.sek { scroll-margin-top: var(--hode-h, 72px); }
 
-/* ---- Hero: barna i egne lag + scroll-styrt bevegelse (følger fingeren også ved rask scrolling) ---- */
-.hero-barn-ramme { position: absolute; left: 50%; bottom: -2px; width: 1800px; height: 480px; margin-left: -900px; transform-origin: 50% 100%; pointer-events: none; z-index: 2; will-change: transform; }
-.hero-barn { position: absolute; width: 28px; height: 62px; overflow: visible; transform-origin: 14px 36px; will-change: transform; }
-.hero-hjul-eiker { transform-box: fill-box; transform-origin: center; }
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-scene svg.lag { animation: hero-lag-1 linear both; animation-timeline: scroll(root block); animation-range: 0px 900px; }
-    .hero-scene svg.lag[data-fart="0.28"] { animation-name: hero-lag-2; }
-    .hero-scene svg.lag[data-fart="0.45"] { animation-name: hero-lag-3; }
-    .hero-scene svg.lag[data-fart="0.7"] { animation-name: hero-lag-4; }
-    .hero-barn-ramme { animation: hero-lag-barn linear both; animation-timeline: scroll(root block); animation-range: 0px 900px; }
-    #hero-barn1 { animation: hero-barn-1 linear both; animation-timeline: scroll(root block); animation-range: 0px 306px; }
-    #hero-barn2 { animation: hero-barn-2 linear both; animation-timeline: scroll(root block); animation-range: 0px 306px; }
-    #hero-barn3 { animation: hero-barn-rull linear both; animation-timeline: scroll(root block); animation-range: 0px 306px; }
-    .hero-hjul-eiker { animation: hero-hjul-rull linear both; animation-timeline: scroll(root block); animation-range: 0px 306px; }
-    .hero-tekst { animation: hero-tekst-ut linear both; animation-timeline: scroll(root block); animation-range: 0px 440px; }
-  }
-}
-@keyframes hero-lag-1 { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(-50%, 59.4px, 0); } }
-@keyframes hero-lag-2 { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(-50%, 138.6px, 0); } }
-@keyframes hero-lag-3 { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(-50%, 222.8px, 0); } }
-@keyframes hero-lag-4 { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(-50%, 346.5px, 0); } }
-@keyframes hero-lag-barn { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 346.5px, 0); } }
-@keyframes hero-barn-rull { from { transform: translate(0, 0); } to { transform: translate(260px, -15.6px); } }
-@keyframes hero-hjul-rull { from { transform: rotate(0deg); } to { transform: rotate(1490deg); } }
-@keyframes hero-tekst-ut { to { opacity: 0; transform: translate3d(0, 79px, 0); } }
-@keyframes hero-barn-1 {
-  0.00% { transform: translate3d(0.0px, -0.0px, 0) rotate(0.00deg); }
-  2.94% { transform: translate3d(7.6px, -7.5px, 0) rotate(2.71deg); }
-  5.88% { transform: translate3d(15.3px, -12.8px, 0) rotate(4.56deg); }
-  8.82% { transform: translate3d(22.9px, -14.2px, 0) rotate(4.94deg); }
-  11.76% { transform: translate3d(30.6px, -11.6px, 0) rotate(3.75deg); }
-  14.71% { transform: translate3d(38.2px, -5.8px, 0) rotate(1.35deg); }
-  17.65% { transform: translate3d(45.9px, -6.6px, 0) rotate(-1.48deg); }
-  20.59% { transform: translate3d(53.5px, -13.2px, 0) rotate(-3.84deg); }
-  23.53% { transform: translate3d(61.2px, -16.6px, 0) rotate(-4.96deg); }
-  26.47% { transform: translate3d(68.8px, -15.8px, 0) rotate(-4.50deg); }
-  29.41% { transform: translate3d(76.5px, -11.3px, 0) rotate(-2.60deg); }
-  32.35% { transform: translate3d(84.1px, -5.4px, 0) rotate(0.14deg); }
-  35.29% { transform: translate3d(91.8px, -12.9px, 0) rotate(2.83deg); }
-  38.24% { transform: translate3d(99.5px, -18.0px, 0) rotate(4.61deg); }
-  41.18% { transform: translate3d(107.1px, -19.2px, 0) rotate(4.92deg); }
-  44.12% { transform: translate3d(114.8px, -16.4px, 0) rotate(3.65deg); }
-  47.06% { transform: translate3d(122.4px, -10.5px, 0) rotate(1.21deg); }
-  50.00% { transform: translate3d(130.0px, -12.0px, 0) rotate(-1.62deg); }
-  52.94% { transform: translate3d(137.7px, -18.5px, 0) rotate(-3.93deg); }
-  55.88% { transform: translate3d(145.3px, -21.7px, 0) rotate(-4.98deg); }
-  58.82% { transform: translate3d(153.0px, -20.7px, 0) rotate(-4.44deg); }
-  61.76% { transform: translate3d(160.7px, -16.1px, 0) rotate(-2.47deg); }
-  64.71% { transform: translate3d(168.3px, -10.8px, 0) rotate(0.28deg); }
-  67.65% { transform: translate3d(175.9px, -18.2px, 0) rotate(2.95deg); }
-  70.59% { transform: translate3d(183.6px, -23.1px, 0) rotate(4.67deg); }
-  73.53% { transform: translate3d(191.2px, -24.2px, 0) rotate(4.89deg); }
-  76.47% { transform: translate3d(198.9px, -21.2px, 0) rotate(3.55deg); }
-  79.41% { transform: translate3d(206.5px, -15.2px, 0) rotate(1.08deg); }
-  82.35% { transform: translate3d(214.2px, -17.4px, 0) rotate(-1.75deg); }
-  85.29% { transform: translate3d(221.8px, -23.7px, 0) rotate(-4.01deg); }
-  88.24% { transform: translate3d(229.5px, -26.7px, 0) rotate(-4.99deg); }
-  91.18% { transform: translate3d(237.2px, -25.6px, 0) rotate(-4.37deg); }
-  94.12% { transform: translate3d(244.8px, -20.8px, 0) rotate(-2.35deg); }
-  97.06% { transform: translate3d(252.4px, -16.2px, 0) rotate(0.42deg); }
-  100.00% { transform: translate3d(260.0px, -23.5px, 0) rotate(3.03deg); }
-}
-@keyframes hero-barn-2 {
-  0.00% { transform: translate3d(0.0px, -12.8px, 0) rotate(4.93deg); }
-  2.94% { transform: translate3d(7.3px, -12.4px, 0) rotate(4.60deg); }
-  5.88% { transform: translate3d(14.7px, -8.2px, 0) rotate(2.80deg); }
-  8.82% { transform: translate3d(22.0px, -1.6px, 0) rotate(0.10deg); }
-  11.76% { transform: translate3d(29.4px, -8.7px, 0) rotate(-2.63deg); }
-  14.71% { transform: translate3d(36.7px, -14.0px, 0) rotate(-4.52deg); }
-  17.65% { transform: translate3d(44.1px, -15.6px, 0) rotate(-4.96deg); }
-  20.59% { transform: translate3d(51.4px, -13.1px, 0) rotate(-3.81deg); }
-  23.53% { transform: translate3d(58.8px, -7.4px, 0) rotate(-1.45deg); }
-  26.47% { transform: translate3d(66.1px, -7.7px, 0) rotate(1.38deg); }
-  29.41% { transform: translate3d(73.4px, -14.4px, 0) rotate(3.77deg); }
-  32.35% { transform: translate3d(80.8px, -17.9px, 0) rotate(4.95deg); }
-  35.29% { transform: translate3d(88.1px, -17.3px, 0) rotate(4.54deg); }
-  38.24% { transform: translate3d(95.5px, -12.9px, 0) rotate(2.68deg); }
-  41.18% { transform: translate3d(102.8px, -6.5px, 0) rotate(-0.04deg); }
-  44.12% { transform: translate3d(110.2px, -14.0px, 0) rotate(-2.75deg); }
-  47.06% { transform: translate3d(117.5px, -19.2px, 0) rotate(-4.57deg); }
-  50.00% { transform: translate3d(124.8px, -20.6px, 0) rotate(-4.94deg); }
-  52.94% { transform: translate3d(132.2px, -17.9px, 0) rotate(-3.72deg); }
-  55.88% { transform: translate3d(139.5px, -12.1px, 0) rotate(-1.31deg); }
-  58.82% { transform: translate3d(146.9px, -13.1px, 0) rotate(1.52deg); }
-  61.76% { transform: translate3d(154.2px, -19.7px, 0) rotate(3.86deg); }
-  64.71% { transform: translate3d(161.6px, -23.0px, 0) rotate(4.97deg); }
-  67.65% { transform: translate3d(168.9px, -22.2px, 0) rotate(4.48deg); }
-  70.59% { transform: translate3d(176.3px, -17.7px, 0) rotate(2.56deg); }
-  73.53% { transform: translate3d(183.6px, -11.9px, 0) rotate(-0.18deg); }
-  76.47% { transform: translate3d(190.9px, -19.4px, 0) rotate(-2.86deg); }
-  79.41% { transform: translate3d(198.3px, -24.4px, 0) rotate(-4.63deg); }
-  82.35% { transform: translate3d(205.6px, -25.6px, 0) rotate(-4.91deg); }
-  85.29% { transform: translate3d(213.0px, -22.7px, 0) rotate(-3.62deg); }
-  88.24% { transform: translate3d(220.3px, -16.8px, 0) rotate(-1.17deg); }
-  91.18% { transform: translate3d(227.7px, -18.5px, 0) rotate(1.65deg); }
-  94.12% { transform: translate3d(235.0px, -25.0px, 0) rotate(3.95deg); }
-  97.06% { transform: translate3d(242.4px, -28.1px, 0) rotate(4.98deg); }
-  100.00% { transform: translate3d(249.6px, -27.1px, 0) rotate(4.44deg); }
-}
-
 /* ---- Footer: månen stiger, stjernene tennes og barna går inn når footeren kommer til syne ---- */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -1027,7 +926,7 @@ body.sd-aapen { overflow: hidden; }
   .sd-hake circle, .sd-hake path { stroke-dashoffset: 0; }
   .motto span { opacity: 1; transform: none; }
   .hero-scene svg.lag { transform: translate3d(-50%, 0, 0) !important; }
-  .hero-barn, .hero-barn-ramme, .fs-lag { transform: none !important; opacity: 1 !important; }
+  .fs-lag { transform: none !important; opacity: 1 !important; }
 }
 @media print {
   header.site, nav.site-nav, .utkast-banner, .hero, .bolge, .kortstokk, .quiz, footer.site, .sak-fab { display: none; }
