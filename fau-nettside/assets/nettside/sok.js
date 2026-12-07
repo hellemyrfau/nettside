@@ -22,14 +22,14 @@ export function startSok({ lukkAapenMeny, gaaTilSeksjon, lesTilstand }) {
         const svar = detaljer.querySelector(":scope > .acc-body");
         if (!tittel || !svar) return [];
         detaljer.remove();
-        return [[tittel.innerHTML, svar.innerHTML]];
+        return [[tittel.innerHTML, svar.innerHTML, detaljer.id || seksjon.id]];
       });
-      const utdrag = [[seksjon.heading, mal.innerHTML], ...sporsmal];
-      return utdrag.map(([overskrift, innhold]) => {
+      const utdrag = [[seksjon.heading, mal.innerHTML, seksjon.id], ...sporsmal];
+      return utdrag.map(([overskrift, innhold, anker]) => {
         const tittel = rensTekst(overskrift);
         const tekst = rensTekst(innhold);
         return { side: rensTekst(side.meny || side.title), tittel, tekst,
-          href: routeFor(side.slug, sprak, seksjon.id), bTittel: brett(tittel), bTekst: brett(tekst) };
+          href: routeFor(side.slug, sprak, anker), bTittel: brett(tittel), bTekst: brett(tekst) };
       });
     }));
     indekser.set(sprak, indeks);

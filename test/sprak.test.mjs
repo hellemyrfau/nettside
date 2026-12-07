@@ -14,16 +14,26 @@ test("alle språk har de samme sidene, seksjonene og fungerende interne lenker",
   for (const sprak of Object.keys(sprakvalg)) {
     const sider = hentSider(sprak);
     assert.deepEqual(struktur(sider), bokmal);
-    for (const { slug, sections } of sider) {
-      for (const { id, body_html } of sections) {
+    for (const { slug, intro_html, sections } of sider) {
+      for (const { id } of sections) {
         assert.deepEqual(lesRute(routeFor(slug, sprak, id)), { slug, sprak, anker: id });
-        for (const [, href] of lokaliserLenker(body_html, sprak).matchAll(/href="(#\/[^"]*)"/g)) {
+      }
+      for (const html of [intro_html || "", ...sections.map(seksjon => seksjon.body_html)]) {
+        for (const [, href] of lokaliserLenker(html, sprak).matchAll(/href="(#\/[^"]*)"/g)) {
           const mal = lesRute(href);
           const side = sider.find(side => side.slug === mal.slug);
           assert.equal(mal.sprak, sprak, href);
-          assert.ok(side && (!mal.anker || side.sections.some(seksjon => seksjon.id === mal.anker)), href);
+          assert.ok(side && (!mal.anker || side.sections.some(seksjon =>
+            seksjon.id === mal.anker || seksjon.body_html.includes(`id="${mal.anker}"`)
+          )), href);
         }
       }
+    }
+    const veileder = sider.find(side => side.slug === "digital-veileder");
+    for (const anker of ["du-er-i-godt-selskap", "vi-er-ikke-alene", "kilder"]) {
+      assert.ok(veileder.sections.some(seksjon =>
+        seksjon.id === anker || seksjon.body_html.includes(`id="${anker}"`)
+      ), `Mangler ${anker} på ${sprak}`);
     }
   }
 });

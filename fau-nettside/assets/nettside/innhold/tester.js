@@ -12,7 +12,7 @@ export const quiz = t => [
   { spm: t("tester.side.hvor-mange-norske-9"), alternativer: [t("tester.side.47"), t("tester.side.67"), t("tester.side.87")], riktig: 2,
     forklaring: t("tester.side.87-ifolge-medietilsynets-barn") },
   { spm: t("tester.side.har-norge-i-dag"), alternativer: [t("tester.side.ja-15-a-r"), t("tester.side.ja-16-a-r"), t("tester.side.nei-et-forslag-er")], riktig: 2,
-    forklaring: t("tester.side.regjeringen-har-foresla-tt") },
+    forklaring: t("felles.aldersgrense-forslag") },
   { spm: t("tester.side.hva-anbefaler-helsedirektoratet-som"), alternativer: [t("tester.side.en-halv-til-e"), t("tester.side.1-1-5-timer"), t("tester.side.2-3-timer-om"), t("tester.side.de-har-ingen-anbefaling")], riktig: 1,
     forklaring: t("tester.side.ra-det-er-maks") },
 ];
@@ -40,7 +40,7 @@ export default t => ({
       ikon: "ik-spm",
       heading: t("tester.kan-du-aldersgrensene.kan-du-aldersgrensene"),
       body_html: `
-        <p>${t("tester.kan-du-aldersgrensene.sosiale-medier-og-spill")} <a href="#/digital-veileder">${t("tester.kan-du-aldersgrensene.digital-hverdag")}</a>.</p>
+        <p>${t("tester.kan-du-aldersgrensene.sosiale-medier-og-spill")} <a href="#/digital-veileder/kilder">${t("tester.kan-du-aldersgrensene.digital-hverdag")}</a>.</p>
         {{QUIZ}}
       `
     },

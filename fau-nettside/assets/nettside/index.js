@@ -183,9 +183,7 @@ function render(tilbakeTilTradisjonene = false) {
   }
   page.sections.forEach((s, i) => {
     const band = s.band || BAND_REKKE[i % BAND_REKKE.length];
-    const neste = !erHjem && page.sections[i + 1];
-    const hint = neste ? '<button type="button" class="neste-sek" data-neste="' + (i + 1) + '">' + t("felles.neste-seksjon", neste.heading) + ' <span aria-hidden="true">↓</span></button>' : "";
-    html += '<section class="sek" id="' + s.id + '" data-band="' + band + '" data-nr="' + i + '"><div class="sek-indre vis-inn"><h2>' + (ikonSvg(s.ikon || IKON_FOR_RUTE[slug] || "ik-sol") + (s.heading)) + '</h2><div class="sek-body">' + kompiler(s.body_html) + hint + "</div></div></section>";
+    html += '<section class="sek" id="' + s.id + '" data-band="' + band + '"><div class="sek-indre vis-inn"><h2>' + (ikonSvg(s.ikon || IKON_FOR_RUTE[slug] || "ik-sol") + (s.heading)) + '</h2><div class="sek-body">' + kompiler(s.body_html) + "</div></div></section>";
   });
   main.innerHTML = lokaliserLenker(html, sprak);
 

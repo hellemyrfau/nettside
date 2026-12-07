@@ -262,6 +262,11 @@ main:focus, main:focus-visible { outline: none; }
 }
 .page-intro { font-size: 1.14rem; color: var(--ink-soft); max-width: 38rem; margin: 0; }
 .page-intro p { margin: 0 0 .6em; }
+@media (max-width: 680px) {
+  [data-side="digital-veileder"] .side-topp .indre { grid-template-columns: minmax(0, 1fr); }
+  [data-side="digital-veileder"] .side-topp-ikon { display: none; }
+}
+
 .etikett { display: inline-block; font-size: .78rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--hoved-tekst); background: color-mix(in srgb, var(--logo-rose) 22%, var(--surface)); border-radius: 8px; padding: .3rem .7rem; margin-bottom: 1rem; }
 
 /* sidetopp på undersidene */
@@ -484,6 +489,8 @@ button.knapp { border: none; cursor: pointer; font-family: "Sofia Sans", sans-se
   background: conic-gradient(var(--accent-deep, var(--hoved)) calc(var(--pct) * 1%), color-mix(in srgb, var(--accent, var(--hoved)) 16%, transparent) 0);
   -webkit-mask: radial-gradient(closest-side, transparent 59%, #000 60%);
   mask: radial-gradient(closest-side, transparent 59%, #000 60%); }
+.raadliste { padding-inline-start: 1.55rem; }
+.raadliste > li::marker { color: var(--hoved-tekst); font-weight: 750; }
 .kilde { font-size: .8rem; color: var(--ink-soft); }
 .aarshjul { list-style: none; margin: 1rem 0; padding: 0; padding-inline-start: 1.4rem; border-inline-start: 3px solid color-mix(in srgb, var(--hoved) 35%, transparent); display: grid; gap: 1.1rem; }
 .aarshjul li { position: relative; }
@@ -697,15 +704,6 @@ main#innhold { padding-bottom: 0 !important; margin-bottom: 0 !important; }
 .lesefremdrift { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none; }
 .lesefremdrift span { display: block; height: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, var(--logo-rose), var(--logo-gul)); }
 .sek-indre-smal { display: block !important; max-width: 46rem !important; }
-.neste-sek {
-  display: inline-flex; align-items: center; gap: .45rem; margin-top: 2.2rem;
-  font: inherit; font-size: .92rem; font-weight: 700; color: var(--hoved-tekst);
-  background: color-mix(in srgb, var(--surface) 72%, transparent); border: 1px solid var(--line);
-  border-radius: 10px; padding: .55rem .9rem; cursor: pointer; text-align: start;
-}
-.neste-sek span { display: inline-block; transition: transform .2s ease; }
-.neste-sek:hover { border-color: var(--hoved); }
-.neste-sek:hover span { transform: translateY(3px); }
 section.sek { scroll-margin-top: var(--hode-h, 72px); }
 
 /* ---- Footer: månen stiger, stjernene tennes og barna går inn når footeren kommer til syne ---- */

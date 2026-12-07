@@ -70,7 +70,6 @@ export default {
   "cta-tittel": {"nb": "Har du en sak til FAU?", "en": "Have an issue for FAU?", "ar": "هل لديك قضية تود طرحها على FAU؟", "so": "Ma haysaa arrin aad FAU u gudbiso?"},
   "cta-tekst": {"nb": "Stort eller smått – alle innspill er velkomne.", "en": "Big or small, all suggestions are welcome.", "ar": "نرحب بجميع المقترحات، صغيرة كانت أم كبيرة.", "so": "Mid weyn ama mid yar, fikrad kasta waa la soo dhawaynayaa."},
   "pa-denne-siden": {"nb": "På denne siden", "en": "On this page", "ar": "في هذه الصفحة", "so": "Boggan"},
-  "neste-seksjon": {"nb": "Neste: {1}", "en": "Next: {1}", "ar": "التالي: {1}", "so": "Xiga: {1}"},
   "sok-start": {"nb": "Skriv et ord, for eksempel «bursdag», «natteravn» eller «aldersgrense».", "en": "Enter a word, for example “birthdays”, “patrol” or “age limits”.", "ar": "اكتب كلمة، مثل «الميلاد» أو «الدورية» أو «العمر».", "so": "Qor eray, tusaale ahaan «dhalashada», «kormeer» ama «da’da»."},
   "sok-treff": {"nb": "Treff: {1}", "en": "Results: {1}", "ar": "النتائج: {1}", "so": "Natiijooyin: {1}"},
   "sok-ingen": {"nb": "Ingen treff. Prøv et annet ord – eller spør FAU med «Meld inn sak».", "en": "No results. Try another word or raise an issue with FAU.", "ar": "لا توجد نتائج. جرّب كلمة أخرى أو اطرح سؤالك على FAU.", "so": "Wax natiijo ah ma jirto. Isku day eray kale ama arrin u gudbi FAU."},
@@ -132,5 +131,6 @@ export default {
   "kort-bakside": {"nb": "Samtalekort", "en": "Conversation cards", "ar": "بطاقات الحوار", "so": "Kaararka wada hadalka"},
   "kort-trekk": {"nb": "Trekk et kort", "en": "Draw a card", "ar": "اسحب بطاقة", "so": "Qaado kaar"},
   "kort-antall": {"nb": "Kort i stokken: {1}", "en": "Cards in the deck: {1}", "ar": "البطاقات في المجموعة: {1}", "so": "Kaararka kooxda ku jira: {1}"},
-  "kort-igjen": {"nb": "Kort igjen i stokken: {1}", "en": "Cards left: {1}", "ar": "البطاقات المتبقية: {1}", "so": "Kaararka hadhay: {1}"}
+  "kort-igjen": {"nb": "Kort igjen i stokken: {1}", "en": "Cards left: {1}", "ar": "البطاقات المتبقية: {1}", "so": "Kaararka hadhay: {1}"},
+  "aldersgrense-forslag": {"nb": "Regjeringen vil foreslå at ungdom får tilgang til sosiale medier det året de fyller 16.", "en": "The government plans to propose that young people can start using social media in the year they turn 16.", "ar": "تعتزم الحكومة اقتراح السماح للشباب باستخدام وسائل التواصل الاجتماعي في السنة التي يبلغون فيها 16 عاماً.", "so": "Dowladdu waxay qorshaynaysaa inay soo jeediso in dhallinyaradu bilaabi karaan isticmaalka baraha bulshada sannadka ay buuxinayaan 16 sano."}
 };

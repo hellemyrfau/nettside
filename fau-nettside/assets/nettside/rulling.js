@@ -9,6 +9,8 @@ export function startRulling({ main, hero, reduserBevegelse }) {
   function gaaTilSeksjon(id, myk) {
     const mal = document.getElementById(id);
     if (!mal) return;
+    const detaljer = mal.closest("details.acc");
+    if (detaljer) detaljer.open = true;
     const indre = mal.closest(".sek-indre") || mal.querySelector(".sek-indre");
     if (indre) indre.classList.add("vist");
     const topp = mal.getBoundingClientRect().top + window.scrollY - (document.querySelector("header.site").offsetHeight + 8);
@@ -214,15 +216,6 @@ export function startRulling({ main, hero, reduserBevegelse }) {
       if (kort.dataset.p !== p) { kort.dataset.p = p; kort.style.setProperty("--p", p); }
     }
   }
-
-  document.addEventListener("click", (e) => {
-    const knapp = e.target.closest(".neste-sek");
-    if (!knapp) return;
-    const mal = main.querySelector('section.sek[data-nr="' + knapp.dataset.neste + '"]');
-    if (!mal) return;
-    mal.querySelector(".sek-indre").classList.add("vist");
-    mal.scrollIntoView({ behavior: reduserBevegelse ? "auto" : "smooth", block: "start" });
-  });
 
   return { gaaTilSeksjon, byggSkinne, startReveals, startStabler, oppdaterFremdrift };
 }
