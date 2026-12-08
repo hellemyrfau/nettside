@@ -231,9 +231,13 @@ henter bare sakslisten. Passord og meldingsinnhold skal holdes utenfor driftslog
 
 ### Direkte e-post og manuelle saker
 
-- **Ny sak** i admin brukes for henvendelser mottatt via SMS, privat e-post og
-  andre kanaler. Registrer bare opplysningene som trengs for oppfølging.
-  E-postadresse er valgfri. Lagre saken før du eventuelt sender svar fra samtalen.
+- Bruk **Ny sak** for å starte en dialog eller registrere en henvendelse fra
+  SMS, privat e-post eller andre kanaler. Fyll inn et emne og de øvrige
+  opplysningene som trengs for oppfølging. Eventuell bakgrunn vises som et
+  internt notat. Lagre saken før du sender fra samtalen. Uten e-postadresse
+  kan saken følges opp med interne notater.
+- **Rediger emne** endrer overskriften i admin. Utgående e-post beholder
+  standardemnet «Melding fra FAU Hellemyr» og sakskoden som knytter svarene til saken.
 - Produksjon bruker `EMAIL_DIRECT_SINCE=1970-01-01T00:00:00Z` for å ta med både
   eldre og nye meldinger. Worker bruker IMAP-postkassens mottakstid og
   fortsetter fra siste lagrede posisjon. En vanlig deploy starter ikke

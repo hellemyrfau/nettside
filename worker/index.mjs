@@ -2,6 +2,7 @@ import { addresses, authenticate } from "./auth.mjs";
 import { canEmail, emailEnabled, emailRetry, emailSending, receiveEnabled, sendReply } from "./email.mjs";
 
 const STATUSES = ["ny", "under behandling", "besvart", "arkivert"];
+const subjectLength = 255;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -87,12 +88,19 @@ async function submit(req, env, services) {
   return json({ mottatt: true }, 201);
 }
 
+function caseSubject(sak) {
+  if (sak.emne.trim()) return sak.emne.trim();
+  const utdrag = sak.melding.trim().split(/\s+/, 6).join(" ");
+  const tema = sak.kilde === "nettskjema" ? sak.tema.trim() : "";
+  return [tema, utdrag].filter(Boolean).join(" · ").slice(0, subjectLength).trimEnd() || "Sak uten emne";
+}
+
 async function getCases(env, id) {
   const { DB: db } = env;
   const cases = await (id ? db.prepare("SELECT * FROM saker WHERE id = ?").bind(id) : db.prepare("SELECT * FROM saker ORDER BY mottatt DESC")).all();
   const events = await (id ? db.prepare("SELECT * FROM hendelser WHERE sak_id = ? ORDER BY nr").bind(id) : db.prepare("SELECT * FROM hendelser ORDER BY nr")).all();
   const byId = new Map(cases.results.map(({ fingerprint: _private, arkivert: _archive, mottatt_versjon, lest_versjon, ...s }) => [s.id, {
-    ...s, mottattVersjon: mottatt_versjon, ulest: mottatt_versjon > lest_versjon,
+    ...s, emne: caseSubject(s), mottattVersjon: mottatt_versjon, ulest: mottatt_versjon > lest_versjon,
     kanSvarePaEpost: canEmail(s.epost), svar: [], notater: [], logg: [], epostmeldinger: []
   }]));
   for (const e of events.results) {
@@ -119,23 +127,28 @@ async function getCases(env, id) {
 
 async function createManualCase(env, user, d) {
   const id = d.id.toLowerCase();
-  const melding = text(d.melding, 10000, 1);
+  const emne = text(d.emne, subjectLength, 1).replace(/\s+/g, " ");
+  const bakgrunn = text(d.bakgrunn, 10000);
   const navn = text(d.navn, 200);
   const epost = text(d.epost, 254);
   if (epost && !canEmail(epost)) fail(400, "Kontroller e-postadressen.");
-  const hash = await fingerprint(["manuell", user.epost, melding, navn, epost]);
+  const hash = await fingerprint(["manuell", user.epost, emne, bakgrunn, navn, epost]);
   const now = new Date().toISOString();
   const event = "opprettet saken manuelt";
   const { DB: db } = env;
+  const hendelser = [];
+  if (bakgrunn) hendelser.push(["notat", bakgrunn]);
+  // Loggfør opprettingen sist slik at begge hendelsene kan bruke den som kvittering ved retry.
+  hendelser.push(["logg", event]);
   await db.batch([
-    db.prepare(`INSERT INTO saker (id, fingerprint, mottatt, melding, navn, epost, kilde, status, lest_versjon)
-      VALUES (?, ?, ?, ?, ?, ?, 'manuell', 'under behandling', 1) ON CONFLICT(id) DO NOTHING`)
-      .bind(id, hash, now, melding, navn, epost),
-    db.prepare(`INSERT INTO hendelser (sak_id, type, tid, hvem, epost, tekst)
-      SELECT id, 'logg', mottatt, ?, ?, ? FROM saker
+    db.prepare(`INSERT INTO saker (id, fingerprint, mottatt, melding, emne, navn, epost, kilde, status, lest_versjon)
+      VALUES (?, ?, ?, '', ?, ?, ?, 'manuell', 'under behandling', 1) ON CONFLICT(id) DO NOTHING`)
+      .bind(id, hash, now, emne, navn, epost),
+    ...hendelser.map(([type, innhold]) => db.prepare(`INSERT INTO hendelser (sak_id, type, tid, hvem, epost, tekst)
+      SELECT id, ?, mottatt, ?, ?, ? FROM saker
       WHERE id = ? AND kilde = 'manuell' AND fingerprint = ?
         AND NOT EXISTS (SELECT 1 FROM hendelser WHERE sak_id = saker.id AND type = 'logg' AND tekst = ?)`)
-      .bind(user.navn, user.epost, event, id, hash, event)
+      .bind(type, user.navn, user.epost, innhold, id, hash, event))
   ]);
   const saved = await db.prepare("SELECT fingerprint FROM saker WHERE id = ? AND kilde = 'manuell'").bind(id).first();
   if (saved?.fingerprint !== hash) fail(409, "Saken kan allerede være opprettet. Oppdater innboksen og se etter saken.");
@@ -186,7 +199,7 @@ async function admin(req, env, services, action) {
     const epostMottak = receiveEnabled(env);
     const epostSynk = epostMottak ? await lastInboxSync(env) : null;
     return json({ bruker: user, saker: await getCases(env),
-      manuellSak: true, epostSending: emailEnabled(env), epostMottak, epostSynk });
+      manuellSak: true, saksemne: true, epostSending: emailEnabled(env), epostMottak, epostSynk });
   }
   if (!["POST", "DELETE"].includes(req.method)) fail(405, "Metoden støttes ikke.");
   const sendEmail = action === "send";
@@ -223,6 +236,10 @@ async function admin(req, env, services, action) {
   if (d.notatNy !== undefined) {
     events.push({ type: "notat", value: text(d.notatNy, 5000, 1) });
     changes.push("internt notat");
+  }
+  if (d.emne !== undefined) {
+    set("emne", text(d.emne, subjectLength, 1).replace(/\s+/g, " "));
+    changes.push("oppdaterte emnet");
   }
   if (!changes.length) fail(400, "Ingen endringer.");
   const statements = [];
