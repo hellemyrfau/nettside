@@ -232,8 +232,9 @@ henter bare sakslisten. Passord og meldingsinnhold skal holdes utenfor driftslog
 - **Ny sak** i admin brukes for henvendelser mottatt via SMS, privat e-post og
   andre kanaler. Registrer bare opplysningene som trengs for oppfølging.
   E-postadresse er valgfri. Lagre saken før du eventuelt sender svar fra samtalen.
-- Kjør de additive migreringene `0004_sakskilder.sql` og
-  `0005_lesemarkering.sql` før Worker-deploy. Behold
+- Kjør migreringene `0004_sakskilder.sql`, `0005_lesemarkering.sql` og
+  `0006_fjern_ansvarlig.sql` før Worker-deploy. Den siste fjerner tildelingsfeltet,
+  mens hvem som sendte hvert svar fortsatt står i samtalen og historikken. Behold
   sending og mottak på med overstyringene ovenfor. Direkte import er av så lenge
   `EMAIL_DIRECT_SINCE` er tom. Når åpning er godkjent, legg til
   `--var EMAIL_DIRECT_SINCE:<UTC-tidspunkt i ISO 8601>` ved deploy, for eksempel

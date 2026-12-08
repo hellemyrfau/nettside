@@ -219,7 +219,6 @@
 
 <aside class="detaljer" id="detaljer" hidden>
   <h3>Detaljer <button class="lenkeknapp" id="lukk-detaljer">Lukk</button></h3>
-  <div><label for="d-ansvarlig">Ansvarlig</label><select id="d-ansvarlig"></select></div>
   <dl id="d-info"></dl>
   <div><label>Historikk</label><ul class="historikk" id="d-logg"></ul></div>
   <div>
@@ -236,7 +235,7 @@ import { request } from "/assets/api.js";
   const STATUSNAVN = { "ny": "Ny", "under behandling": "Under behandling", "besvart": "Besvart", "arkivert": "Arkivert" };
   const STATUSFARGE = { "ny": "var(--ny)", "under behandling": "var(--behandling)", "besvart": "var(--besvart)", "arkivert": "var(--arkivert)" };
   const AVATARFARGER = ["#a8475a", "#c0703a", "#5a8a52", "#4a7fa5", "#8a5aa5", "#b08a2e"];
-  let token = null, saker = [], admins = [], meg = null, visning = "innboks", valgt = null, modus = "svar";
+  let token = null, saker = [], meg = null, visning = "innboks", valgt = null, modus = "svar";
   let epostSending = false, opptatt = false;
   let nySakId = null;
   const utkast = new Map(), sendeforsok = new Map(), erstatninger = new Map();
@@ -255,7 +254,6 @@ import { request } from "/assets/api.js";
   const initialer = s => !s.navn && !s.epost ? "?" : avsender(s).split(/\s+/).map(x => x[0]).slice(0, 2).join("").toUpperCase();
   const avatarFarge = s => AVATARFARGER[[...String(s.id)].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATARFARGER.length];
   const sisteAktivitet = s => [s.mottatt, ...(s.svar || []).map(v => v.tid), ...(s.notater || []).map(v => v.tid), ...(s.epostmeldinger || []).map(v => v.tid)].sort().pop();
-  const navnFor = e => e === (meg && meg.epost) ? meg.navn + " (meg)" : e;
 
   async function api(metode, body, sti = "/api/admin", signal) {
     const foresporselToken = token;
@@ -288,7 +286,7 @@ import { request } from "/assets/api.js";
   }
   async function hent() { visInnboks(await api("GET")); }
   function visInnboks(d) {
-    saker = d.saker; admins = d.admins || []; meg = d.bruker; epostSending = d.epostSending === true;
+    saker = d.saker; meg = d.bruker; epostSending = d.epostSending === true;
     $("ny-sak").hidden = d.manuellSak !== true;
     const synk = $("epost-synk");
     synk.hidden = !d.epostMottak;
@@ -328,13 +326,14 @@ import { request } from "/assets/api.js";
       const siste = nyeste ? nyeste.hvem.split(" ")[0] + ": " + nyeste.tekst : s.emne || s.melding;
       const ulest = erUlest(s);
       const markering = ulest ? "ulest" : s.status === "under behandling" ? "oppfolging" : "";
+      const statusTekst = ulest ? "Ulest melding" : STATUSNAVN[s.status];
       return `<li><button class="samtale ${markering}" data-id="${esc(s.id)}" aria-current="${s.id === valgt}">
-        <span class="prikk" aria-hidden="true"></span>
-        ${ulest ? '<span class="kun-skjermleser">Ulest melding</span>' : ""}
+        <span class="prikk" aria-hidden="true"${markering ? ` title="${statusTekst}"` : ""}></span>
+        <span class="kun-skjermleser">${statusTekst}</span>
         <span class="avatar" style="--a:${avatarFarge(s)}" aria-hidden="true">${esc(initialer(s))}</span>
         <span class="samtale-tekst">
           <span class="samtale-rad"><span class="samtale-navn">${esc(avsender(s))}${s.trinn ? " · " + esc(s.trinn) : ""}</span><span class="samtale-tid">${kortTid(sisteAktivitet(s))}</span></span>
-          <span class="samtale-tema">${esc(sakstype(s))} · ${STATUSNAVN[s.status]}${s.ansvarlig ? " · " + esc(navnFor(s.ansvarlig).split("@")[0]) : ""}</span>
+          <span class="samtale-tema">${esc(sakstype(s))}</span>
           <span class="samtale-utdrag">${esc(siste)}</span>
         </span></button></li>`;
     }).join("") : `<li class="tom-liste">${q ? "Ingen treff." : visning === "arkiv" ? "Ingen arkiverte saker." : "Innboksen er tom."}</li>`;
@@ -367,7 +366,6 @@ import { request } from "/assets/api.js";
     $("meldinger").scrollTop = $("meldinger").scrollHeight;
     oppdaterSkriv(s);
 
-    $("d-ansvarlig").innerHTML = `<option value="">Ingen ennå</option>` + admins.map(e => `<option value="${esc(e)}" ${e === s.ansvarlig ? "selected" : ""}>${esc(navnFor(e))}</option>`).join("");
     $("d-info").innerHTML = `<dt>Mottatt</dt><dd>${new Date(s.mottatt).toLocaleString("nb-NO")}</dd><dt>Kilde</dt><dd>${esc(KILDENAVN[s.kilde] || KILDENAVN.nettskjema)}</dd><dt>Tema</dt><dd>${esc(s.tema || "–")}</dd><dt>Trinn</dt><dd>${esc(s.trinn || "–")}</dd><dt>Navn</dt><dd>${esc(s.navn || "–")}</dd><dt>E-post</dt><dd>${esc(s.epost || "–")}</dd>`;
     $("d-logg").innerHTML = (s.logg || []).slice().reverse().map(l => `<li>${new Date(l.tid).toLocaleString("nb-NO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} – ${esc(l.hvem)}: ${esc(l.hva)}</li>`).join("") || "<li>Ingen endringer ennå</li>";
     $("bekreft").hidden = true; $("slett").hidden = false;
@@ -493,7 +491,6 @@ import { request } from "/assets/api.js";
   });
   $("sok").addEventListener("input", tegnListe);
   $("t-status").addEventListener("change", e => endre({ status: e.target.value }));
-  $("d-ansvarlig").addEventListener("change", e => endre({ ansvarlig: e.target.value }));
   $("info").addEventListener("click", () => { $("detaljer").hidden = !$("detaljer").hidden; });
   $("lukk-detaljer").addEventListener("click", () => { $("detaljer").hidden = true; });
   $("slett").addEventListener("click", () => { $("slett").hidden = true; $("bekreft").hidden = false; });

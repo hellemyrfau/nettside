@@ -18,6 +18,7 @@ function database(beforeSources) {
   beforeSources?.(sqlite);
   sqlite.exec(readFileSync(new URL('../worker/migrations/0004_sakskilder.sql', import.meta.url), 'utf8'));
   sqlite.exec(readFileSync(new URL('../worker/migrations/0005_lesemarkering.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../worker/migrations/0006_fjern_ansvarlig.sql', import.meta.url), 'utf8'));
   const db = {
     sqlite,
     prepare(sql) {
@@ -171,7 +172,7 @@ test('trafikkgrense gir Retry-After og skriver ikke til databasen', async () => 
   assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM saker').get().n, 0);
 });
 
-test('admin lagrer samtidige notater, ansvarlig og historikk uten å erstatte hele saken', async () => {
+test('admin lagrer samtidige notater, status og historikk uten å erstatte hele saken', async () => {
   const { env, call, message } = setup();
   await call('/api/saker', 'POST', message);
   const responses = await Promise.all([
@@ -179,14 +180,14 @@ test('admin lagrer samtidige notater, ansvarlig og historikk uten å erstatte he
     call('/api/admin', 'POST', { id: message.id, notatNy: 'Notat to' })
   ]);
   assert.ok(responses.every(r => r.status === 200));
-  const response = await call('/api/admin', 'POST', { id: message.id, status: 'besvart', ansvarlig: user.epost });
+  const response = await call('/api/admin', 'POST', { id: message.id, status: 'besvart' });
   const { sak } = await response.json();
   assert.equal(sak.notater.length, 2);
   assert.equal(sak.svar.length, 0);
   assert.equal(sak.logg.length, 3);
   assert.equal(sak.status, 'besvart');
-  assert.equal(sak.ansvarlig, user.epost);
-  assert.equal((await call('/api/admin', 'POST', { id: message.id, ansvarlig: 'unknown@example.test' })).status, 400);
+  assert.equal(sak.ansvarlig, undefined);
+  assert.equal((await call('/api/admin', 'POST', { id: message.id, ansvarlig: user.epost })).status, 400);
   assert.equal((await call('/api/admin', 'POST', { id: message.id, status: 'invalid' })).status, 400);
   assert.equal((await call('/api/admin', 'POST', { id: message.id, notatNy: 'x'.repeat(5001) })).status, 400);
   await call('/api/admin', 'POST', { id: message.id, status: 'arkivert' });
@@ -203,14 +204,20 @@ test('admin lagrer samtidige notater, ansvarlig og historikk uten å erstatte he
 const recipient = 'forelder@example.test';
 const replyAddress = 'svar@example.test';
 
-test('sakskildemigreringen gir en eksisterende sak kilde uten å endre meldingen', () => {
+test('migreringene gir eksisterende saker kilde og fjerner tildeling uten å fjerne historikk', () => {
   const id = crypto.randomUUID();
   const db = database(sqlite => {
-    sqlite.prepare('INSERT INTO saker (id, fingerprint, mottatt, melding) VALUES (?, ?, ?, ?)')
-      .run(id, 'fingerprint', '2026-01-01T00:00:00.000Z', 'Eldre fiktiv sak');
+    const now = '2026-01-01T00:00:00.000Z';
+    sqlite.prepare('INSERT INTO saker (id, fingerprint, mottatt, melding, ansvarlig) VALUES (?, ?, ?, ?, ?)')
+      .run(id, 'fingerprint', now, 'Eldre fiktiv sak', user.epost);
+    sqlite.prepare("INSERT INTO hendelser (sak_id, type, tid, hvem, epost, tekst) VALUES (?, 'logg', ?, ?, ?, ?)")
+      .run(id, now, user.navn, user.epost, 'sendte svar på e-post');
   });
   const sak = db.sqlite.prepare('SELECT melding, kilde, emne FROM saker WHERE id = ?').get(id);
   assert.deepEqual({ ...sak }, { melding: 'Eldre fiktiv sak', kilde: 'nettskjema', emne: '' });
+  assert.equal(db.sqlite.prepare('PRAGMA table_info(saker)').all().some(column => column.name === 'ansvarlig'), false);
+  const logg = db.sqlite.prepare('SELECT hvem, epost, tekst FROM hendelser WHERE sak_id = ?').get(id);
+  assert.deepEqual({ ...logg }, { hvem: user.navn, epost: user.epost, tekst: 'sendte svar på e-post' });
 });
 
 test('admin kan lagre en manuell sak med eller uten e-post; gjentakelse sender ingenting', async () => {
@@ -330,7 +337,10 @@ test('Webhuset får bare ett SMTP-kall per forsøk, og en uavklart sending kreve
   assert.equal(sak.status, 'besvart');
   assert.equal(sak.epostmeldinger.filter(m => m.tilstand === 'sendt').length, 1);
   assert.equal(sak.epostmeldinger.find(m => m.id === request.sendId).erstattet, true);
-  assert.equal(sak.logg.filter(e => e.hva === 'sendte svar på e-post').length, 1);
+  const sendeloggen = sak.logg.filter(e => e.hva === 'sendte svar på e-post');
+  assert.equal(sendeloggen.length, 1);
+  assert.equal(sendeloggen[0].hvem, user.navn);
+  assert.equal(sak.epostmeldinger.find(m => m.tilstand === 'sendt').hvem, user.navn);
 });
 
 test('Manuell IMAP-henting viser ett utgående og ett innkommende svar, også etter ny levering og bytte av UIDVALIDITY', async () => {

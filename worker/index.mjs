@@ -185,7 +185,7 @@ async function admin(req, env, services, action) {
   if (req.method === "GET") {
     const epostMottak = receiveEnabled(env);
     const epostSynk = epostMottak ? await lastInboxSync(env) : null;
-    return json({ bruker: user, saker: await getCases(env), admins: addresses(env.ADMIN_EPOSTER),
+    return json({ bruker: user, saker: await getCases(env),
       manuellSak: true, epostSending: emailEnabled(env), epostMottak, epostSynk });
   }
   if (!["POST", "DELETE"].includes(req.method)) fail(405, "Metoden støttes ikke.");
@@ -219,11 +219,6 @@ async function admin(req, env, services, action) {
     // Behold dato ved gjentatt arkivering; gjenåpning fjerner den.
     sets.push("arkivert = CASE WHEN ? = 'arkivert' THEN COALESCE(arkivert, ?) ELSE NULL END");
     values.push(d.status, now); set("status", d.status); changes.push("status: " + d.status);
-  }
-  if (d.ansvarlig !== undefined) {
-    const owner = text(d.ansvarlig, 254).toLowerCase();
-    if (owner && !addresses(env.ADMIN_EPOSTER).includes(owner)) fail(400, "Ugyldig ansvarlig.");
-    set("ansvarlig", owner); changes.push("ansvarlig: " + (owner || "ingen"));
   }
   if (d.notatNy !== undefined) {
     events.push({ type: "notat", value: text(d.notatNy, 5000, 1) });
