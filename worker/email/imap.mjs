@@ -60,7 +60,7 @@ export async function syncInbox(env, makeClient = options => new ImapFlow(option
     ON CONFLICT(adresse) DO UPDATE SET lease = excluded.lease
     WHERE lease IS NULL OR lease <= ? RETURNING uidvalidity, siste_uid`)
     .bind(address, lease, new Date().toISOString()).first();
-  if (!previous) return;
+  if (!previous) return false;
 
   let client;
   try {
@@ -105,6 +105,7 @@ export async function syncInbox(env, makeClient = options => new ImapFlow(option
     }
     await db.prepare(`UPDATE epost_postkasse SET uidvalidity = ?, siste_uid = ?, siste_synk = ?
       WHERE adresse = ? AND lease = ?`).bind(epoch, cursor, new Date().toISOString(), address, lease).run();
+    return true;
   } finally {
     client?.close();
     await db.prepare("UPDATE epost_postkasse SET lease = NULL WHERE adresse = ? AND lease = ?").bind(address, lease).run();

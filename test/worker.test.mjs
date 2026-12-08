@@ -196,8 +196,8 @@ test('admin lagrer samtidige notater, ansvarlig og historikk uten å erstatte he
 const recipient = 'forelder@example.test';
 const replyAddress = 'svar@example.test';
 
-function emailSetup(sendSmtp) {
-  const result = setup({ sendSmtp });
+function emailSetup(sendSmtp, sync) {
+  const result = setup({ sendSmtp, syncInbox: sync });
   Object.assign(result.env, {
     EMAIL_SEND_ENABLED: 'true', EMAIL_RECEIVE_ENABLED: 'true', EMAIL_FROM: replyAddress,
     WEBHUSET_MAIL_PASSWORD: 'fiktivt-passord'
@@ -282,13 +282,13 @@ test('Webhuset får bare ett SMTP-kall per forsøk, og en uavklart sending kreve
   assert.equal(sak.logg.filter(e => e.hva === 'sendte svar på e-post').length, 1);
 });
 
-test('IMAP viser ett utgående og ett innkommende svar, også etter ny levering og bytte av UIDVALIDITY', async () => {
+test('Manuell IMAP-henting viser ett utgående og ett innkommende svar, også etter ny levering og bytte av UIDVALIDITY', async () => {
   let outgoing, subject;
   const { env, call, message, send } = emailSetup(async (env, mail) => {
     outgoing = mail.messageId;
     subject = mail.subject;
     return 'sendt';
-  });
+  }, env => syncInbox(env, makeClient));
   await call('/api/saker', 'POST', { ...message, epost: recipient });
   await send({ sendId: crypto.randomUUID() });
   await call('/api/admin', 'POST', { id: message.id, status: 'arkivert' });
@@ -327,7 +327,7 @@ test('IMAP viser ett utgående og ett innkommende svar, også etter ny levering 
   await assert.rejects(syncInbox(env, makeClient), /IMAP avbrutt/);
   assert.equal(latestClosed, true);
   assert.equal(env.DB.sqlite.prepare('SELECT siste_uid FROM epost_postkasse').get().siste_uid, 4);
-  await syncInbox(env, makeClient);
+  assert.deepEqual(await (await call('/api/admin/epost/synk', 'POST')).json(), { venter: false });
   const { saker: [sak], epostSynk } = await (await call('/api/admin')).json();
   assert.ok(epostSynk);
   assert.equal(sak.status, 'under behandling');
@@ -345,6 +345,59 @@ test('IMAP viser ett utgående og ett innkommende svar, også etter ny levering 
   await syncInbox(env, makeClient);
   assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM sak_epost').get().n, 0);
   assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM epost_trader').get().n, 0);
+});
+
+test('Manuell henting krever admintilgang og bruker samme lås som planlagt henting', async () => {
+  const path = '/api/admin/epost/synk';
+  const connected = Promise.withResolvers();
+  const resume = Promise.withResolvers();
+  let connections = 0;
+  let failConnection = false;
+  const makeClient = () => ({
+    on() {},
+    async connect() {
+      connections++;
+      if (failConnection) throw new Error('Private IMAP-detaljer');
+      connected.resolve();
+      await resume.promise;
+    },
+    async mailboxOpen() { return { uidValidity: 1n, uidNext: 1 }; },
+    close() {}
+  });
+  const { env, call } = emailSetup(undefined, env => syncInbox(env, makeClient));
+  assert.equal((await call(path, 'POST', undefined, 'invalid')).status, 401);
+  assert.equal((await call(path, 'POST', undefined, 'admin', { origin: 'https://other.test' })).status, 403);
+  assert.equal((await call(path)).status, 405);
+  assert.equal((await call('/api/admin')).status, 200);
+  assert.equal(connections, 0);
+
+  env.EMAIL_RECEIVE_ENABLED = 'false';
+  assert.deepEqual(await (await call(path, 'POST')).json(), { venter: false });
+  assert.equal(connections, 0);
+  env.EMAIL_RECEIVE_ENABLED = 'true';
+
+  const previousSync = '2026-01-01T00:00:00.000Z';
+  env.DB.sqlite.prepare('INSERT INTO epost_postkasse (adresse, siste_synk) VALUES (?, ?)').run(replyAddress, previousSync);
+  const automatic = syncInbox(env, makeClient);
+  await connected.promise;
+  try {
+    const response = await call(path, 'POST');
+    assert.equal(response.status, 202);
+    assert.deepEqual(await response.json(), { venter: true, epostSynk: previousSync });
+    assert.equal(connections, 1);
+  } finally {
+    resume.resolve();
+    await automatic;
+  }
+  const { epostSynk } = await (await call('/api/admin')).json();
+  assert.ok(epostSynk > previousSync);
+
+  failConnection = true;
+  const failure = await call(path, 'POST');
+  assert.equal(failure.status, 503);
+  assert.doesNotMatch(await failure.text(), /Private IMAP-detaljer/);
+  assert.equal((await (await call('/api/admin')).json()).epostSynk, epostSynk);
+  assert.equal(env.DB.sqlite.prepare('SELECT lease FROM epost_postkasse').get().lease, null);
 });
 
 test('feil i historikklagring ruller tilbake statusendring; detaljer lekkes ikke', async () => {

@@ -189,9 +189,10 @@ navnetjenere før endring. Ikke bytt navnetjenere som en del av denne flyttingen
 
 Oppsettet bruker én egen FAU-postkasse hos Webhuset for saksdialogen. Den samme adressen brukes
 som avsender og svaradresse. Worker sender over SMTP med TLS, og leser INBOX
-med IMAP hvert femte minutt. «Oppdater innboks» viser importerte svar og tidspunktet
-for siste vellykkede synkronisering. Passord og meldingsinnhold skal holdes
-utenfor driftsloggen.
+med IMAP hvert femte minutt. «Oppdater innboks» ber Worker hente e-post med en
+gang og viser tidspunktet for siste vellykkede synkronisering. Knappen venter på
+resultatet dersom en henting allerede pågår. Innlogging og vanlig lasting
+henter bare sakslisten. Passord og meldingsinnhold skal holdes utenfor driftsloggen.
 
 ### Oppsett og verifisering
 
@@ -207,11 +208,18 @@ utenfor driftsloggen.
    postkasse. Lokalt kan innstillingene legges i den ignorerte `.dev.vars.local`.
 3. Avtal produksjonsmigrering, deploy og aktivering hver for seg. Kjør
    migreringene før Worker-koden publiseres. Behold bryterne av under første
-   publisering. Slå på `EMAIL_RECEIVE_ENABLED` og `EMAIL_SEND_ENABLED` ved
-   avtalt test eller åpning, og hold den aktive konfigurasjonen dokumentert.
+   publisering. Når sending og mottak er godkjent for produksjon, bruk samme
+   overstyringer ved neste deploy for å sette avsenderen og beholde begge på:
+
+   ```sh
+   npm run deploy:worker -- --var EMAIL_FROM:svar@hellemyrfau.no --var EMAIL_RECEIVE_ENABLED:true --var EMAIL_SEND_ENABLED:true
+   ```
+
+   Repoets standardverdier holder begge av. Ved planlagt pause, bruk
+   `EMAIL_SEND_ENABLED:false` og behold de øvrige overstyringene.
 4. Opprett en oppdiktet sak med en annen adresse som FAU kontrollerer. Send fra
    admin med `svar@hellemyrfau.no` som avsender. Bruk «Svar» fra den andre
-   adressen, vent på IMAP-jobben og oppdater innboksen. Kontroller at utgående
+   adressen og trykk «Oppdater innboks» for å hente svaret. Kontroller at utgående
    og innkommende melding vises én gang hver,
    at en besvart eller arkivert sak gjenåpnes og at arkiveringsdatoen nullstilles.
    Test dobbeltklikk, pause, feil avsender og sak uten adresse. Kontroller at
@@ -234,6 +242,9 @@ utenfor driftsloggen.
   når et oppslag feiler. Ukjente eller slettede saker, avvikende avsendere,
   autosvar og returer importeres ikke. E-poster over 256 KiB håndteres
   manuelt i webmail. Importen lagrer inntil 10 000 tegn som ren tekst.
+- Bruk admin til å svare i saker. Svar fra webmail blir ikke registrert i
+  saken. Bruk webmail til returer og meldinger som ikke ble importert,
+  og sjekk SpamExperts-karantenen i Webhusets kundesenter ved manglende svar.
 - Pause utsending ved å publisere med `EMAIL_SEND_ENABLED=false`. La
   `EMAIL_RECEIVE_ENABLED=true` stå for å fortsette å motta svar.
   Skjemainnsending og interne notater er uavhengige av disse bryterne.

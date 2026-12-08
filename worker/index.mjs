@@ -116,17 +116,34 @@ async function getCases(env, id) {
   return [...byId.values()];
 }
 
-async function admin(req, env, services, sendEmail = false) {
+async function lastInboxSync(env) {
+  const postkasse = await env.DB.prepare("SELECT siste_synk FROM epost_postkasse WHERE adresse = ?").bind(env.EMAIL_FROM).first();
+  return postkasse?.siste_synk || null;
+}
+
+async function syncInbox(env) {
+  const { syncInbox: importInbox } = await import("./email/imap.mjs");
+  return importInbox(env);
+}
+
+async function admin(req, env, services, action) {
   const user = await services.authenticate(req, env);
   if (!user || !addresses(env.ADMIN_EPOSTER).includes(user.epost)) fail(401, "Logg inn med en Google-konto som har FAU-tilgang.");
-  if (sendEmail && req.method !== "POST") fail(405, "Metoden støttes ikke.");
+  if (action && req.method !== "POST") fail(405, "Metoden støttes ikke.");
+  if (action === "sync") {
+    if (!receiveEnabled(env)) return json({ venter: false });
+    const epostSynk = await lastInboxSync(env);
+    const completed = await (services.syncInbox ?? syncInbox)(env);
+    return completed ? json({ venter: false }) : json({ venter: true, epostSynk }, 202);
+  }
   if (req.method === "GET") {
     const epostMottak = receiveEnabled(env);
-    const postkasse = epostMottak && await env.DB.prepare("SELECT siste_synk FROM epost_postkasse WHERE adresse = ?").bind(env.EMAIL_FROM).first();
+    const epostSynk = epostMottak ? await lastInboxSync(env) : null;
     return json({ bruker: user, saker: await getCases(env), admins: addresses(env.ADMIN_EPOSTER),
-      epostSending: emailEnabled(env), epostMottak, epostSynk: postkasse?.siste_synk || null });
+      epostSending: emailEnabled(env), epostMottak, epostSynk });
   }
   if (!["POST", "DELETE"].includes(req.method)) fail(405, "Metoden støttes ikke.");
+  const sendEmail = action === "send";
   const d = await body(req, sendEmail ? 65536 : undefined);
   if (!UUID.test(d.id || "")) fail(400, "Ugyldig sak-ID.");
   if (sendEmail) {
@@ -192,7 +209,8 @@ export async function handleRequest(req, env, services = { authenticate, verifyT
         response = await submit(req, env, services);
       } else if (path === "/api/admin/konfig" && req.method === "GET") {
         response = json({ klientId: env.GOOGLE_CLIENT_ID || null });
-      } else if (path === "/api/admin/svar") response = await admin(req, env, services, true);
+      } else if (path === "/api/admin/svar") response = await admin(req, env, services, "send");
+      else if (path === "/api/admin/epost/synk") response = await admin(req, env, services, "sync");
       else if (path === "/api/admin") response = await admin(req, env, services);
       else fail(404, "Fant ikke endepunktet.");
     }
@@ -227,7 +245,7 @@ export default {
   async scheduled(event, env, ctx) {
     if (event.cron === "*/5 * * * *") {
       if (!receiveEnabled(env)) return;
-      ctx.waitUntil(import("./email/imap.mjs").then(({ syncInbox }) => syncInbox(env))
+      ctx.waitUntil(syncInbox(env)
         .catch(() => { throw new Error("Import fra FAU-postkassen feilet."); }));
     } else {
       ctx.waitUntil(purgeArchived(env, new Date(event.scheduledTime)).catch(() => { console.error("Automatisk sletting feilet; kontroller databasetilgang."); }));
