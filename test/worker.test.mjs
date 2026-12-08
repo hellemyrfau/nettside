@@ -214,6 +214,7 @@ test('SMTP skiller tydelig aksept og avslag fra ukjent utfall', async () => {
   const outcomes = [
     [{ accepted: [recipient], response: '250 2.0.0 queued' }, 'sendt'],
     [Object.assign(new Error('Avvist'), { responseCode: 550 }), 'feil'],
+    [Object.assign(new Error('TLS-tilkobling feilet'), { command: 'CONNECT' }), 'feil'],
     [Object.assign(new Error('Brudd etter DATA'), { command: 'CONN' }), 'venter']
   ];
   for (const [outcome, expected] of outcomes) {
@@ -222,6 +223,7 @@ test('SMTP skiller tydelig aksept og avslag fra ukjent utfall', async () => {
       async sendMail(message) {
         assert.equal(options.secure, true);
         assert.equal(options.port, 465);
+        assert.equal(typeof options.getSocket, 'function');
         assert.equal(message.replyTo, replyAddress);
         assert.equal(message.messageId, mail.messageId);
         if (outcome instanceof Error) throw outcome;

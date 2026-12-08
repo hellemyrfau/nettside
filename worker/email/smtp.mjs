@@ -1,10 +1,35 @@
+import { connect as connectTls } from "node:tls";
 import nodemailer from "nodemailer";
+
+// Workerd kan koble til SMTP-vertsnavnet direkte. Bruk den TLS-sokkelen
+// fremfor å la Nodemailer slå opp en adresse før tilkobling.
+function openSmtpSocket({ host, port, tls, connectionTimeout }, callback) {
+  const socket = connectTls({ ...tls, host, port, servername: tls?.servername || host });
+  const timer = setTimeout(() => socket.destroy(new Error("SMTP connection timeout")), connectionTimeout);
+  const ready = () => finish();
+
+  function finish(error) {
+    clearTimeout(timer);
+    socket.removeListener("error", finish);
+    socket.removeListener("secureConnect", ready);
+    if (error) {
+      error.command = "CONNECT";
+      callback(error);
+    } else {
+      callback(null, { connection: socket, secured: true });
+    }
+  }
+
+  socket.once("error", finish);
+  socket.once("secureConnect", ready);
+}
 
 export async function sendWebhuset(env, mail, createTransport = nodemailer.createTransport) {
   const transport = createTransport({
     host: "smtp.webhuset.no",
     port: 465,
     secure: true,
+    getSocket: openSmtpSocket,
     auth: { user: mail.from, pass: env.WEBHUSET_MAIL_PASSWORD },
     connectionTimeout: 6000,
     greetingTimeout: 6000,
@@ -26,7 +51,7 @@ export async function sendWebhuset(env, mail, createTransport = nodemailer.creat
   } catch (error) {
     const rejected = error.responseCode >= 400 && error.responseCode < 600;
     // Nodemailer kan også rapportere CONN ved brudd etter DATA.
-    const beforeData = /^(?:EHLO|HELO|AUTH(?: |$)|MAIL FROM|RCPT TO)/.test(error.command || "")
+    const beforeData = error.command === "CONNECT" || /^(?:EHLO|HELO|AUTH(?: |$)|MAIL FROM|RCPT TO)/.test(error.command || "")
       || ["CONNECT_TIMEOUT", "GREETING_TIMEOUT"].includes(error.timeoutType);
     return rejected || beforeData ? "feil" : "venter";
   } finally {
