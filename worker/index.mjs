@@ -116,6 +116,33 @@ async function getCases(env, id) {
   return [...byId.values()];
 }
 
+async function createManualCase(env, user, d) {
+  const id = d.id.toLowerCase();
+  const melding = text(d.melding, 10000, 1);
+  const navn = text(d.navn, 200);
+  const epost = text(d.epost, 254);
+  if (epost && !canEmail(epost)) fail(400, "Kontroller e-postadressen.");
+  const hash = await fingerprint(["manuell", user.epost, melding, navn, epost]);
+  const now = new Date().toISOString();
+  const event = "opprettet saken manuelt";
+  const { DB: db } = env;
+  await db.batch([
+    db.prepare(`INSERT INTO saker (id, fingerprint, mottatt, melding, navn, epost, kilde)
+      VALUES (?, ?, ?, ?, ?, ?, 'manuell') ON CONFLICT(id) DO NOTHING`)
+      .bind(id, hash, now, melding, navn, epost),
+    db.prepare(`INSERT INTO hendelser (sak_id, type, tid, hvem, epost, tekst)
+      SELECT id, 'logg', mottatt, ?, ?, ? FROM saker
+      WHERE id = ? AND kilde = 'manuell' AND fingerprint = ?
+        AND NOT EXISTS (SELECT 1 FROM hendelser WHERE sak_id = saker.id AND type = 'logg' AND tekst = ?)`)
+      .bind(user.navn, user.epost, event, id, hash, event)
+  ]);
+  const saved = await db.prepare("SELECT fingerprint FROM saker WHERE id = ? AND kilde = 'manuell'").bind(id).first();
+  if (saved?.fingerprint !== hash) fail(409, "Saken kan allerede være opprettet. Oppdater innboksen og se etter saken.");
+  const [sak] = await getCases(env, id);
+  if (!sak) fail(404, "Fant ikke saken.");
+  return json({ sak }, 201);
+}
+
 async function lastInboxSync(env) {
   const postkasse = await env.DB.prepare("SELECT siste_synk FROM epost_postkasse WHERE adresse = ?").bind(env.EMAIL_FROM).first();
   return postkasse?.siste_synk || null;
@@ -140,12 +167,13 @@ async function admin(req, env, services, action) {
     const epostMottak = receiveEnabled(env);
     const epostSynk = epostMottak ? await lastInboxSync(env) : null;
     return json({ bruker: user, saker: await getCases(env), admins: addresses(env.ADMIN_EPOSTER),
-      epostSending: emailEnabled(env), epostMottak, epostSynk });
+      manuellSak: true, epostSending: emailEnabled(env), epostMottak, epostSynk });
   }
   if (!["POST", "DELETE"].includes(req.method)) fail(405, "Metoden støttes ikke.");
   const sendEmail = action === "send";
-  const d = await body(req, sendEmail ? 65536 : undefined);
+  const d = await body(req, sendEmail || action === "create" ? 65536 : undefined);
   if (!UUID.test(d.id || "")) fail(400, "Ugyldig sak-ID.");
+  if (action === "create") return createManualCase(env, user, d);
   if (sendEmail) {
     if (typeof d.sendId !== "string" || !UUID.test(d.sendId)) fail(400, "Ugyldig sende-ID.");
     if (d.erstatter !== undefined && (typeof d.erstatter !== "string" || !UUID.test(d.erstatter) || d.erstatter.toLowerCase() === d.sendId.toLowerCase())) {
@@ -210,6 +238,7 @@ export async function handleRequest(req, env, services = { authenticate, verifyT
       } else if (path === "/api/admin/konfig" && req.method === "GET") {
         response = json({ klientId: env.GOOGLE_CLIENT_ID || null });
       } else if (path === "/api/admin/svar") response = await admin(req, env, services, "send");
+      else if (path === "/api/admin/saker") response = await admin(req, env, services, "create");
       else if (path === "/api/admin/epost/synk") response = await admin(req, env, services, "sync");
       else if (path === "/api/admin") response = await admin(req, env, services);
       else fail(404, "Fant ikke endepunktet.");
