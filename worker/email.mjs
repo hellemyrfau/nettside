@@ -52,12 +52,19 @@ export async function sendReply(env, user, { id, sendId, reply, replaces, confir
   const thread = await db.prepare("SELECT token FROM epost_trader WHERE sak_id = ?").bind(id).first();
   if (!thread) fail(404, "Fant ikke saken.");
 
+  // E-postklienter kan gruppere senere svar rundt den første aksepterte meldingen.
+  const firstSent = await db.prepare(`SELECT melding_id FROM sak_epost
+    WHERE sak_id = ? AND retning = 'ut' AND tilstand = 'sendt' AND melding_id IS NOT NULL
+    ORDER BY tid, id LIMIT 1`).bind(id).first();
+
   const mail = {
     from: env.EMAIL_FROM,
     to: sak.epost,
     subject: `Melding fra FAU Hellemyr [FAU-${thread.token}]`,
     text: `${reply}\n\nVennlig hilsen\n${user.navn}\nFAU Hellemyr`,
-    messageId: `<fau-${sendId}@${env.EMAIL_FROM.split("@")[1]}>`
+    messageId: `<fau-${sendId}@${env.EMAIL_FROM.split("@")[1]}>`,
+    inReplyTo: firstSent?.melding_id,
+    references: firstSent?.melding_id
   };
   // Bare kallet som oppretter raden får sende. Et gammelt forsøk kan erstattes én gang.
   const attempt = await db.prepare(`INSERT INTO sak_epost

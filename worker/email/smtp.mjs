@@ -43,6 +43,8 @@ export async function sendWebhuset(env, mail, createTransport = nodemailer.creat
       subject: mail.subject,
       text: mail.text,
       messageId: mail.messageId,
+      inReplyTo: mail.inReplyTo,
+      references: mail.references,
       disableFileAccess: true,
       disableUrlAccess: true,
       signal: AbortSignal.timeout(12000)
