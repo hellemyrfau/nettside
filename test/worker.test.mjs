@@ -310,7 +310,8 @@ function emailSetup(sendSmtp, sync) {
 
 test('SMTP skiller tydelig aksept og avslag fra ukjent utfall', async () => {
   const env = { WEBHUSET_MAIL_PASSWORD: 'test' };
-  const mail = { from: replyAddress, to: recipient, subject: 'Test', text: 'Hei', messageId: '<out@example.test>' };
+  const mail = { from: replyAddress, to: recipient, subject: 'Test', text: 'Hei', messageId: '<out@example.test>',
+    inReplyTo: '<first@example.test>', references: '<first@example.test>' };
   const outcomes = [
     [{ accepted: [recipient], response: '250 2.0.0 queued' }, 'sendt'],
     [Object.assign(new Error('Avvist'), { responseCode: 550 }), 'feil'],
@@ -326,6 +327,8 @@ test('SMTP skiller tydelig aksept og avslag fra ukjent utfall', async () => {
         assert.equal(typeof options.getSocket, 'function');
         assert.equal(message.replyTo, replyAddress);
         assert.equal(message.messageId, mail.messageId);
+        assert.equal(message.inReplyTo, mail.inReplyTo);
+        assert.equal(message.references, mail.references);
         if (outcome instanceof Error) throw outcome;
         return outcome;
       },
@@ -570,6 +573,8 @@ test('direkte e-post gir én ny sak og gjenbruker eksisterende svarflyt uten å 
   assert.equal((await send({ sendId: crypto.randomUUID() })).status, 200);
   const [directReply, otherReply] = deliveries;
   assert.match(directReply.subject, /^Melding fra FAU Hellemyr \[FAU-[a-f0-9]{32}\]$/);
+  assert.equal(directReply.references, undefined);
+  assert.equal(otherReply.references, undefined);
   await call('/api/admin', 'POST', { id: direct.id, status: 'arkivert' });
   add('valid-reply', { subject: 'Endret emne', extra: ['In-Reply-To: ' + directReply.messageId] });
   add('other-sender', { subject: directReply.subject, from: 'annen@example.test' });
@@ -585,6 +590,19 @@ test('direkte e-post gir én ny sak og gjenbruker eksisterende svarflyt uten å 
   assert.equal(saker.find(s => s.id === message.id).epostmeldinger.filter(e => e.retning === 'inn').length, 0);
   assert.equal(saker.filter(s => s.id !== direct.id && s.kilde === 'epost' && s.status === 'ny').length, 2);
   assert.equal(saker.filter(s => s.kilde === 'epost' && s.epost === 'annen@example.test').length, 1);
+
+  assert.equal((await send({ id: direct.id, sendId: crypto.randomUUID(), svar: 'Andre svar fra FAU' })).status, 200);
+  const followUp = deliveries.at(-1);
+  assert.equal(followUp.subject, directReply.subject);
+  assert.notEqual(followUp.messageId, directReply.messageId);
+  assert.equal(followUp.inReplyTo, directReply.messageId);
+  assert.equal(followUp.references, directReply.messageId);
+  add('follow-up-reply', { subject: followUp.subject, extra: [
+    'In-Reply-To: ' + followUp.messageId, 'References: ' + followUp.references + ' ' + followUp.messageId
+  ] });
+  saker = await manualSync();
+  assert.equal(saker.filter(s => s.kilde === 'epost').length, 3);
+  assert.equal(saker.find(s => s.id === direct.id).epostmeldinger.filter(e => e.retning === 'inn').length, 2);
 
   await call('/api/admin', 'DELETE', { id: direct.id });
   add('deleted', { extra: ['In-Reply-To: ' + directReply.messageId] });
