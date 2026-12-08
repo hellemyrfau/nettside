@@ -11,6 +11,7 @@ export default t => ({
       heading: t("personvern.hva-vi-samler-inn.hva-vi-samler-inn"),
       body_html: `
         <p>${t("personvern.hva-vi-samler-inn.na-r-du-bruker")}</p>
+        <p>${t("personvern.hva-vi-samler-inn.henvendelser-i-andre-kanaler")}</p>
         <ul>
           <li><strong>${t("personvern.hva-vi-samler-inn.forma-l")}</strong> ${t("personvern.hva-vi-samler-inn.a-behandle-saken-din")}</li>
           <li><strong>${t("personvern.hva-vi-samler-inn.lagring")}</strong> ${t("personvern.hva-vi-samler-inn.aktive-saker-beholdes-mens")}</li>

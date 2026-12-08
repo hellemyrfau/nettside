@@ -227,6 +227,30 @@ henter bare sakslisten. Passord og meldingsinnhold skal holdes utenfor driftslog
    gyldige svar. Fjern testsaken fra D1 og de oppdiktede e-postene fra postkassene
    etter testen.
 
+### Direkte e-post og manuelle saker
+
+- **Ny sak** i admin brukes for henvendelser mottatt via SMS, privat e-post og
+  andre kanaler. Registrer bare opplysningene som trengs for oppfølging.
+  E-postadresse er valgfri. Lagre saken før du eventuelt sender svar fra samtalen.
+- Kjør migreringene `0004_sakskilder.sql`, `0005_lesemarkering.sql` og
+  `0006_fjern_ansvarlig.sql` før Worker-deploy. Den siste fjerner tildelingsfeltet,
+  mens hvem som sendte hvert svar fortsatt står i samtalen og historikken. Behold
+  sending og mottak på med overstyringene ovenfor. Direkte import er av så lenge
+  `EMAIL_DIRECT_SINCE` er tom. Når åpning er godkjent, legg til
+  `--var EMAIL_DIRECT_SINCE:<UTC-tidspunkt i ISO 8601>` ved deploy, for eksempel
+  `--var EMAIL_DIRECT_SINCE:2026-12-09T12:00:00Z`, med det faktiske
+  åpningstidspunktet. Bruk samme verdi ved senere deploys. Worker bruker
+  IMAP-postkassens mottakstid og beholder den eksisterende IMAP-fremdriften.
+  Meldinger som ble hoppet over før åpning kan registreres med **Ny sak**.
+- Nye direkte e-poster vises i sakslisten. Ved motstridende saksreferanser eller
+  annen avsender enn den på saken opprettes en ny sak. Kvitteringen i D1
+  inneholder bare en hash og saks-ID og beholdes ved sletting, slik at ny
+  levering eller ny gjennomgang av postkassen ikke gjenoppretter samme sak.
+- Etter godkjent test kan `kontakt@hellemyrfau.no` opprettes i Webhuset som et
+  alias til `svar@hellemyrfau.no`. Send en oppdiktet melding til aliaset og
+  sjekk at den vises én gang i admin. Behold `svar@` som avsender og svaradresse.
+  [Webhusets veiledning om alias](https://www.webhuset.no/hjelp/email/slik-setter-du-opp-epost-alias-og-videresending)
+
 ### Sending, mottak og pause
 
 - «Akseptert av e-posttjenesten» betyr at sendetjenesten har tatt imot
@@ -239,8 +263,8 @@ henter bare sakslisten. Passord og meldingsinnhold skal holdes utenfor driftslog
 - Ved feil i IMAP-jobben kan svar fortsatt leses i webmail. Kontroller
   tidspunktet for siste synkronisering og Cron-hendelser i Cloudflare. La
   meldinger bli i INBOX til de er importert. Worker husker hvor den slapp
-  når et oppslag feiler. Ukjente eller slettede saker, avvikende avsendere,
-  autosvar og returer importeres ikke. E-poster over 256 KiB håndteres
+  når et oppslag feiler. Meldinger som bare viser til ukjente eller slettede
+  FAU-saker, autosvar og returer importeres ikke. E-poster over 256 KiB håndteres
   manuelt i webmail. Importen lagrer inntil 10 000 tegn som ren tekst.
 - Bruk admin til å svare i saker. Svar fra webmail blir ikke registrert i
   saken. Bruk webmail til returer og meldinger som ikke ble importert,
@@ -256,9 +280,15 @@ henter bare sakslisten. Passord og meldingsinnhold skal holdes utenfor driftslog
 
 ## Daglig drift og tilgang
 
-Bruk `/admin` til behandling. Nye saker får status «ny». Arkiver ferdigbehandlede
-saker; de slettes med tilhørende historikk 12 måneder etter arkivering. Gjentatt
-arkivering endrer ikke fristen. Gjenåpning nullstiller den. Gå gjennom aktive,
+Bruk `/admin` til behandling. Innboksen viser også besvarte saker fram til de
+arkiveres. Blå prikk betyr ulest sak eller svar for FAU. Når én administrator
+åpner saken, blir den lest for alle. Oransje prikk betyr en lest sak under
+behandling. Bruk et internt notat hvis dere venter på noe. Manuelt registrerte
+saker starter som lest og under behandling.
+
+Arkiver ferdigbehandlede saker. De slettes med tilhørende historikk
+12 måneder etter arkivering. Gjentatt arkivering endrer ikke fristen.
+Gjenåpning nullstiller den. Gå gjennom aktive,
 gamle saker ved hver overlevering. Slett særskilte saker manuelt ved behov.
 
 Automatisk sletting kjøres daglig kl. 03:15 UTC. Kontroller Scheduled Events og

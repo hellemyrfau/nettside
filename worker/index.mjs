@@ -91,8 +91,9 @@ async function getCases(env, id) {
   const { DB: db } = env;
   const cases = await (id ? db.prepare("SELECT * FROM saker WHERE id = ?").bind(id) : db.prepare("SELECT * FROM saker ORDER BY mottatt DESC")).all();
   const events = await (id ? db.prepare("SELECT * FROM hendelser WHERE sak_id = ? ORDER BY nr").bind(id) : db.prepare("SELECT * FROM hendelser ORDER BY nr")).all();
-  const byId = new Map(cases.results.map(({ fingerprint: _private, arkivert: _archive, ...s }) => [s.id, {
-    ...s, kanSvarePaEpost: canEmail(s.epost), svar: [], notater: [], logg: [], epostmeldinger: []
+  const byId = new Map(cases.results.map(({ fingerprint: _private, arkivert: _archive, mottatt_versjon, lest_versjon, ...s }) => [s.id, {
+    ...s, mottattVersjon: mottatt_versjon, ulest: mottatt_versjon > lest_versjon,
+    kanSvarePaEpost: canEmail(s.epost), svar: [], notater: [], logg: [], epostmeldinger: []
   }]));
   for (const e of events.results) {
     const s = byId.get(e.sak_id);
@@ -114,6 +115,51 @@ async function getCases(env, id) {
     });
   }
   return [...byId.values()];
+}
+
+async function createManualCase(env, user, d) {
+  const id = d.id.toLowerCase();
+  const melding = text(d.melding, 10000, 1);
+  const navn = text(d.navn, 200);
+  const epost = text(d.epost, 254);
+  if (epost && !canEmail(epost)) fail(400, "Kontroller e-postadressen.");
+  const hash = await fingerprint(["manuell", user.epost, melding, navn, epost]);
+  const now = new Date().toISOString();
+  const event = "opprettet saken manuelt";
+  const { DB: db } = env;
+  await db.batch([
+    db.prepare(`INSERT INTO saker (id, fingerprint, mottatt, melding, navn, epost, kilde, status, lest_versjon)
+      VALUES (?, ?, ?, ?, ?, ?, 'manuell', 'under behandling', 1) ON CONFLICT(id) DO NOTHING`)
+      .bind(id, hash, now, melding, navn, epost),
+    db.prepare(`INSERT INTO hendelser (sak_id, type, tid, hvem, epost, tekst)
+      SELECT id, 'logg', mottatt, ?, ?, ? FROM saker
+      WHERE id = ? AND kilde = 'manuell' AND fingerprint = ?
+        AND NOT EXISTS (SELECT 1 FROM hendelser WHERE sak_id = saker.id AND type = 'logg' AND tekst = ?)`)
+      .bind(user.navn, user.epost, event, id, hash, event)
+  ]);
+  const saved = await db.prepare("SELECT fingerprint FROM saker WHERE id = ? AND kilde = 'manuell'").bind(id).first();
+  if (saved?.fingerprint !== hash) fail(409, "Saken kan allerede være opprettet. Oppdater innboksen og se etter saken.");
+  const [sak] = await getCases(env, id);
+  if (!sak) fail(404, "Fant ikke saken.");
+  return json({ sak }, 201);
+}
+
+async function markCaseRead(env, user, { id, versjon }) {
+  if (!Number.isSafeInteger(versjon) || versjon < 1) fail(400, "Ugyldig leseversjon.");
+  const { DB: db } = env;
+  await db.batch([
+    db.prepare(`INSERT INTO hendelser (sak_id, type, tid, hvem, epost, tekst)
+      SELECT id, 'logg', ?, ?, ?, 'status: under behandling' FROM saker
+      WHERE id = ? AND status = 'ny' AND mottatt_versjon >= ?`)
+      .bind(new Date().toISOString(), user.navn, user.epost, id, versjon),
+    db.prepare(`UPDATE saker SET lest_versjon = MAX(lest_versjon, ?),
+      status = CASE WHEN status = 'ny' THEN 'under behandling' ELSE status END
+      WHERE id = ? AND mottatt_versjon >= ?`).bind(versjon, id, versjon)
+  ]);
+  const sak = await db.prepare("SELECT mottatt_versjon, lest_versjon, status FROM saker WHERE id = ?").bind(id).first();
+  if (!sak) fail(404, "Fant ikke saken.");
+  if (versjon > sak.mottatt_versjon) fail(409, "Meldingen er ikke lastet. Oppdater innboksen.");
+  return json({ lestVersjon: sak.lest_versjon, status: sak.status });
 }
 
 async function lastInboxSync(env) {
@@ -139,13 +185,15 @@ async function admin(req, env, services, action) {
   if (req.method === "GET") {
     const epostMottak = receiveEnabled(env);
     const epostSynk = epostMottak ? await lastInboxSync(env) : null;
-    return json({ bruker: user, saker: await getCases(env), admins: addresses(env.ADMIN_EPOSTER),
-      epostSending: emailEnabled(env), epostMottak, epostSynk });
+    return json({ bruker: user, saker: await getCases(env),
+      manuellSak: true, epostSending: emailEnabled(env), epostMottak, epostSynk });
   }
   if (!["POST", "DELETE"].includes(req.method)) fail(405, "Metoden støttes ikke.");
   const sendEmail = action === "send";
-  const d = await body(req, sendEmail ? 65536 : undefined);
+  const d = await body(req, sendEmail || action === "create" ? 65536 : undefined);
   if (!UUID.test(d.id || "")) fail(400, "Ugyldig sak-ID.");
+  if (action === "create") return createManualCase(env, user, d);
+  if (action === "read") return markCaseRead(env, user, d);
   if (sendEmail) {
     if (typeof d.sendId !== "string" || !UUID.test(d.sendId)) fail(400, "Ugyldig sende-ID.");
     if (d.erstatter !== undefined && (typeof d.erstatter !== "string" || !UUID.test(d.erstatter) || d.erstatter.toLowerCase() === d.sendId.toLowerCase())) {
@@ -171,11 +219,6 @@ async function admin(req, env, services, action) {
     // Behold dato ved gjentatt arkivering; gjenåpning fjerner den.
     sets.push("arkivert = CASE WHEN ? = 'arkivert' THEN COALESCE(arkivert, ?) ELSE NULL END");
     values.push(d.status, now); set("status", d.status); changes.push("status: " + d.status);
-  }
-  if (d.ansvarlig !== undefined) {
-    const owner = text(d.ansvarlig, 254).toLowerCase();
-    if (owner && !addresses(env.ADMIN_EPOSTER).includes(owner)) fail(400, "Ugyldig ansvarlig.");
-    set("ansvarlig", owner); changes.push("ansvarlig: " + (owner || "ingen"));
   }
   if (d.notatNy !== undefined) {
     events.push({ type: "notat", value: text(d.notatNy, 5000, 1) });
@@ -210,6 +253,8 @@ export async function handleRequest(req, env, services = { authenticate, verifyT
       } else if (path === "/api/admin/konfig" && req.method === "GET") {
         response = json({ klientId: env.GOOGLE_CLIENT_ID || null });
       } else if (path === "/api/admin/svar") response = await admin(req, env, services, "send");
+      else if (path === "/api/admin/saker") response = await admin(req, env, services, "create");
+      else if (path === "/api/admin/lest") response = await admin(req, env, services, "read");
       else if (path === "/api/admin/epost/synk") response = await admin(req, env, services, "sync");
       else if (path === "/api/admin") response = await admin(req, env, services);
       else fail(404, "Fant ikke endepunktet.");

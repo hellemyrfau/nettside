@@ -6,12 +6,40 @@ import { canEmail, receiveEnabled } from "../email.mjs";
 const maxBytes = 256 * 1024;
 const maxMessages = 10;
 const messageId = /^<[^<>\s]+@[^<>\s]+>$/;
+const fauMessageId = /^<fau-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}@([^<>]+)>$/i;
+const utcTimestamp = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/;
 const toText = compile({ wordwrap: false, selectors: [
   { selector: "img", format: "skip" }, { selector: "a", options: { ignoreHref: true } }
 ] });
 const mimeLimits = { forceRfc822Attachments: true, maxHeadersSize: 64 * 1024, maxPartCount: 64, maxNestingDepth: 20 };
 
-async function importReply(db, mail, imapId) {
+async function importKey(parts) {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(parts)));
+  return btoa(String.fromCharCode(...new Uint8Array(hash)));
+}
+
+async function createEmailCase(db, sender, name, subject, reply, identity, received) {
+  const key = await importKey([sender.toLowerCase(), ...identity]);
+  const id = crypto.randomUUID();
+  await db.batch([
+    db.prepare("INSERT INTO epost_import (nokkel, sak_id) VALUES (?, ?) ON CONFLICT(nokkel) DO NOTHING").bind(key, id),
+    db.prepare("INSERT INTO saker (id, fingerprint, mottatt, melding, navn, epost, kilde, emne)"
+      + " SELECT sak_id, nokkel, ?, ?, ?, ?, 'epost', ? FROM epost_import WHERE nokkel = ? AND sak_id = ?")
+      .bind(received, reply.slice(0, 10000), name.slice(0, 200), sender, subject.slice(0, 255), key, id)
+  ]);
+}
+
+async function relateMail(db, tokens, refs) {
+  if (!tokens.length && !refs.length) return [];
+  const parameters = list => list.map(() => "?").join(",") || "NULL";
+  const related = await db.prepare(`SELECT s.id, s.epost, r.kilde, r.referanse FROM saker s JOIN (
+    SELECT sak_id, 'emne' AS kilde, token AS referanse FROM epost_trader WHERE token IN (${parameters(tokens)})
+    UNION SELECT sak_id, 'referanse', melding_id FROM sak_epost WHERE retning = 'ut' AND melding_id IN (${parameters(refs)})
+    ) r ON r.sak_id = s.id`).bind(...tokens, ...refs).all();
+  return related.results;
+}
+
+async function importMail(db, mail, imapId, domain, directReceived) {
   const header = name => mail.headers.find(h => h.key === name)?.value.trim() || "";
   const automatic = header("auto-submitted").toLowerCase();
   if ((automatic && automatic !== "no") || header("return-path") === "<>"
@@ -25,26 +53,33 @@ async function importReply(db, mail, imapId) {
   const sender = from.length === 1 ? from[0].address : "";
   if (!canEmail(sender)) return;
   const reply = mail.text?.trim() || (mail.html ? toText(mail.html).trim() : "");
-  if (!reply) return;
-
-  const tokens = [...new Set([...(mail.subject || "").matchAll(/\[FAU-([a-f0-9]{32})\]/gi)].map(m => m[1].toLowerCase()))];
-  if (tokens.length > 1) return;
+  const subject = mail.subject?.trim() || "";
+  if (!reply && !subject) return;
+  const tokens = [...new Set([...subject.matchAll(/\[FAU-([a-f0-9]{32})\]/gi)].map(m => m[1].toLowerCase()))];
   const refs = [...new Set(((mail.inReplyTo || "") + " " + (mail.references || "")).match(/<[^<>\s]+@[^<>\s]+>/g) || [])];
-  if (refs.length > 40) return;
-  // Både emne og meldingsreferanser kan identifisere saken. Ved konflikt lar vi e-posten ligge i postkassen.
-  const related = await db.prepare(`SELECT sak_id, 'emne' AS kilde FROM epost_trader WHERE token = ?
-    UNION SELECT sak_id, 'referanse' FROM sak_epost WHERE retning = 'ut' AND melding_id IN (${refs.map(() => "?").join(",") || "NULL"})`)
-    .bind(tokens[0] || "", ...refs).all();
-  if (tokens.length && !related.results.some(row => row.kilde === "emne")) return;
-  const cases = new Set(related.results.map(row => row.sak_id));
-  if (cases.size !== 1) return;
-  const [caseId] = cases;
+  if (refs.length > 40 || tokens.length > 40) return;
+  const related = await relateMail(db, tokens, refs);
+  const cases = new Map(related.map(row => [row.id, row.epost]));
+  const fauRefs = refs.filter(ref => fauMessageId.exec(ref)?.[1].toLowerCase() === domain);
+  // En gammel FAU-referanse uten treff skal ikke gjenopprette en sak.
+  if (!cases.size && (tokens.length || fauRefs.length)) return;
 
   const id = mail.messageId?.trim();
   const identity = messageId.test(id || "") ? ["message-id", id, reply]
     : mail.date ? ["date", mail.date, sender.toLowerCase(), mail.subject, reply] : ["imap", imapId];
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([caseId, ...identity])));
-  const key = btoa(String.fromCharCode(...new Uint8Array(hash)));
+  const [caseId, caseEmail] = cases.entries().next().value ?? [];
+  const subjectMatches = !tokens.length || (tokens.length === 1 && related.some(row => row.kilde === "emne"));
+  const matchedRefs = new Set(related.filter(row => row.kilde === "referanse").map(row => row.referanse));
+  const refsMatch = fauRefs.every(ref => matchedRefs.has(ref));
+  if (cases.size !== 1 || !subjectMatches || !refsMatch || caseEmail.toLowerCase() !== sender.toLowerCase()) {
+    if (directReceived) {
+      const directIdentity = identity[0] === "imap" ? ["mottatt", directReceived, subject, reply] : identity;
+      await createEmailCase(db, sender, from[0].name || "", subject, reply, directIdentity, directReceived);
+    }
+    return;
+  }
+  if (!reply) return;
+  const key = await importKey([caseId, ...identity]);
   await db.prepare(`INSERT INTO sak_epost (id, retning, sak_id, tid, hvem, epost, tekst, tilstand)
     SELECT ?, 'inn', id, ?, COALESCE(NULLIF(navn, ''), 'Innsender'), epost, ?, 'mottatt'
     FROM saker WHERE id = ? AND lower(epost) = lower(?) ON CONFLICT DO NOTHING`)
@@ -55,6 +90,8 @@ export async function syncInbox(env, makeClient = options => new ImapFlow(option
   if (!receiveEnabled(env)) return;
   const { DB: db } = env;
   const address = env.EMAIL_FROM;
+  const domain = address.split("@")[1].toLowerCase();
+  const directSince = utcTimestamp.test(env.EMAIL_DIRECT_SINCE) ? Date.parse(env.EMAIL_DIRECT_SINCE) : NaN;
   const lease = new Date(Date.now() + 90000).toISOString();
   const previous = await db.prepare(`INSERT INTO epost_postkasse (adresse, lease) VALUES (?, ?)
     ON CONFLICT(adresse) DO UPDATE SET lease = excluded.lease
@@ -83,7 +120,7 @@ export async function syncInbox(env, makeClient = options => new ImapFlow(option
       for (const uid of next) {
         // Gi neste kjøring tid til å overta ved en treg forbindelse.
         if (Date.parse(lease) - Date.now() < 20000) break;
-        const meta = await client.fetchOne(uid, { size: true }, { uid: true });
+        const meta = await client.fetchOne(uid, { size: true, internalDate: true }, { uid: true });
         if (meta && !Number.isFinite(meta.size)) throw new Error("Manglende meldingsstørrelse.");
         if (meta && meta.size <= maxBytes) {
           const item = await client.fetchOne(uid, { source: true }, { uid: true });
@@ -94,7 +131,9 @@ export async function syncInbox(env, makeClient = options => new ImapFlow(option
               if (!/^EMAX/.test(error.code || "")) throw error;
               return null;
             });
-            if (mail) await importReply(db, mail, `${address}/${epoch}/${uid}`);
+            const received = new Date(meta.internalDate);
+            if (mail) await importMail(db, mail, `${address}/${epoch}/${uid}`, domain,
+              received.getTime() >= directSince ? received.toISOString() : null);
           }
         }
         // Lagre fremdrift først etter at meldingen er håndtert.
