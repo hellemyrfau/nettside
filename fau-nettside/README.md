@@ -1,12 +1,32 @@
 # Nettsiden til Hellemyr FAU
 
-Statisk HTML, CSS og JavaScript med hash-navigasjon i `index.html`.
-Nettsiden, dokumenter, skrifttyper og admin publiseres samlet på GitHub Pages.
-Skjemaet bruker Cloudflare Worker og D1; ingen serverkode kjøres på GitHub Pages.
+Statisk HTML, CSS og JavaScript med hash-navigasjon. De fire språkene deler
+sidemaler, meny, søk, skjema og funksjoner. Nettstedet, dokumenter, skrifttyper
+og admin publiseres på GitHub Pages. Skjemaet bruker Cloudflare Worker og D1.
 
 Kjør bygg og lokal visning fra repoets rotmappe som beskrevet i
-[README](../README.md). Offentlige rotfiler listes eksplisitt i
-`scripts/build.mjs`. Bare offentlige filer skal legges i dokument- og fontmappene.
+[README](../README.md). Offentlige rotfiler listes i `scripts/build.mjs`.
 
-Forhåndsvisninger viser skjemaet, men innsending er deaktivert. Bruk lokal
-API-konfigurasjon og oppdiktede saker ved utvikling.
+## Endre innhold eller funksjonalitet
+
+- Endre en sidemal i `assets/nettside/innhold/` eller en funksjon i
+  `assets/nettside/`. Endringen gjelder alle språk. Behold side- og
+  seksjons-ID-er, slik at delte lenker fungerer videre.
+- I `assets/nettside/tekster/` ligger bokmål (`nb`), engelsk (`en`),
+  arabisk (`ar`) og somali (`so`) samlet per tekstnøkkel. Når for eksempel
+  bursdagsrådet endres, oppdater de fire verdiene på samme nøkkel i
+  `tekster/klassen.js`. Bruk direkte kall som `t("klassen.bursdager.inviter-alle")`
+  i JavaScript og `data-tekst` i HTML. Bruk `{1}`, `{2}` for verdier som
+  settes inn ved visning. Bygget sjekker nøkler, tomme oversettelser og
+  plassholdere. Sammenlign meningen i alle fire tekstene når du endrer ordlyden.
+- Endre møtedatoer og klokkeslett i `assets/nettside/innhold/motedata.js`.
+  Oppdater `kalenderOppdatert` når møteplanen endres. Nettsiden og de
+  nedlastbare kalenderfilene bruker de samme dataene.
+- Lenker til egne PDF-er administreres i `assets/nettside/ressurser.js`.
+  Filene er foreløpig på bokmål. Velg fil og språkmerke per språk der når
+  oversatte PDF-er er klare. Legg bare offentlige filer i dokumentmappen.
+
+Søk bruker innholdet på språket i adressen. `#/klassen/bursdager` åpner
+bokmål og `#/ar/klassen/bursdager` åpner samme seksjon på arabisk.
+Forhåndsvisning uten API viser skjemaet med innsending deaktivert. Bruk lokal
+API-konfigurasjon og oppdiktede saker ved testing.
