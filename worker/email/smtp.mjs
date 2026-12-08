@@ -39,17 +39,20 @@ export async function sendWebhuset(env, mail, createTransport = nodemailer.creat
     const info = await transport.sendMail({
       from: { name: "FAU Hellemyr", address: mail.from },
       to: mail.to,
+      bcc: mail.bcc,
       replyTo: mail.from,
       subject: mail.subject,
       text: mail.text,
       messageId: mail.messageId,
       inReplyTo: mail.inReplyTo,
       references: mail.references,
+      headers: mail.autoSubmitted ? { "Auto-Submitted": mail.autoSubmitted } : undefined,
       disableFileAccess: true,
       disableUrlAccess: true,
       signal: AbortSignal.timeout(12000)
     });
-    return info.accepted.includes(mail.to) && /^250\b/.test(info.response) ? "sendt" : "venter";
+    const recipients = mail.bcc ?? [mail.to];
+    return recipients.every(address => info.accepted.includes(address)) && /^250\b/.test(info.response) ? "sendt" : "venter";
   } catch (error) {
     const rejected = error.responseCode >= 400 && error.responseCode < 600;
     // Nodemailer kan også rapportere CONN ved brudd etter DATA.
