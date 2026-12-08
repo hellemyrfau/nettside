@@ -177,13 +177,71 @@ navnetjenere før endring. Ikke bytt navnetjenere som en del av denne flyttingen
 - Mottaket er allerede åpnet etter avtale under forberedelsen; ingen ny
   Worker-publisering trengs bare fordi DNS byttes. Kontroller HTTPS, innlogging
   og skjema på sluttdomenet før lanseringen regnes som ferdig.
-- Test med oppdiktet sak, slett den etterpå, og bekreft at svar bare åpner
-  e-postprogrammet; ingen e-post sendes automatisk.
+- Test med en oppdiktet sak og slett den etterpå. Test av e-post følger
+  prosedyren nedenfor.
 - Avvikling av Netlify er et separat steg etter godkjent drift. Ikke fjern gammel
   hosting eller domenetilknytning under DNS-bytte. Ved behov gjenopprettes bare de
   lagrede nettstedspostene; behold Worker-data og øvrige DNS-poster.
 - GitHub Pages støtter ikke vilkårlige HTTP-headere fra repoet. Tidligere
   Netlify-headere er ikke automatisk videreført. Admin-noindex er ikke tilgangskontroll.
+
+## Svar på e-post
+
+Oppsettet bruker én egen FAU-postkasse hos Webhuset for saksdialogen. Den samme adressen brukes
+som avsender og svaradresse. Worker sender over SMTP med TLS, og leser INBOX
+med IMAP hvert femte minutt. «Oppdater innboks» viser importerte svar og tidspunktet
+for siste vellykkede synkronisering. Passord og meldingsinnhold skal holdes
+utenfor driftsloggen.
+
+### Oppsett og verifisering
+
+1. Etter flytting av kundeforholdet, få bekreftet tilgang for to driftsansvarlige,
+   pris, databehandleravtale og at Webhuset tillater SMTP/IMAP fra Cloudflare Workers.
+   Bruk en egen FAU-postkasse. Hold den tilgjengelig i webmail for oppfølging av
+   returer og svar som ligger utenfor automatisk import.
+2. Verifiser IMAP med separat test-Worker og D1-database. Preview-nettsiden
+   bruker produksjons-API-et. Sett `EMAIL_FROM` til den fulle FAU-adressen og
+   legg postkassepassordet i Worker-secret `WEBHUSET_MAIL_PASSWORD`. Slå på
+   `EMAIL_RECEIVE_ENABLED` for å verifisere at Workeren kan lese postkassen.
+   Stans mottaket på test-Workeren før produksjons-Workeren kobles til samme
+   postkasse. Lokalt kan innstillingene legges i den ignorerte `.dev.vars.local`.
+3. Avtal produksjonsmigrering, deploy og aktivering hver for seg. Kjør
+   migreringene før Worker-koden publiseres. Behold bryterne av under første
+   publisering. Slå på `EMAIL_RECEIVE_ENABLED` og `EMAIL_SEND_ENABLED` ved
+   avtalt test eller åpning, og hold den aktive konfigurasjonen dokumentert.
+4. Opprett en oppdiktet sak med en annen adresse som FAU kontrollerer. Send fra
+   admin med `svar@hellemyrfau.no` som avsender. Bruk «Svar» fra den andre
+   adressen, vent på IMAP-jobben og oppdater innboksen. Kontroller at utgående
+   og innkommende melding vises én gang hver,
+   at en besvart eller arkivert sak gjenåpnes og at arkiveringsdatoen nullstilles.
+   Test dobbeltklikk, pause, feil avsender og sak uten adresse. Kontroller at
+   IMAP-jobben fullfører på Workers Free og at Webhusets spamfilter ikke skjuler
+   gyldige svar. Fjern testsaken fra D1 og de oppdiktede e-postene fra postkassene
+   etter testen.
+
+### Sending, mottak og pause
+
+- «Akseptert av e-posttjenesten» betyr at sendetjenesten har tatt imot
+  meldingen. Kontroller returer i webmail. «Sending ikke bekreftet» betyr
+  at utfallet er ukjent. Sjekk først Webhuset og velg deretter eventuelt «Vurder ny
+  utsending» i admin. Et nytt SMTP-forsøk kan gi mottakeren en kopi.
+- Aktive forsøk sperrer samtidige nye forsøk på samme melding. En Worker
+  som avbrytes før utfallet er lagret, viser forsøket som uavklart etter
+  ett minutt. Ved et nytt forsøk beholdes det opprinnelige i saksloggen.
+- Ved feil i IMAP-jobben kan svar fortsatt leses i webmail. Kontroller
+  tidspunktet for siste synkronisering og Cron-hendelser i Cloudflare. La
+  meldinger bli i INBOX til de er importert. Worker husker hvor den slapp
+  når et oppslag feiler. Ukjente eller slettede saker, avvikende avsendere,
+  autosvar og returer importeres ikke. E-poster over 256 KiB håndteres
+  manuelt i webmail. Importen lagrer inntil 10 000 tegn som ren tekst.
+- Pause utsending ved å publisere med `EMAIL_SEND_ENABLED=false`. La
+  `EMAIL_RECEIVE_ENABLED=true` stå for å fortsette å motta svar.
+  Skjemainnsending og interne notater er uavhengige av disse bryterne.
+- Arkivering og sletting i D1 sletter ikke kopiene i postkassen. Avtal en
+  rutine for sletting av disse kopiene, inkludert papirkurven, i tråd med
+  FAUs personvern og oppbevaring.
+
+- [Serverinnstillinger hos Webhuset](https://www.webhuset.no/hjelp/email/serverinnstillinger-for-epost-komplett-referanse)
 
 ## Daglig drift og tilgang
 
@@ -199,8 +257,12 @@ slettefeil logger bare en fast feilmelding. Undersøk med oppdiktede data, og
 unngå å aktivere logging av meldingsinnhold.
 
 Ved styrebytte: oppdater `ADMIN_EPOSTER` med secret put, og fjern gamle tilganger
-hos Cloudflare, Google og GitHub. Google-token ligger bare i adminnettleserens
-sessionStorage til utlogging/utløp. Foreldre trenger ingen konto. IP-adresse brukes
+hos Cloudflare, Google og GitHub. Gi minst to navngitte driftsansvarlige egne
+innlogginger med tofaktor hos Webhuset der det støttes.
+Overlever fakturakontakt, ansvar for driftspostkasse og returer,
+DNS-oppføringer, mottaksadresse, Worker-secrets og rutinen for å pause utsending.
+Roter nøkler ved behov og test med en oppdiktet sak etter bytte. Google-token
+ligger bare i adminnettleserens sessionStorage til utlogging eller utløp. Foreldre trenger ingen konto. IP-adresse brukes
 kortvarig som nøkkel i Cloudflares trafikkbegrenser, ikke i saksdatabasen.
 
 Et ubekreftet sendeforsøk lagres med hele skjemainnholdet (også eventuelt navn,

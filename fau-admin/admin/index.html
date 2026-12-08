@@ -81,8 +81,9 @@
   .boble.notat { align-self: center; background: #fff6dc; color: #5c4710; border: 1px dashed #e8cf86; border-radius: 12px; font-size: .9rem; max-width: 30rem; }
   .under { font-size: .72rem; color: var(--ink-soft); margin: 0 .4rem .6rem; }
   .under.inn { align-self: flex-start; } .under.ut { align-self: flex-end; } .under.notat { align-self: center; }
-  .send-epost { align-self: flex-end; display: inline-flex; gap: .35rem; align-items: center; font-size: .82rem; font-weight: 750; color: var(--bla); text-decoration: none; border: 1.5px solid color-mix(in srgb, var(--bla) 35%, transparent); background: #fff; border-radius: 999px; padding: .3rem .75rem; margin: -.2rem 0 .7rem; }
-  .send-epost:hover { background: color-mix(in srgb, var(--bla) 6%, #fff); }
+  .prov-igjen { align-self: flex-end; margin: -.2rem .4rem .7rem; }
+  .modus button:disabled { opacity: .55; cursor: default; }
+  .mottaker { overflow-wrap: anywhere; }
   .system { align-self: center; font-size: .75rem; color: var(--ink-soft); background: #f3eee7; border-radius: 999px; padding: .2rem .7rem; margin: .3rem 0; }
   .tom-trad { flex: 1; display: grid; place-items: center; color: var(--ink-soft); text-align: center; padding: 2rem; }
 
@@ -92,13 +93,14 @@
   .modus button[aria-pressed="true"] { border-color: var(--hoved); color: var(--hoved-tekst); background: color-mix(in srgb, var(--hoved) 7%, #fff); }
   .modus button.notat[aria-pressed="true"] { border-color: #d9b44a; color: #6b5210; background: #fff6dc; }
   .skriv-rad { display: flex; gap: .5rem; align-items: flex-end; }
-  .skriv textarea { flex: 1; resize: none; border: 1.5px solid var(--line); border-radius: 20px; padding: .55rem .9rem; min-height: 42px; max-height: 9rem; font-size: .97rem; outline: none; background: #fff; }
+  .skriv textarea { flex: 1; min-width: 0; resize: none; border: 1.5px solid var(--line); border-radius: 20px; padding: .55rem .9rem; min-height: 42px; max-height: 9rem; font-size: .97rem; outline: none; background: #fff; }
   .skriv textarea:focus { border-color: var(--hoved); }
   .skriv.notat-modus textarea { background: #fffaf0; border-color: #e8cf86; }
-  .send { width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--hoved); color: #fff; font-size: 1.2rem; font-weight: 800; cursor: pointer; flex: 0 0 auto; }
+  .send { min-height: 42px; max-width: 45%; padding: .4rem .8rem; border-radius: 20px; border: none; background: var(--hoved); color: #fff; font-size: .82rem; font-weight: 800; cursor: pointer; flex: 0 0 auto; }
   .skriv.notat-modus .send { background: #c9a43c; }
   .send:disabled { opacity: .35; cursor: default; }
   .skriv-hjelp { font-size: .75rem; color: var(--ink-soft); }
+  #epost-synk { margin: 0 .8rem .5rem; text-align: center; }
 
   .detaljer { position: fixed; top: 56px; right: 0; bottom: 0; width: min(22rem, 100vw); background: #fff; border-left: 1px solid var(--line); box-shadow: -10px 0 30px rgba(44,34,48,.08); padding: 1.1rem; overflow-y: auto; z-index: 6; display: grid; gap: 1rem; align-content: start; }
   .detaljer h3 { margin: 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
@@ -153,6 +155,8 @@
       </div>
     </div>
     <div class="favoritter" id="temaer" role="group" aria-label="Kategorier"></div>
+    <button class="lenkeknapp" id="oppdater" type="button">Oppdater innboks</button>
+    <p class="skriv-hjelp" id="epost-synk" role="status" hidden></p>
     <ul class="samtaler" id="samtaler"></ul>
   </aside>
 
@@ -171,9 +175,10 @@
         <button type="button" data-m="svar" aria-pressed="true">Svar</button>
         <button type="button" class="notat" data-m="notat" aria-pressed="false">Internt notat</button>
       </div>
+      <div class="skriv-hjelp mottaker" id="mottaker" hidden></div>
       <div class="skriv-rad">
         <textarea id="tekst" rows="1" placeholder="Skriv et svar …" aria-label="Melding"></textarea>
-        <button class="send" id="send" type="submit" aria-label="Lagre" disabled>↑</button>
+        <button class="send" id="send" type="submit" disabled>Lagre notat</button>
       </div>
       <div class="skriv-hjelp" id="skriv-hjelp"></div>
     </form>
@@ -200,7 +205,9 @@ import { request } from "/assets/api.js";
   const STATUSFARGE = { "ny": "var(--ny)", "under behandling": "var(--behandling)", "besvart": "var(--besvart)", "arkivert": "var(--arkivert)" };
   const AVATARFARGER = ["#a8475a", "#c0703a", "#5a8a52", "#4a7fa5", "#8a5aa5", "#b08a2e"];
   let token = null, saker = [], admins = [], meg = null, filter = "aktive", tema = "alle", valgt = null, modus = "svar";
-  const epostKlar = {};
+  let epostSending = false, opptatt = false;
+  const utkast = new Map(), sendeforsok = new Map(), erstatninger = new Map();
+  const epostStatus = { sendt: "Akseptert av e-posttjenesten", sender: "Sender e-post …", venter: "Sending ikke bekreftet", feil: "Kunne ikke sende" };
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const klokke = iso => new Date(iso).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" });
@@ -214,13 +221,12 @@ import { request } from "/assets/api.js";
   const avsender = s => s.navn || (s.epost ? s.epost.split("@")[0] : "Anonym forelder");
   const initialer = s => { const n = avsender(s); return n === "Anonym forelder" ? "?" : n.split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase(); };
   const avatarFarge = s => AVATARFARGER[[...String(s.id)].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATARFARGER.length];
-  const sisteAktivitet = s => [s.mottatt, ...(s.svar || []).map(v => v.tid), ...(s.notater || []).map(v => v.tid)].sort().pop();
+  const sisteAktivitet = s => [s.mottatt, ...(s.svar || []).map(v => v.tid), ...(s.notater || []).map(v => v.tid), ...(s.epostmeldinger || []).map(v => v.tid)].sort().pop();
   const navnFor = e => e === (meg && meg.epost) ? meg.navn + " (meg)" : e;
-  const mailto = (s, t) => "mailto:" + encodeURIComponent(s.epost) + "?subject=" + encodeURIComponent("Svar fra FAU Hellemyr: " + (s.tema || "saken din")) + "&body=" + encodeURIComponent(t + "\n\nVennlig hilsen\n" + (meg ? meg.navn : "") + "\nFAU Hellemyr");
 
-  async function api(metode, body) {
+  async function api(metode, body, sti = "/api/admin") {
     try {
-      return await request("/api/admin", { method: metode, token, data: body });
+      return await request(sti, { method: metode, token, data: body });
     } catch (error) {
       if (error.status === 401) {
         loggUt(error.message);
@@ -231,7 +237,8 @@ import { request } from "/assets/api.js";
   }
 
   function loggUt(melding) {
-    token = null; saker = []; valgt = null;
+    token = null; saker = []; valgt = null; utkast.clear(); sendeforsok.clear(); erstatninger.clear();
+    $("tekst").value = "";
     try { sessionStorage.removeItem("fau-admin-token"); } catch (e) {}
     if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
     $("app").hidden = true; $("detaljer").hidden = true; $("innlogging").hidden = false; $("logg-ut").hidden = true; $("meg").textContent = "";
@@ -239,7 +246,17 @@ import { request } from "/assets/api.js";
   }
   async function hent() {
     const d = await api("GET");
-    saker = d.saker; admins = d.admins || []; meg = d.bruker;
+    saker = d.saker; admins = d.admins || []; meg = d.bruker; epostSending = d.epostSending === true;
+    const synk = $("epost-synk");
+    synk.hidden = !d.epostMottak;
+    synk.textContent = d.epostSynk ? "Sist hentet e-post " + new Date(d.epostSynk).toLocaleString("nb-NO") : "E-post er ennå ikke hentet.";
+    for (const s of saker) {
+      const sendId = sendeforsok.get(s.id);
+      if (sendId && s.epostmeldinger?.some(m => m.retning === "ut" && m.id === sendId)) {
+        sendeforsok.delete(s.id);
+        utkast.delete(s.id + "/svar");
+      }
+    }
     $("meg").textContent = meg.navn;
     $("innlogging").hidden = true; $("app").hidden = false; $("logg-ut").hidden = false;
     tegnListe(); tegnTrad();
@@ -262,10 +279,11 @@ import { request } from "/assets/api.js";
       b.textContent = b.textContent.replace(/ \d+$/, "") + (n ? " " + n : "");
     });
     const vis = saker.filter(s => iFilter(s, filter) && (tema === "alle" || (s.tema || "Uten tema") === tema)
-      && (!q || [s.melding, s.navn, s.epost, s.tema, ...(s.svar || []).map(v => v.tekst)].join(" ").toLowerCase().includes(q)))
+      && (!q || [s.melding, s.navn, s.epost, s.tema, ...(s.svar || []).map(v => v.tekst), ...(s.epostmeldinger || []).map(v => v.tekst)].join(" ").toLowerCase().includes(q)))
       .sort((a, b) => sisteAktivitet(b).localeCompare(sisteAktivitet(a)));
     $("samtaler").innerHTML = vis.length ? vis.map(s => {
-      const siste = (s.svar || []).length ? s.svar[s.svar.length - 1].hvem.split(" ")[0] + ": " + s.svar[s.svar.length - 1].tekst : s.melding;
+      const nyeste = [...(s.svar || []), ...(s.epostmeldinger || [])].sort((a, b) => b.tid.localeCompare(a.tid))[0];
+      const siste = nyeste ? nyeste.hvem.split(" ")[0] + ": " + nyeste.tekst : s.melding;
       return `<li><button class="samtale ${s.status === "ny" ? "ulest" : ""}" data-id="${esc(s.id)}" aria-current="${s.id === valgt}">
         <span class="prikk" aria-hidden="true"></span>
         <span class="avatar" style="--a:${avatarFarge(s)}" aria-hidden="true">${esc(initialer(s))}</span>
@@ -289,17 +307,18 @@ import { request } from "/assets/api.js";
     $("t-status").style.setProperty("--sf", STATUSFARGE[s.status]);
 
     const hendelser = [{ type: "inn", tid: s.mottatt, tekst: s.melding }]
-      .concat((s.svar || []).map((v, i) => ({ type: "ut", tid: v.tid, tekst: v.tekst, hvem: v.hvem, nr: i })))
+      .concat((s.svar || []).map(v => ({ ...v, type: "ut" })))
+      .concat((s.epostmeldinger || []).map(v => ({ ...v, type: v.retning })))
       .concat((s.notater || []).map(v => ({ type: "notat", tid: v.tid, tekst: v.tekst, hvem: v.hvem })))
       .sort((a, b) => a.tid.localeCompare(b.tid));
     let forrigeDag = "";
-    const sisteSvar = (s.svar || []).length - 1;
     $("meldinger").innerHTML = hendelser.map(h => {
       const dag = dagNavn(h.tid); const dagHtml = dag !== forrigeDag ? `<div class="dag">${dag}</div>` : ""; forrigeDag = dag;
       const under = h.type === "inn" ? `${esc(avsender(s))} · ${klokke(h.tid)}` : h.type === "ut" ? `${esc(h.hvem)} · ${klokke(h.tid)}` : `Internt notat · ${esc(h.hvem)} · ${klokke(h.tid)}`;
-      const epostLenke = h.type === "ut" && s.epost && (epostKlar[s.id] === h.nr || h.nr === sisteSvar)
-        ? `<a class="send-epost" href="${esc(mailto(s, h.tekst))}" target="_blank" rel="noopener">✉︎ ${epostKlar[s.id] === h.nr ? "Send svaret på e-post" : "Åpne i e-post"}</a>` : "";
-      return dagHtml + `<div class="boble ${h.type}">${esc(h.tekst)}</div><div class="under ${h.type}">${under}</div>` + epostLenke;
+      const status = h.type === "ut" && h.tilstand ? " · " + esc(epostStatus[h.tilstand] || "") : "";
+      const retry = kanSvare(s) && h.nyttForsok
+        ? `<button type="button" class="lenkeknapp prov-igjen" data-send-id="${esc(h.id)}" ${opptatt ? "disabled" : ""}>${h.nyttForsok === "bekreft" ? "Vurder ny utsending" : "Prøv sendingen igjen"}</button>` : "";
+      return dagHtml + `<div class="boble ${h.type}">${esc(h.tekst)}</div><div class="under ${h.type}">${under}${status}</div>` + retry;
     }).join("") + (s.status === "arkivert" ? `<div class="system">Saken er arkivert</div>` : "");
     $("meldinger").scrollTop = $("meldinger").scrollHeight;
     oppdaterSkriv(s);
@@ -309,16 +328,37 @@ import { request } from "/assets/api.js";
     $("d-logg").innerHTML = (s.logg || []).slice().reverse().map(l => `<li>${new Date(l.tid).toLocaleString("nb-NO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} – ${esc(l.hvem)}: ${esc(l.hva)}</li>`).join("") || "<li>Ingen endringer ennå</li>";
     $("bekreft").hidden = true; $("slett").hidden = false;
   }
+  const kanSvare = s => Boolean(s?.kanSvarePaEpost && epostSending);
+  const utkastNokkel = () => valgt + "/" + modus;
   function oppdaterSkriv(s) {
-    $("skriv").classList.toggle("notat-modus", modus === "notat");
-    $("tekst").placeholder = modus === "notat" ? "Internt notat – bare FAU ser dette …" : (s.epost ? "Skriv et svar …" : "Skriv hva FAU har svart eller gjort …");
-    $("skriv-hjelp").textContent = modus === "notat" ? "Notatet vises bare for FAU, ikke for innsenderen."
-      : s.epost ? "Svaret lagres i saken. Deretter kan du sende det på e-post til " + s.epost + " med ett trykk."
-      : "Innsenderen la ikke igjen e-post, så svaret lagres bare i saken.";
+    if (!kanSvare(s)) modus = "notat";
+    const notat = modus === "notat";
+    const forsok = !notat && sendeforsok.get(valgt);
+    document.querySelectorAll(".modus button").forEach(b => {
+      b.disabled = opptatt || (b.dataset.m === "svar" && !kanSvare(s));
+      b.setAttribute("aria-pressed", String(b.dataset.m === modus));
+    });
+    $("skriv").classList.toggle("notat-modus", notat);
+    $("tekst").value = utkast.get(utkastNokkel()) || "";
+    $("tekst").style.height = "auto";
+    $("tekst").readOnly = opptatt || Boolean(forsok);
+    $("tekst").maxLength = notat ? 5000 : 10000;
+    $("tekst").placeholder = notat ? "Internt notat – bare FAU ser dette …" : "Skriv et svar …";
+    $("mottaker").hidden = notat;
+    $("mottaker").textContent = notat ? "" : "Til: " + s.epost;
+    $("send").textContent = notat ? "Lagre notat" : forsok ? "Prøv sendingen igjen" : "Send svar på e-post";
+    $("send").disabled = opptatt || !$("tekst").value.trim();
+    $("skriv-hjelp").textContent = notat
+      ? (!s.epost ? "Innsenderen oppga ingen e-postadresse. Du kan lagre et internt notat."
+        : !s.kanSvarePaEpost && epostSending ? "Saken har ingen gyldig e-postadresse. Du kan lagre et internt notat."
+        : !epostSending ? "E-postsending er stengt. Interne notater kan fortsatt lagres." : "Notatet vises bare for FAU.")
+      : "Svaret sendes på e-post og vises her i saken.";
   }
 
   function aapne(id) {
-    valgt = id; $("app").classList.add("i-trad");
+    valgt = id;
+    modus = kanSvare(saker.find(x => x.id === id)) ? "svar" : "notat";
+    $("app").classList.add("i-trad");
     tegnListe(); tegnTrad();
     const s = saker.find(x => x.id === id);
     if (s && s.status === "ny") endre({ status: "under behandling" }, true);
@@ -350,22 +390,83 @@ import { request } from "/assets/api.js";
     catch (e) { /* vises ved neste lasting */ }
   });
   document.querySelector(".modus").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return; modus = b.dataset.m;
-    document.querySelectorAll(".modus button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    modus = b.dataset.m;
     oppdaterSkriv(saker.find(x => x.id === valgt)); $("tekst").focus();
   });
   const tekst = $("tekst");
-  tekst.addEventListener("input", () => { tekst.style.height = "auto"; tekst.style.height = Math.min(tekst.scrollHeight, 144) + "px"; $("send").disabled = !tekst.value.trim(); });
-  tekst.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(hover: hover)").matches) { e.preventDefault(); $("skriv").requestSubmit(); } });
-  $("skriv").addEventListener("submit", async e => {
+  tekst.addEventListener("input", () => {
+    utkast.set(utkastNokkel(), tekst.value);
+    tekst.style.height = "auto"; tekst.style.height = Math.min(tekst.scrollHeight, 144) + "px";
+    $("send").disabled = opptatt || !tekst.value.trim();
+  });
+  tekst.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && window.matchMedia("(hover: hover)").matches) { e.preventDefault(); if (!$("send").disabled) $("skriv").requestSubmit(); } });
+
+  async function lagreMelding(sti, data, vedLagring) {
+    if (opptatt || $("oppdater").disabled) return;
+    opptatt = true;
+    tegnTrad();
+    let feil;
+    try {
+      const { sak } = await api("POST", data, sti);
+      saker = saker.map(x => x.id === sak.id ? sak : x);
+      vedLagring?.();
+    } catch (e) { if (e.message !== "401") feil = e.message; }
+    finally {
+      opptatt = false;
+      tegnListe(); tegnTrad();
+      if (feil && valgt === data.id) $("meldinger").insertAdjacentHTML("beforeend", `<div class="melding-feil">${esc(feil)}</div>`);
+    }
+  }
+  function provEpostIgjen(sak, melding) {
+    if (!kanSvare(sak) || !melding.nyttForsok || opptatt || $("oppdater").disabled) return;
+    const bekreftet = melding.nyttForsok === "bekreft";
+    if (bekreftet && !window.confirm("E-posttjenesten kan allerede ha sendt denne meldingen. En ny utsending kan gi mottakeren to kopier. Vil du sende på nytt?")) return;
+    const sendId = erstatninger.get(melding.id) || crypto.randomUUID();
+    erstatninger.set(melding.id, sendId);
+    void lagreMelding("/api/admin/svar", { id: sak.id, sendId, svar: melding.tekst,
+      erstatter: melding.id, bekreftet }, () => {
+      erstatninger.delete(melding.id);
+      const nokkel = sak.id + "/svar";
+      if (utkast.get(nokkel)?.trim() === melding.tekst) utkast.delete(nokkel);
+    });
+  }
+  $("skriv").addEventListener("submit", e => {
     e.preventDefault();
-    const t = tekst.value.trim(); if (!t) return;
+    const t = tekst.value.trim(), id = valgt, nokkel = utkastNokkel();
+    if (!id || !t || opptatt || $("oppdater").disabled) return;
+    if (modus === "notat") {
+      void lagreMelding("/api/admin", { id, notatNy: t }, () => utkast.delete(nokkel));
+      return;
+    }
+    const sak = saker.find(x => x.id === id);
+    if (!kanSvare(sak)) return;
+    const tidligere = sak.epostmeldinger?.find(m => m.retning === "ut" && m.tekst === t && m.tilstand !== "sendt" && !m.erstattet);
+    if (tidligere) {
+      if (tidligere.nyttForsok) provEpostIgjen(sak, tidligere);
+      else $("skriv-hjelp").textContent = "Det finnes et sendeforsøk med denne teksten. Oppdater innboksen for å sjekke status.";
+      return;
+    }
+    const sendId = sendeforsok.get(id) || crypto.randomUUID();
+    sendeforsok.set(id, sendId);
+    void lagreMelding("/api/admin/svar", { id, sendId, svar: t }, () => {
+      sendeforsok.delete(id);
+      utkast.delete(nokkel);
+    });
+  });
+  $("meldinger").addEventListener("click", e => {
+    const b = e.target.closest("[data-send-id]");
     const s = saker.find(x => x.id === valgt);
-    $("send").disabled = true;
-    const sak = await endre(modus === "notat" ? { notatNy: t } : { svar: t, ...(!s.ansvarlig && meg ? { ansvarlig: meg.epost } : {}) });
-    if (!sak) { $("send").disabled = false; return; }
-    if (modus === "svar" && sak.epost) { epostKlar[sak.id] = sak.svar.length - 1; tegnTrad(); }
-    tekst.value = ""; tekst.style.height = "auto";
+    const melding = s?.epostmeldinger?.find(m => m.retning === "ut" && m.id === b?.dataset.sendId);
+    if (melding) provEpostIgjen(s, melding);
+  });
+  $("oppdater").addEventListener("click", async () => {
+    const knapp = $("oppdater");
+    if (opptatt || knapp.disabled) return;
+    knapp.disabled = true;
+    try { await hent(); knapp.textContent = "Oppdater innboks"; }
+    catch { knapp.textContent = "Kunne ikke oppdatere – prøv igjen"; }
+    finally { knapp.disabled = false; }
   });
   $("logg-ut").addEventListener("click", () => loggUt());
 
