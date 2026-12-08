@@ -188,7 +188,9 @@ navnetjenere før endring. Ikke bytt navnetjenere som en del av denne flyttingen
 ## Svar på e-post
 
 Oppsettet bruker én egen FAU-postkasse hos Webhuset for saksdialogen. Den samme adressen brukes
-som avsender og svaradresse. Worker sender over SMTP med TLS, og leser INBOX
+som avsender og svaradresse, `svar@hellemyrfau.no`. E-post sendt til
+`kontakt@hellemyrfau.no` videresendes til den samme postkassen.
+Worker sender over SMTP med TLS og leser INBOX
 med IMAP hvert femte minutt. «Oppdater innboks» ber Worker hente e-post med en
 gang og viser tidspunktet for siste vellykkede synkronisering. Knappen venter på
 resultatet dersom en henting allerede pågår. Innlogging og vanlig lasting
@@ -206,17 +208,17 @@ henter bare sakslisten. Passord og meldingsinnhold skal holdes utenfor driftslog
    `EMAIL_RECEIVE_ENABLED` for å verifisere at Workeren kan lese postkassen.
    Stans mottaket på test-Workeren før produksjons-Workeren kobles til samme
    postkasse. Lokalt kan innstillingene legges i den ignorerte `.dev.vars.local`.
-3. Avtal produksjonsmigrering, deploy og aktivering hver for seg. Kjør
-   migreringene før Worker-koden publiseres. Behold bryterne av under første
-   publisering. Når sending og mottak er godkjent for produksjon, bruk samme
-   overstyringer ved neste deploy for å sette avsenderen og beholde begge på:
+3. Avtal produksjonsmigrering og deploy hver for seg. Kjør nødvendige
+   migreringer før Worker-koden publiseres. `wrangler.jsonc` inneholder
+   produksjonsverdiene for avsender, sending, mottak og direkte import.
+   En vanlig deploy fra gjennomgått `main` beholder e-postoppsettet:
 
    ```sh
-   npm run deploy:worker -- --var EMAIL_FROM:svar@hellemyrfau.no --var EMAIL_RECEIVE_ENABLED:true --var EMAIL_SEND_ENABLED:true
+   npm run deploy:worker
    ```
 
-   Repoets standardverdier holder begge av. Ved planlagt pause, bruk
-   `EMAIL_SEND_ENABLED:false` og behold de øvrige overstyringene.
+   `local` har sending, mottak og direkte import av som standard.
+   Passordet til postkassen ligger i `WEBHUSET_MAIL_PASSWORD` i Cloudflare.
 4. Opprett en oppdiktet sak med en annen adresse som FAU kontrollerer. Send fra
    admin med `svar@hellemyrfau.no` som avsender. Bruk «Svar» fra den andre
    adressen og trykk «Oppdater innboks» for å hente svaret. Kontroller at utgående
@@ -232,23 +234,17 @@ henter bare sakslisten. Passord og meldingsinnhold skal holdes utenfor driftslog
 - **Ny sak** i admin brukes for henvendelser mottatt via SMS, privat e-post og
   andre kanaler. Registrer bare opplysningene som trengs for oppfølging.
   E-postadresse er valgfri. Lagre saken før du eventuelt sender svar fra samtalen.
-- Kjør migreringene `0004_sakskilder.sql`, `0005_lesemarkering.sql` og
-  `0006_fjern_ansvarlig.sql` før Worker-deploy. Den siste fjerner tildelingsfeltet,
-  mens hvem som sendte hvert svar fortsatt står i samtalen og historikken. Behold
-  sending og mottak på med overstyringene ovenfor. Direkte import er av så lenge
-  `EMAIL_DIRECT_SINCE` er tom. Når åpning er godkjent, legg til
-  `--var EMAIL_DIRECT_SINCE:<UTC-tidspunkt i ISO 8601>` ved deploy, for eksempel
-  `--var EMAIL_DIRECT_SINCE:2026-12-09T12:00:00Z`, med det faktiske
-  åpningstidspunktet. Bruk samme verdi ved senere deploys. Worker bruker
-  IMAP-postkassens mottakstid og beholder den eksisterende IMAP-fremdriften.
-  Meldinger som ble hoppet over før åpning kan registreres med **Ny sak**.
+- Produksjon bruker `EMAIL_DIRECT_SINCE=1970-01-01T00:00:00Z` for å ta med både
+  eldre og nye meldinger. Worker bruker IMAP-postkassens mottakstid og
+  fortsetter fra siste lagrede posisjon. En vanlig deploy starter ikke
+  gjennomgangen av postkassen på nytt. En tom verdi slår av direkte import.
 - Nye direkte e-poster vises i sakslisten. Ved motstridende saksreferanser eller
   annen avsender enn den på saken opprettes en ny sak. Kvitteringen i D1
   inneholder bare en hash og saks-ID og beholdes ved sletting, slik at ny
   levering eller ny gjennomgang av postkassen ikke gjenoppretter samme sak.
-- Etter godkjent test kan `kontakt@hellemyrfau.no` opprettes i Webhuset som et
-  alias til `svar@hellemyrfau.no`. Send en oppdiktet melding til aliaset og
-  sjekk at den vises én gang i admin. Behold `svar@` som avsender og svaradresse.
+- Hvis aliaset `kontakt@hellemyrfau.no` endres i Webhuset, send en oppdiktet
+  melding til aliaset og sjekk at den vises én gang i admin. Behold `svar@`
+  som avsender og svaradresse.
   [Webhusets veiledning om alias](https://www.webhuset.no/hjelp/email/slik-setter-du-opp-epost-alias-og-videresending)
 
 ### Sending, mottak og pause
@@ -269,9 +265,11 @@ henter bare sakslisten. Passord og meldingsinnhold skal holdes utenfor driftslog
 - Bruk admin til å svare i saker. Svar fra webmail blir ikke registrert i
   saken. Bruk webmail til returer og meldinger som ikke ble importert,
   og sjekk SpamExperts-karantenen i Webhusets kundesenter ved manglende svar.
-- Pause utsending ved å publisere med `EMAIL_SEND_ENABLED=false`. La
-  `EMAIL_RECEIVE_ENABLED=true` stå for å fortsette å motta svar.
-  Skjemainnsending og interne notater er uavhengige av disse bryterne.
+- Pause utsending med `npm run deploy:worker -- --var EMAIL_SEND_ENABLED:false`.
+  Mottak, skjemainnsending og interne notater fortsetter. En vanlig deploy med
+  `EMAIL_SEND_ENABLED=true` starter utsending igjen. Hvis pausen skal vare
+  gjennom flere deploys, sett `EMAIL_SEND_ENABLED` til `false` i
+  `wrangler.jsonc` fram til utsending skal gjenopptas.
 - Arkivering og sletting i D1 sletter ikke kopiene i postkassen. Avtal en
   rutine for sletting av disse kopiene, inkludert papirkurven, i tråd med
   FAUs personvern og oppbevaring.
