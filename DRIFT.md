@@ -232,7 +232,8 @@ henter bare sakslisten. Passord og meldingsinnhold skal holdes utenfor driftslog
 - **Ny sak** i admin brukes for henvendelser mottatt via SMS, privat e-post og
   andre kanaler. Registrer bare opplysningene som trengs for oppfølging.
   E-postadresse er valgfri. Lagre saken før du eventuelt sender svar fra samtalen.
-- Kjør den additive migreringen `0004_sakskilder.sql` før Worker-deploy. Behold
+- Kjør de additive migreringene `0004_sakskilder.sql` og
+  `0005_lesemarkering.sql` før Worker-deploy. Behold
   sending og mottak på med overstyringene ovenfor. Direkte import er av så lenge
   `EMAIL_DIRECT_SINCE` er tom. Når åpning er godkjent, legg til
   `--var EMAIL_DIRECT_SINCE:<UTC-tidspunkt i ISO 8601>` ved deploy, for eksempel
@@ -278,9 +279,15 @@ henter bare sakslisten. Passord og meldingsinnhold skal holdes utenfor driftslog
 
 ## Daglig drift og tilgang
 
-Bruk `/admin` til behandling. Nye saker får status «ny». Arkiver ferdigbehandlede
-saker; de slettes med tilhørende historikk 12 måneder etter arkivering. Gjentatt
-arkivering endrer ikke fristen. Gjenåpning nullstiller den. Gå gjennom aktive,
+Bruk `/admin` til behandling. Innboksen viser også besvarte saker fram til de
+arkiveres. Blå prikk betyr ulest sak eller svar for FAU. Når én administrator
+åpner saken, blir den lest for alle. Oransje prikk betyr en lest sak under
+behandling. Bruk et internt notat hvis dere venter på noe. Manuelt registrerte
+saker starter som lest og under behandling.
+
+Arkiver ferdigbehandlede saker. De slettes med tilhørende historikk
+12 måneder etter arkivering. Gjentatt arkivering endrer ikke fristen.
+Gjenåpning nullstiller den. Gå gjennom aktive,
 gamle saker ved hver overlevering. Slett særskilte saker manuelt ved behov.
 
 Automatisk sletting kjøres daglig kl. 03:15 UTC. Kontroller Scheduled Events og

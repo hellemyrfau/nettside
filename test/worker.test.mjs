@@ -17,6 +17,7 @@ function database(beforeSources) {
   sqlite.exec(readFileSync(new URL('../worker/migrations/0003_webhuset.sql', import.meta.url), 'utf8'));
   beforeSources?.(sqlite);
   sqlite.exec(readFileSync(new URL('../worker/migrations/0004_sakskilder.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../worker/migrations/0005_lesemarkering.sql', import.meta.url), 'utf8'));
   const db = {
     sqlite,
     prepare(sql) {
@@ -71,6 +72,8 @@ test('innsending lagres én gang; endret innhold kan ikke overskrive samme ID', 
   assert.equal(saker[0].melding, message.melding);
   assert.equal(saker[0].epost, '');
   assert.equal(saker[0].kilde, 'nettskjema');
+  assert.equal(saker[0].ulest, true);
+  assert.equal(saker[0].mottattVersjon, 1);
   assert.equal(saker[0].fingerprint, undefined);
 });
 
@@ -226,7 +229,8 @@ test('admin kan lagre en manuell sak med eller uten e-post; gjentakelse sender i
     assert.equal(sak.id, form.id);
     assert.equal(sak.melding, 'Fiktiv SMS');
     assert.equal(sak.kilde, 'manuell');
-    assert.equal(sak.status, 'ny');
+    assert.equal(sak.status, 'under behandling');
+    assert.equal(sak.ulest, false);
     assert.equal(sak.kanSvarePaEpost, false);
     assert.equal(sak.logg.length, 1);
     assert.equal(sak.logg[0].hvem, user.navn);
@@ -378,6 +382,8 @@ test('Manuell IMAP-henting viser ett utgående og ett innkommende svar, også et
   const { saker: [sak], epostSynk } = await (await call('/api/admin')).json();
   assert.ok(epostSynk);
   assert.equal(sak.status, 'under behandling');
+  assert.equal(sak.ulest, true);
+  assert.equal(sak.mottattVersjon, 2);
   assert.equal(sak.epostmeldinger.filter(e => e.retning === 'inn').length, 1);
   assert.equal(sak.epostmeldinger.filter(e => e.retning === 'ut').length, 1);
   assert.match(sak.epostmeldinger.find(e => e.retning === 'inn').tekst, /i ren tekst/);
@@ -387,6 +393,7 @@ test('Manuell IMAP-henting viser ett utgående og ett innkommende svar, også et
   uidValidity++;
   await syncInbox(env, makeClient);
   assert.equal(env.DB.sqlite.prepare('SELECT status FROM saker').get().status, 'arkivert');
+  assert.equal(env.DB.sqlite.prepare('SELECT mottatt_versjon FROM saker').get().mottatt_versjon, 2);
   await call('/api/admin', 'DELETE', { id: message.id });
   messages.set(7, headers(recipient, 'Subject: ' + subject, 'deleted'));
   await syncInbox(env, makeClient);
@@ -498,6 +505,7 @@ test('direkte e-post gir én ny sak og gjenbruker eksisterende svarflyt uten å 
   const direct = saker[0];
   assert.equal(direct.kilde, 'epost');
   assert.equal(direct.status, 'ny');
+  assert.equal(direct.ulest, true);
   assert.equal(direct.mottatt, after);
   assert.equal(direct.navn, 'Testforelder');
   assert.equal(direct.epost, recipient);
@@ -517,6 +525,7 @@ test('direkte e-post gir én ny sak og gjenbruker eksisterende svarflyt uten å 
   assert.equal(saker.filter(s => s.kilde === 'epost').length, 3);
   const reopened = saker.find(s => s.id === direct.id);
   assert.equal(reopened.status, 'under behandling');
+  assert.equal(reopened.ulest, true);
   assert.equal(reopened.epostmeldinger.filter(e => e.retning === 'inn').length, 1);
   assert.equal(saker.find(s => s.id === message.id).epostmeldinger.filter(e => e.retning === 'inn').length, 0);
   assert.equal(saker.filter(s => s.id !== direct.id && s.kilde === 'epost' && s.status === 'ny').length, 2);
@@ -541,6 +550,71 @@ test('direkte e-post gir én ny sak og gjenbruker eksisterende svarflyt uten å 
   saker = await manualSync();
   assert.equal(saker.filter(s => s.emne === 'Feiltest').length, 1);
   assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM epost_import').get().n, 4);
+});
+
+test('lesemarkeringen deles mellom administratorer og kvitterer bare for meldinger som ble vist', async () => {
+  const other = { epost: 'annen-admin@example.test', navn: 'Annen administrator' };
+  const sending = Promise.withResolvers();
+  const accepted = Promise.withResolvers();
+  const { env, call, message } = setup({
+    authenticate: async req => req.headers.get('authorization') === 'Bearer andre' ? other : services.authenticate(req),
+    async sendSmtp() {
+      sending.resolve();
+      await accepted.promise;
+      return 'sendt';
+    }
+  });
+  Object.assign(env, {
+    ADMIN_EPOSTER: user.epost + ',' + other.epost, EMAIL_SEND_ENABLED: 'true', EMAIL_RECEIVE_ENABLED: 'true',
+    EMAIL_FROM: replyAddress, WEBHUSET_MAIL_PASSWORD: 'fiktivt'
+  });
+  const vistSak = async token => {
+    const res = await call('/api/admin', 'GET', undefined, token);
+    return (await res.json()).saker.find(s => s.id === message.id);
+  };
+  const merkLest = (versjon, token) => call('/api/admin/lest', 'POST', { id: message.id, versjon }, token);
+  const motta = () => env.DB.sqlite.prepare(`INSERT INTO sak_epost (id, sak_id, retning, tid, hvem, epost, tekst, tilstand)
+    VALUES (?, ?, 'inn', ?, 'Fiktiv forelder', ?, 'Fiktivt svar', 'mottatt')`)
+    .run(crypto.randomUUID(), message.id, new Date().toISOString(), recipient);
+
+  await call('/api/saker', 'POST', { ...message, epost: recipient });
+  const seen = await vistSak('admin');
+  assert.equal(seen.ulest, true);
+  assert.equal((await merkLest(seen.mottattVersjon, 'uten-tilgang')).status, 401);
+  assert.equal((await merkLest(0, 'admin')).status, 400);
+  assert.equal((await merkLest(seen.mottattVersjon + 4, 'admin')).status, 409);
+  assert.equal((await vistSak('andre')).ulest, true);
+
+  assert.equal((await merkLest(seen.mottattVersjon, 'admin')).status, 200);
+  const readByEveryone = await vistSak('andre');
+  assert.equal(readByEveryone.ulest, false);
+  assert.equal(readByEveryone.status, 'under behandling');
+  assert.equal(readByEveryone.logg.filter(h => h.hva === 'status: under behandling').length, 1);
+
+  const sendingReply = call('/api/admin/svar', 'POST', { id: message.id, sendId: crypto.randomUUID(), svar: 'Fiktivt svar fra FAU' });
+  await sending.promise;
+  try {
+    motta();
+    const stale = await (await merkLest(seen.mottattVersjon, 'andre')).json();
+    assert.equal(stale.lestVersjon, seen.mottattVersjon);
+    assert.equal((await vistSak('andre')).ulest, true);
+  } finally {
+    accepted.resolve();
+    assert.equal((await sendingReply).status, 200);
+  }
+  const afterSend = await vistSak('admin');
+  assert.equal(afterSend.ulest, true);
+  assert.equal(afterSend.status, 'under behandling');
+
+  assert.equal((await merkLest(afterSend.mottattVersjon, 'andre')).status, 200);
+  assert.equal((await vistSak('admin')).ulest, false);
+  await call('/api/admin', 'POST', { id: message.id, status: 'arkivert' });
+  assert.equal((await vistSak('admin')).status, 'arkivert');
+  motta();
+  const reopened = await vistSak('andre');
+  assert.equal(reopened.status, 'under behandling');
+  assert.equal(reopened.ulest, true);
+  assert.equal(reopened.mottattVersjon, afterSend.mottattVersjon + 1);
 });
 
 test('feil i historikklagring ruller tilbake statusendring; detaljer lekkes ikke', async () => {

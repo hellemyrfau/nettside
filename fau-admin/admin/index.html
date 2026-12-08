@@ -27,7 +27,6 @@
   .topp h1 span { font-weight: 600; color: var(--ink-soft); font-size: .85rem; margin-left: .35rem; }
   .topp .meg { font-size: .85rem; color: var(--ink-soft); }
   .lenkeknapp { background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: .35rem .75rem; font-size: .85rem; font-weight: 650; cursor: pointer; }
-  #ny-sak { justify-self: start; }
   .ny-sak-dialog { width: min(30rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); border: 1px solid var(--line); border-radius: 16px; padding: 1.2rem; }
   .ny-sak-dialog::backdrop { background: rgb(44 34 48 / .45); }
   .ny-sak-dialog h2 { margin: 0 0 .8rem; font-size: 1.2rem; }
@@ -50,23 +49,18 @@
   .app { display: grid; grid-template-columns: 22rem 1fr; height: calc(100dvh - 56px); }
   .liste-side { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--surface); }
   .liste-verktoy { padding: .7rem .8rem .5rem; display: grid; gap: .5rem; border-bottom: 1px solid var(--line); }
+  .liste-navigasjon { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
   .sok { width: 100%; border: none; background: var(--boble-inn); border-radius: 10px; padding: .5rem .75rem; font-size: .95rem; outline: none; }
-  .faner { display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; }
+  .faner { display: flex; gap: .3rem; }
   .faner button { flex: 0 0 auto; border: none; background: none; border-radius: 999px; padding: .3rem .7rem; font-size: .82rem; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
   .faner button[aria-pressed="true"] { background: var(--natt); color: #fff; }
-  .favoritter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem .3rem; padding: .9rem .6rem .8rem; border-bottom: 1px solid var(--line); }
-  .fav { display: grid; justify-items: center; gap: .3rem; border: none; background: none; cursor: pointer; padding: 0; min-width: 0; }
-  .fav-sirkel { position: relative; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 850; font-size: 1.05rem; color: #fff; background: var(--a); box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px transparent; transition: box-shadow .15s; }
-  .fav[aria-pressed="true"] .fav-sirkel { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--a); }
-  .fav-teller { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--bla); color: #fff; font-size: .72rem; font-weight: 800; display: grid; place-items: center; padding: 0 5px; border: 2px solid #fff; }
-  .fav-navn { font-size: .72rem; font-weight: 650; color: var(--ink-soft); text-align: center; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; }
-  .fav[aria-pressed="true"] .fav-navn { color: var(--ink); font-weight: 800; }
   .samtaler { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
   .samtale { display: grid; grid-template-columns: 12px 42px 1fr; gap: .2rem .6rem; align-items: center; width: 100%; text-align: left; border: none; background: none; padding: .7rem .8rem .7rem .4rem; cursor: pointer; border-bottom: 1px solid #f3eee7; }
   .samtale:hover { background: #faf6f0; }
   .samtale[aria-current="true"] { background: color-mix(in srgb, var(--hoved) 9%, #fff); }
   .prikk { width: 9px; height: 9px; border-radius: 50%; justify-self: center; }
   .samtale.ulest .prikk { background: var(--bla); }
+  .samtale.oppfolging .prikk { background: var(--behandling); }
   .avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .95rem; color: #fff; background: var(--a, #b9aeb3); flex: 0 0 auto; }
   .samtale-tekst { min-width: 0; display: grid; }
   .samtale-rad { display: flex; gap: .4rem; align-items: baseline; }
@@ -167,17 +161,15 @@
 <div class="app" id="app" hidden>
   <aside class="liste-side">
     <div class="liste-verktoy">
-      <button class="lenkeknapp" id="ny-sak" type="button" hidden>Ny sak</button>
-      <input class="sok" id="sok" type="search" placeholder="Søk i saker" aria-label="Søk i saker">
-      <div class="faner" id="faner" role="group" aria-label="Filter">
-        <button data-f="aktive" aria-pressed="true">Aktive</button>
-        <button data-f="ny" aria-pressed="false">Nye</button>
-        <button data-f="besvart" aria-pressed="false">Besvart</button>
-        <button data-f="arkivert" aria-pressed="false">Arkiv</button>
-        <button data-f="alle" aria-pressed="false">Alle</button>
+      <div class="liste-navigasjon">
+        <div class="faner" id="faner" role="group" aria-label="Saksliste">
+          <button type="button" data-visning="innboks" aria-pressed="true">Innboks</button>
+          <button type="button" data-visning="arkiv" aria-pressed="false">Arkiv</button>
+        </div>
+        <button class="lenkeknapp" id="ny-sak" type="button" hidden>Ny sak</button>
       </div>
+      <input class="sok" id="sok" type="search" placeholder="Søk i saker" aria-label="Søk i saker">
     </div>
-    <div class="favoritter" id="temaer" role="group" aria-label="Kategorier"></div>
     <button class="lenkeknapp" id="oppdater" type="button">Oppdater innboks <span class="synk-spinner" aria-hidden="true"></span></button>
     <p class="skriv-hjelp kun-skjermleser" id="oppdater-status" role="status"></p>
     <p class="skriv-hjelp" id="epost-synk" hidden></p>
@@ -244,7 +236,7 @@ import { request } from "/assets/api.js";
   const STATUSNAVN = { "ny": "Ny", "under behandling": "Under behandling", "besvart": "Besvart", "arkivert": "Arkivert" };
   const STATUSFARGE = { "ny": "var(--ny)", "under behandling": "var(--behandling)", "besvart": "var(--besvart)", "arkivert": "var(--arkivert)" };
   const AVATARFARGER = ["#a8475a", "#c0703a", "#5a8a52", "#4a7fa5", "#8a5aa5", "#b08a2e"];
-  let token = null, saker = [], admins = [], meg = null, filter = "aktive", tema = "alle", valgt = null, modus = "svar";
+  let token = null, saker = [], admins = [], meg = null, visning = "innboks", valgt = null, modus = "svar";
   let epostSending = false, opptatt = false;
   let nySakId = null;
   const utkast = new Map(), sendeforsok = new Map(), erstatninger = new Map();
@@ -280,6 +272,8 @@ import { request } from "/assets/api.js";
 
   function loggUt(melding) {
     token = null; saker = []; valgt = null; utkast.clear(); sendeforsok.clear(); erstatninger.clear();
+    visning = "innboks";
+    $("app").classList.remove("i-trad");
     $("ny-sak-dialog").close();
     $("ny-sak-skjema").reset();
     $("ny-sak-feil").textContent = "";
@@ -308,42 +302,42 @@ import { request } from "/assets/api.js";
     }
     $("meg").textContent = meg.navn;
     $("innlogging").hidden = true; $("app").hidden = false; $("logg-ut").hidden = false;
-    tegnListe(); tegnTrad();
+    tegnInnboks();
   }
 
   const KILDENAVN = { nettskjema: "Nettskjema", manuell: "Manuelt lagt inn", epost: "Direkte e-post" };
-  const sakstype = s => s.kilde === "manuell" || s.kilde === "epost" ? KILDENAVN[s.kilde] : s.tema || "Uten tema";
-  const iFilter = (s, f) => f === "alle" ? true : f === "aktive" ? s.status === "ny" || s.status === "under behandling" : s.status === f;
+  const sakstype = s => s.tema || KILDENAVN[s.kilde] || "Nettskjema";
+  const iValgtVisning = s => (s.status === "arkivert") === (visning === "arkiv");
+  const erUlest = s => s.ulest ?? s.status === "ny";
+  function tegnInnboks() {
+    if (!saker.some(s => s.id === valgt && iValgtVisning(s))) {
+      valgt = null;
+      $("app").classList.remove("i-trad");
+    }
+    tegnListe();
+    tegnTrad();
+  }
   function tegnListe() {
     const q = $("sok").value.trim().toLowerCase();
-    const temaer = [...new Set(saker.map(s => s.tema || "Uten tema"))].sort();
-    if (tema !== "alle" && !temaer.includes(tema)) tema = "alle";
-    const TEMAFARGER = ["#a8475a", "#4a7fa5", "#5a8a52", "#c0703a", "#8a5aa5", "#b08a2e", "#3d7f86"];
-    const forkort = t => t === "alle" ? "Alle" : t.replace(/^(Barnas|Trygg|Skole)\s*/i, m => m).split(/\s+/).filter(w => w.length > 2 && !/^(og|med|for|til)$/i.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join("") || t[0].toUpperCase();
-    $("temaer").innerHTML = ["alle", ...temaer].map((t, i) => {
-      const nye = saker.filter(s => s.status === "ny" && (t === "alle" || (s.tema || "Uten tema") === t)).length;
-      const farge = t === "alle" ? "#2c2230" : TEMAFARGER[(i - 1) % TEMAFARGER.length];
-      return `<button class="fav" data-t="${esc(t)}" aria-pressed="${t === tema}" title="${esc(t === "alle" ? "Alle kategorier" : t)}"><span class="fav-sirkel" style="--a:${farge}">${esc(forkort(t))}${nye ? `<span class="fav-teller">${nye}</span>` : ""}</span><span class="fav-navn">${t === "alle" ? "Alle" : esc(t)}</span></button>`;
-    }).join("");
-    document.querySelectorAll("#faner button").forEach(b => {
-      const n = saker.filter(s => iFilter(s, b.dataset.f)).length;
-      b.textContent = b.textContent.replace(/ \d+$/, "") + (n ? " " + n : "");
-    });
-    const vis = saker.filter(s => iFilter(s, filter) && (tema === "alle" || (s.tema || "Uten tema") === tema)
+    document.querySelectorAll("#faner button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.visning === visning)));
+    const vis = saker.filter(s => iValgtVisning(s)
       && (!q || [s.melding, s.emne, s.navn, s.epost, s.tema, sakstype(s), ...(s.svar || []).map(v => v.tekst), ...(s.epostmeldinger || []).map(v => v.tekst)].join(" ").toLowerCase().includes(q)))
       .sort((a, b) => sisteAktivitet(b).localeCompare(sisteAktivitet(a)));
     $("samtaler").innerHTML = vis.length ? vis.map(s => {
       const nyeste = [...(s.svar || []), ...(s.epostmeldinger || [])].sort((a, b) => b.tid.localeCompare(a.tid))[0];
       const siste = nyeste ? nyeste.hvem.split(" ")[0] + ": " + nyeste.tekst : s.emne || s.melding;
-      return `<li><button class="samtale ${s.status === "ny" ? "ulest" : ""}" data-id="${esc(s.id)}" aria-current="${s.id === valgt}">
+      const ulest = erUlest(s);
+      const markering = ulest ? "ulest" : s.status === "under behandling" ? "oppfolging" : "";
+      return `<li><button class="samtale ${markering}" data-id="${esc(s.id)}" aria-current="${s.id === valgt}">
         <span class="prikk" aria-hidden="true"></span>
+        ${ulest ? '<span class="kun-skjermleser">Ulest melding</span>' : ""}
         <span class="avatar" style="--a:${avatarFarge(s)}" aria-hidden="true">${esc(initialer(s))}</span>
         <span class="samtale-tekst">
           <span class="samtale-rad"><span class="samtale-navn">${esc(avsender(s))}${s.trinn ? " · " + esc(s.trinn) : ""}</span><span class="samtale-tid">${kortTid(sisteAktivitet(s))}</span></span>
           <span class="samtale-tema">${esc(sakstype(s))} · ${STATUSNAVN[s.status]}${s.ansvarlig ? " · " + esc(navnFor(s.ansvarlig).split("@")[0]) : ""}</span>
           <span class="samtale-utdrag">${esc(siste)}</span>
         </span></button></li>`;
-    }).join("") : `<li class="tom-liste">Ingen saker her.</li>`;
+    }).join("") : `<li class="tom-liste">${q ? "Ingen treff." : visning === "arkiv" ? "Ingen arkiverte saker." : "Innboksen er tom."}</li>`;
   }
 
   function tegnTrad() {
@@ -354,8 +348,7 @@ import { request } from "/assets/api.js";
     $("t-avatar").textContent = initialer(s); $("t-avatar").style.setProperty("--a", avatarFarge(s));
     $("t-navn").textContent = avsender(s);
     $("t-meta").textContent = [sakstype(s), s.trinn, s.epost || (s.navn ? "ingen e-post" : "anonym")].filter(Boolean).join(" · ");
-    $("t-status").innerHTML = STATUSER.map(st => `<option value="${st}" ${st === s.status ? "selected" : ""}>${STATUSNAVN[st]}</option>`).join("");
-    $("t-status").style.setProperty("--sf", STATUSFARGE[s.status]);
+    tegnStatus(s);
 
     const hendelser = [{ type: "inn", tid: s.mottatt, tekst: [s.emne, s.melding].filter(Boolean).join("\n\n") }]
       .concat((s.svar || []).map(v => ({ ...v, type: "ut" })))
@@ -380,6 +373,12 @@ import { request } from "/assets/api.js";
     $("bekreft").hidden = true; $("slett").hidden = false;
   }
   const kanSvare = s => Boolean(s?.kanSvarePaEpost && epostSending);
+  function tegnStatus(s) {
+    const status = $("t-status");
+    status.innerHTML = STATUSER.filter(st => st !== "ny" || s.status === "ny")
+      .map(st => `<option value="${st}" ${st === s.status ? "selected" : ""}>${STATUSNAVN[st]}</option>`).join("");
+    status.style.setProperty("--sf", STATUSFARGE[s.status]);
+  }
   const utkastNokkel = () => valgt + "/" + modus;
   function oppdaterSkriv(s) {
     if (!kanSvare(s)) modus = "notat";
@@ -406,19 +405,40 @@ import { request } from "/assets/api.js";
       : "Svaret sendes på e-post og vises her i saken.";
   }
 
-  function aapne(id, merkSomLest = true) {
+  function aapne(id) {
+    const sak = saker.find(s => s.id === id);
+    if (!sak) return;
     valgt = id;
-    modus = kanSvare(saker.find(x => x.id === id)) ? "svar" : "notat";
+    modus = kanSvare(sak) ? "svar" : "notat";
     $("app").classList.add("i-trad");
-    tegnListe(); tegnTrad();
-    const s = saker.find(x => x.id === id);
-    if (merkSomLest && s?.status === "ny") endre({ status: "under behandling" }, true);
+    tegnInnboks();
+    if (erUlest(sak) || sak.status === "ny") void merkSomLest(sak);
+  }
+  async function merkSomLest(sak) {
+    // Ved overgang til ny Worker kan admin-siden være publisert før API-et.
+    if (sak.mottattVersjon === undefined) {
+      if (sak.status === "ny") await endre({ status: "under behandling" }, true);
+      return;
+    }
+    const sesjon = token;
+    try {
+      const { lestVersjon, status } = await api("POST", { id: sak.id, versjon: sak.mottattVersjon }, "/api/admin/lest");
+      if (token !== sesjon) return;
+      const gjeldende = saker.find(s => s.id === sak.id);
+      if (!gjeldende) return;
+      gjeldende.ulest = gjeldende.mottattVersjon > lestVersjon;
+      if (gjeldende.status === "ny" && status === "under behandling") {
+        gjeldende.status = status;
+        if (valgt === sak.id) tegnStatus(gjeldende);
+      }
+      tegnListe();
+    } catch { /* Behold markeringen så åpning av saken kan forsøke igjen. */ }
   }
   async function endre(felt, stille) {
     try {
       const { sak } = await api("POST", { id: valgt, ...felt });
       saker = saker.map(x => x.id === sak.id ? sak : x);
-      tegnListe(); tegnTrad();
+      tegnInnboks();
       return sak;
     } catch (e) {
       if (e.message !== "401" && !stille) { $("meldinger").insertAdjacentHTML("beforeend", `<div class="melding-feil">Kunne ikke lagre: ${esc(e.message)}</div>`); }
@@ -453,7 +473,9 @@ import { request } from "/assets/api.js";
       nySakId = null;
       nySakDialog.close();
       saker = [sak, ...saker.filter(s => s.id !== sak.id)];
-      aapne(sak.id, false);
+      visning = "innboks";
+      $("sok").value = "";
+      aapne(sak.id);
     } catch (error) {
       if (token === sesjon) feil.textContent = error.message;
     } finally {
@@ -463,8 +485,12 @@ import { request } from "/assets/api.js";
 
   $("samtaler").addEventListener("click", e => { const b = e.target.closest(".samtale"); if (b) aapne(b.dataset.id); });
   $("tilbake").addEventListener("click", () => { $("app").classList.remove("i-trad"); $("detaljer").hidden = true; });
-  $("faner").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.f; document.querySelectorAll("#faner button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); tegnListe(); });
-  $("temaer").addEventListener("click", e => { const b = e.target.closest(".fav"); if (!b) return; tema = b.dataset.t === tema && tema !== "alle" ? "alle" : b.dataset.t; tegnListe(); });
+  $("faner").addEventListener("click", e => {
+    const knapp = e.target.closest("button");
+    if (!knapp) return;
+    visning = knapp.dataset.visning;
+    tegnInnboks();
+  });
   $("sok").addEventListener("input", tegnListe);
   $("t-status").addEventListener("change", e => endre({ status: e.target.value }));
   $("d-ansvarlig").addEventListener("change", e => endre({ ansvarlig: e.target.value }));
@@ -473,7 +499,11 @@ import { request } from "/assets/api.js";
   $("slett").addEventListener("click", () => { $("slett").hidden = true; $("bekreft").hidden = false; });
   $("slett-nei").addEventListener("click", () => { $("slett").hidden = false; $("bekreft").hidden = true; });
   $("slett-ja").addEventListener("click", async () => {
-    try { await api("DELETE", { id: valgt }); saker = saker.filter(x => x.id !== valgt); valgt = null; $("detaljer").hidden = true; $("app").classList.remove("i-trad"); tegnListe(); tegnTrad(); }
+    try {
+      const { slettet } = await api("DELETE", { id: valgt });
+      saker = saker.filter(sak => sak.id !== slettet);
+      tegnInnboks();
+    }
     catch (e) { /* vises ved neste lasting */ }
   });
   document.querySelector(".modus").addEventListener("click", e => {
@@ -501,7 +531,7 @@ import { request } from "/assets/api.js";
     } catch (e) { if (e.message !== "401") feil = e.message; }
     finally {
       opptatt = false;
-      tegnListe(); tegnTrad();
+      tegnInnboks();
       if (feil && valgt === data.id) $("meldinger").insertAdjacentHTML("beforeend", `<div class="melding-feil">${esc(feil)}</div>`);
     }
   }
