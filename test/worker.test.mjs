@@ -281,7 +281,8 @@ test('saksemner kan genereres og redigeres uten å endre meldingen eller lesemar
   insert.run(oldEmail, 'id-1', '2026-12-08T20:00:00Z', 'Fiktiv e-post uten emne');
   insert.run(oldEmpty, 'id-2', '2026-12-08T20:00:00Z', '');
   const { saker } = await (await call('/api/admin')).json();
-  assert.equal(saker.find(s => s.id === message.id).emne, 'Skolemiljø og trivsel · En lengre melding med flere ord');
+  assert.equal(saker.find(s => s.id === message.id).emne, 'En lengre melding med flere ord');
+  assert.equal(saker.find(s => s.id === message.id).tema, 'Skolemiljø og trivsel');
   assert.equal(saker.find(s => s.id === oldEmail).emne, 'Fiktiv e-post uten emne');
   assert.equal(saker.find(s => s.id === oldEmpty).emne, 'Sak uten emne');
   assert.equal((await call('/api/admin', 'POST', { id: message.id, emne: '' })).status, 400);

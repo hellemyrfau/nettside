@@ -236,6 +236,8 @@ henter bare sakslisten. Passord og meldingsinnhold skal holdes utenfor driftslog
   opplysningene som trengs for oppfølging. Eventuell bakgrunn vises som et
   internt notat. Lagre saken før du sender fra samtalen. Uten e-postadresse
   kan saken følges opp med interne notater.
+- Sakslisten og samtalehodet viser emne, tema eller kilde, og kontakt på hver
+  sin linje. For skjemasaker blir de første seks ordene i meldingen emnet.
 - **Rediger emne** endrer overskriften i admin. Utgående e-post beholder
   standardemnet «Melding fra FAU Hellemyr» og sakskoden som knytter svarene til saken.
 - Produksjon bruker `EMAIL_DIRECT_SINCE=1970-01-01T00:00:00Z` for å ta med både

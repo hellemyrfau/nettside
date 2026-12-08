@@ -91,8 +91,7 @@ async function submit(req, env, services) {
 function caseSubject(sak) {
   if (sak.emne.trim()) return sak.emne.trim();
   const utdrag = sak.melding.trim().split(/\s+/, 6).join(" ");
-  const tema = sak.kilde === "nettskjema" ? sak.tema.trim() : "";
-  return [tema, utdrag].filter(Boolean).join(" · ").slice(0, subjectLength).trimEnd() || "Sak uten emne";
+  return utdrag.slice(0, subjectLength).trimEnd() || "Sak uten emne";
 }
 
 async function getCases(env, id) {
