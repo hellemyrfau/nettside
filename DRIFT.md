@@ -253,6 +253,19 @@ henter bare sakslisten. Passord og meldingsinnhold skal holdes utenfor driftslog
   som avsender og svaradresse.
   [Webhusets veiledning om alias](https://www.webhuset.no/hjelp/email/slik-setter-du-opp-epost-alias-og-videresending)
 
+### E-postvarsler til FAU
+
+- Legg den kommaseparerte mottakerlisten i Worker-secreten `EMAIL_NOTIFY_RECIPIENTS`
+  etter avtalt aktivering. Varslene bruker Webhuset og pauses sammen med annen
+  utsending. En tom liste slår av varsling. Oppdater listen ved styrebytte.
+- Hver ny innkommende melding kan gi ett varsel med avsendernavn, tema eller
+  kilde, og lenke til saken. Saken kan åpnes av administratorer med Google-
+  innlogging. Vanlige e-postsvar på varslene ignoreres ved import. Gmail kan
+  samle varsler for samme sak i en egen tråd.
+- Varsler sendes etter lagring, uten automatisk nytt forsøk. Ved feil ligger
+  meldingen fortsatt i innboksen. Kontroller med oppdiktede saker fra både
+  skjema og direkte e-post, og med et nytt svar i hver av sakene.
+
 ### Sending, mottak og pause
 
 - «Akseptert av e-posttjenesten» betyr at sendetjenesten har tatt imot

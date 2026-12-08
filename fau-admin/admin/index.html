@@ -325,7 +325,15 @@ import { request } from "/assets/api.js";
     $("app").hidden = true; $("detaljer").hidden = true; $("innlogging").hidden = false; $("logg-ut").hidden = true; $("meg").textContent = "";
     $("inn-feil").hidden = !melding; $("inn-feil").textContent = melding || "";
   }
-  async function hent() { visInnboks(await api("GET")); }
+  async function hent() {
+    visInnboks(await api("GET"));
+    const id = new URLSearchParams(location.hash.slice(1)).get("sak");
+    const sak = saker.find(s => s.id === id);
+    if (sak) {
+      visning = sak.status === "arkivert" ? "arkiv" : "innboks";
+      aapne(sak.id);
+    }
+  }
   function visInnboks(d) {
     saker = d.saker; meg = d.bruker; epostSending = d.epostSending === true;
     $("ny-sak").hidden = d.saksemne !== true;

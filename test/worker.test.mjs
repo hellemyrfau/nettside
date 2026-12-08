@@ -48,14 +48,14 @@ const services = {
   authenticate: async req => req.headers.get('authorization') === 'Bearer admin' ? user : null,
   verifyTurnstile: async token => token === 'valid'
 };
-function setup(extraServices) {
+function setup(extraServices, ctx) {
   const env = { DB: database(), ALLOWED_ORIGINS: origin, ADMIN_EPOSTER: user.epost,
     GOOGLE_CLIENT_ID: 'client-id', SUBMISSION_ORIGINS: origin, SUBMISSIONS_OPEN: 'true', TURNSTILE_SECRET_KEY: 'secret', TURNSTILE_HOSTNAMES: 'hellemyrfau.no',
     SUBMISSION_LIMITER: { limit: async () => ({ success: true }) } };
   const call = (path, method = 'GET', data, token = 'admin', extra = {}) => handleRequest(new Request('https://api.test' + path, {
     method, headers: { origin, 'cf-connecting-ip': '192.0.2.1', 'content-type': 'application/json', authorization: 'Bearer ' + token, ...extra },
     body: data === undefined ? undefined : JSON.stringify(data)
-  }), env, { ...services, ...extraServices });
+  }), env, { ...services, ...extraServices }, ctx);
   const message = { id: crypto.randomUUID(), melding: 'En oppdiktet sak', tema: '', navn: '', epost: '', trinn: '', turnstileToken: 'valid' };
   return { env, call, message };
 }
@@ -296,8 +296,8 @@ test('saksemner kan genereres og redigeres uten å endre meldingen eller lesemar
   assert.ok(sak.logg.some(h => h.hva === 'oppdaterte emnet' && h.hvem === user.navn));
 });
 
-function emailSetup(sendSmtp, sync) {
-  const result = setup({ sendSmtp, syncInbox: sync });
+function emailSetup(sendSmtp, sync, ctx) {
+  const result = setup({ sendSmtp, syncInbox: sync }, ctx);
   Object.assign(result.env, {
     EMAIL_SEND_ENABLED: 'true', EMAIL_RECEIVE_ENABLED: 'true', EMAIL_FROM: replyAddress,
     WEBHUSET_MAIL_PASSWORD: 'fiktivt-passord'
@@ -307,6 +307,43 @@ function emailSetup(sendSmtp, sync) {
   }, token);
   return { ...result, send };
 }
+
+test('nettskjema varsler i bakgrunnen én gang, uten saksinnhold eller adminrettigheter', async t => {
+  const notices = [], tasks = [];
+  const { promise, resolve } = Promise.withResolvers();
+  const log = t.mock.method(console, 'error', () => {});
+  const { env, call, message } = emailSetup(async (_env, mail) => {
+    notices.push(mail);
+    return promise;
+  }, undefined, { waitUntil: task => tasks.push(task) });
+  env.EMAIL_NOTIFY_RECIPIENTS = 'VARSEL@example.test, varsel@example.test, andre@example.test';
+  const fields = { ...message, navn: 'Eksempel Navn', tema: 'Eksempeltema', epost: recipient };
+  assert.equal((await call('/api/saker', 'POST', fields)).status, 201);
+  assert.equal((await call('/api/saker', 'POST', fields)).status, 201);
+  assert.equal(tasks.length, 1);
+  assert.equal(notices.length, 1);
+  const [notice] = notices;
+  assert.deepEqual(notice.bcc, ['varsel@example.test', 'andre@example.test']);
+  assert.equal(notice.subject, 'FAU-innboksen');
+  assert.match(notice.text, /^Ny sak\n\nAvsender: Eksempel Navn\nTema eller kilde: Eksempeltema\n/);
+  assert.ok(notice.text.includes('https://hellemyrfau.no/admin/#sak=' + message.id));
+  assert.ok(!notice.text.includes(recipient));
+  assert.ok(!notice.text.includes(message.melding));
+  assert.equal((await call('/api/admin', 'GET', undefined, 'varsel@example.test')).status, 401);
+  resolve('feil');
+  await Promise.all(tasks);
+  assert.deepEqual(log.mock.calls.map(entry => entry.arguments), [['Kunne ikke bekrefte FAU-varsel til alle mottakere.']]);
+  const { saker } = await (await call('/api/admin')).json();
+  assert.equal(saker[0].id, message.id);
+  assert.equal(saker[0].ulest, true);
+
+  env.EMAIL_SEND_ENABLED = 'false';
+  assert.equal((await call('/api/saker', 'POST', { ...fields, id: crypto.randomUUID() })).status, 201);
+  env.EMAIL_SEND_ENABLED = 'true';
+  env.EMAIL_NOTIFY_RECIPIENTS = '';
+  assert.equal((await call('/api/saker', 'POST', { ...fields, id: crypto.randomUUID() })).status, 201);
+  assert.equal(tasks.length, 1);
+});
 
 test('SMTP skiller tydelig aksept og avslag fra ukjent utfall', async () => {
   const env = { WEBHUSET_MAIL_PASSWORD: 'test' };
@@ -510,11 +547,12 @@ test('Manuell henting krever admintilgang og bruker samme lås som planlagt hent
 });
 
 test('direkte e-post gir én ny sak og gjenbruker eksisterende svarflyt uten å gjenopprette slettede saker', async () => {
-  const deliveries = [];
+  const deliveries = [], notices = [], tasks = [];
   const { env, call, message, send } = emailSetup(async (_env, mail) => {
-    deliveries.push(mail);
+    (mail.bcc ? notices : deliveries).push(mail);
     return 'sendt';
-  }, env => syncInbox(env, makeClient));
+  }, (env, notify) => syncInbox(env, makeClient, notify), { waitUntil: task => tasks.push(task) });
+  env.EMAIL_NOTIFY_RECIPIENTS = 'varsel@example.test';
   const activation = '2026-11-01T10:00:00.000Z';
   const after = '2026-11-01T10:01:00.000Z';
   const before = '2026-11-01T09:59:59.000Z';
@@ -543,6 +581,7 @@ test('direkte e-post gir én ny sak og gjenbruker eksisterende svarflyt uten å 
   const manualSync = async () => {
     const response = await call('/api/admin/epost/synk', 'POST');
     assert.equal(response.status, 200);
+    await Promise.all(tasks.splice(0));
     return (await (await call('/api/admin')).json()).saker;
   };
   add('disallowed-while-disabled', { received: before });
@@ -566,6 +605,11 @@ test('direkte e-post gir én ny sak og gjenbruker eksisterende svarflyt uten å 
   assert.equal(direct.epost, recipient);
   assert.equal(direct.emne, 'Spørsmål til FAU');
   assert.equal(direct.melding, 'Fiktiv melding');
+  assert.equal(notices.length, 1);
+  const [initialNotice] = notices;
+  assert.match(initialNotice.text, /^Ny sak\n\nAvsender: Testforelder\nTema eller kilde: Direkte e-post/);
+  assert.ok(!initialNotice.text.includes(direct.emne));
+  assert.ok(!initialNotice.text.includes(direct.melding));
 
   await call('/api/saker', 'POST', { ...message, epost: recipient });
   await call('/api/admin', 'POST', { id: direct.id, emne: 'Omformulert, internt emne' });
@@ -575,10 +619,14 @@ test('direkte e-post gir én ny sak og gjenbruker eksisterende svarflyt uten å 
   assert.match(directReply.subject, /^Melding fra FAU Hellemyr \[FAU-[a-f0-9]{32}\]$/);
   assert.equal(directReply.references, undefined);
   assert.equal(otherReply.references, undefined);
+  assert.match(directReply.text, /Vennlig hilsen\nTestadministrator\nFAU Hellemyr\nhttps:\/\/hellemyrfau\.no$/);
+  assert.equal(notices.length, 2);
+  assert.notEqual(initialNotice.references, notices[1].references);
   await call('/api/admin', 'POST', { id: direct.id, status: 'arkivert' });
   add('valid-reply', { subject: 'Endret emne', extra: ['In-Reply-To: ' + directReply.messageId] });
   add('other-sender', { subject: directReply.subject, from: 'annen@example.test' });
   add('conflict', { subject: otherReply.subject, extra: ['In-Reply-To: ' + directReply.messageId] });
+  add('reply-to-notice', { subject: 'Re: FAU-innboksen', extra: ['In-Reply-To: ' + initialNotice.messageId] });
 
   saker = await manualSync();
   assert.equal(saker.filter(s => s.kilde === 'epost').length, 3);
@@ -590,6 +638,9 @@ test('direkte e-post gir én ny sak og gjenbruker eksisterende svarflyt uten å 
   assert.equal(saker.find(s => s.id === message.id).epostmeldinger.filter(e => e.retning === 'inn').length, 0);
   assert.equal(saker.filter(s => s.id !== direct.id && s.kilde === 'epost' && s.status === 'ny').length, 2);
   assert.equal(saker.filter(s => s.kilde === 'epost' && s.epost === 'annen@example.test').length, 1);
+  assert.equal(notices.length, 5);
+  assert.equal(notices[2].references, initialNotice.references);
+  assert.match(notices[2].text, /^Nytt svar\n/);
 
   assert.equal((await send({ id: direct.id, sendId: crypto.randomUUID(), svar: 'Andre svar fra FAU' })).status, 200);
   const followUp = deliveries.at(-1);
@@ -597,12 +648,17 @@ test('direkte e-post gir én ny sak og gjenbruker eksisterende svarflyt uten å 
   assert.notEqual(followUp.messageId, directReply.messageId);
   assert.equal(followUp.inReplyTo, directReply.messageId);
   assert.equal(followUp.references, directReply.messageId);
-  add('follow-up-reply', { subject: followUp.subject, extra: [
-    'In-Reply-To: ' + followUp.messageId, 'References: ' + followUp.references + ' ' + followUp.messageId
-  ] });
+  const followUpHeaders = ['In-Reply-To: ' + followUp.messageId, 'References: ' + followUp.references + ' ' + followUp.messageId];
+  add('follow-up-reply', { subject: followUp.subject, extra: followUpHeaders });
+  add('follow-up-reply', { subject: followUp.subject, extra: followUpHeaders });
   saker = await manualSync();
   assert.equal(saker.filter(s => s.kilde === 'epost').length, 3);
   assert.equal(saker.find(s => s.id === direct.id).epostmeldinger.filter(e => e.retning === 'inn').length, 2);
+  assert.equal(notices.length, 6);
+  assert.equal(notices[5].subject, initialNotice.subject);
+  assert.equal(notices[5].references, initialNotice.references);
+  assert.notEqual(notices[5].messageId, notices[2].messageId);
+  assert.notEqual(notices[5].references, followUp.references);
 
   await call('/api/admin', 'DELETE', { id: direct.id });
   add('deleted', { extra: ['In-Reply-To: ' + directReply.messageId] });
@@ -614,6 +670,7 @@ test('direkte e-post gir én ny sak og gjenbruker eksisterende svarflyt uten å 
   assert.equal(saker.filter(s => s.kilde === 'epost').length, 2);
   assert.equal(saker.find(s => s.id === message.id).epostmeldinger.filter(e => e.retning === 'inn').length, 0);
   assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM epost_import').get().n, 3);
+  assert.equal(notices.length, 6);
 
   add('retry-after-d1-failure', { subject: 'Feiltest' });
   env.DB.sqlite.exec("CREATE TRIGGER fail_email_case BEFORE INSERT ON saker WHEN NEW.emne = 'Feiltest' BEGIN SELECT RAISE(ABORT, 'test'); END");

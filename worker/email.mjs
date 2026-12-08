@@ -61,7 +61,7 @@ export async function sendReply(env, user, { id, sendId, reply, replaces, confir
     from: env.EMAIL_FROM,
     to: sak.epost,
     subject: `Melding fra FAU Hellemyr [FAU-${thread.token}]`,
-    text: `${reply}\n\nVennlig hilsen\n${user.navn}\nFAU Hellemyr`,
+    text: `${reply}\n\nVennlig hilsen\n${user.navn}\nFAU Hellemyr\nhttps://hellemyrfau.no`,
     messageId: `<fau-${sendId}@${env.EMAIL_FROM.split("@")[1]}>`,
     inReplyTo: firstSent?.melding_id,
     references: firstSent?.melding_id

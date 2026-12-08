@@ -1,5 +1,6 @@
 import { addresses, authenticate } from "./auth.mjs";
 import { canEmail, emailEnabled, emailRetry, emailSending, receiveEnabled, sendReply } from "./email.mjs";
+import { caseNotifier } from "./email/notifications.mjs";
 
 const STATUSES = ["ny", "under behandling", "besvart", "arkivert"];
 const subjectLength = 255;
@@ -62,7 +63,7 @@ export async function verifyTurnstile(token, env) {
   return result.success === true && result.action === "send-sak" && list(env.TURNSTILE_HOSTNAMES).includes(result.hostname);
 }
 
-async function submit(req, env, services) {
+async function submit(req, env, services, notify) {
   // API-/admintilgang åpner ikke mottak: innsending har en egen, eksplisitt originliste.
   if (env.SUBMISSIONS_OPEN !== "true" || !list(env.SUBMISSION_ORIGINS).includes(req.headers.get("origin")) || !env.TURNSTILE_SECRET_KEY || !env.TURNSTILE_HOSTNAMES) fail(503, "Innsending er ikke åpnet ennå. Prøv igjen senere.");
   const ip = req.headers.get("cf-connecting-ip");
@@ -80,11 +81,15 @@ async function submit(req, env, services) {
   const token = text(d.turnstileToken, 2048, 1);
   if (!await services.verifyTurnstile(token, env)) fail(400, "Botsjekken må gjøres på nytt. Prøv igjen.");
   const hash = await fingerprint(fields);
-  await env.DB.prepare(`INSERT INTO saker (id, fingerprint, mottatt, tema, melding, navn, epost, trinn)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`)
-    .bind(d.id, hash, new Date().toISOString(), ...Object.values(fields)).run();
-  const saved = await env.DB.prepare("SELECT fingerprint FROM saker WHERE id = ?").bind(d.id).first();
-  if (!saved || saved.fingerprint !== hash) fail(409, "Innsendingen er endret. Start en ny innsending.");
+  const inserted = await env.DB.prepare(`INSERT INTO saker (id, fingerprint, mottatt, tema, melding, navn, epost, trinn)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING RETURNING id`)
+    .bind(d.id, hash, new Date().toISOString(), ...Object.values(fields)).first();
+  if (inserted) {
+    notify?.({ id: d.id, navn: fields.navn, tema: fields.tema || "Nettskjema" });
+  } else {
+    const saved = await env.DB.prepare("SELECT fingerprint FROM saker WHERE id = ?").bind(d.id).first();
+    if (saved?.fingerprint !== hash) fail(409, "Innsendingen er endret. Start en ny innsending.");
+  }
   return json({ mottatt: true }, 201);
 }
 
@@ -179,19 +184,19 @@ async function lastInboxSync(env) {
   return postkasse?.siste_synk || null;
 }
 
-async function syncInbox(env) {
+async function syncInbox(env, notify) {
   const { syncInbox: importInbox } = await import("./email/imap.mjs");
-  return importInbox(env);
+  return importInbox(env, undefined, notify);
 }
 
-async function admin(req, env, services, action) {
+async function admin(req, env, services, action, ctx) {
   const user = await services.authenticate(req, env);
   if (!user || !addresses(env.ADMIN_EPOSTER).includes(user.epost)) fail(401, "Logg inn med en Google-konto som har FAU-tilgang.");
   if (action && req.method !== "POST") fail(405, "Metoden støttes ikke.");
   if (action === "sync") {
     if (!receiveEnabled(env)) return json({ venter: false });
     const epostSynk = await lastInboxSync(env);
-    const completed = await (services.syncInbox ?? syncInbox)(env);
+    const completed = await (services.syncInbox ?? syncInbox)(env, caseNotifier(env, ctx, services.sendSmtp));
     return completed ? json({ venter: false }) : json({ venter: true, epostSynk }, 202);
   }
   if (req.method === "GET") {
@@ -253,7 +258,7 @@ async function admin(req, env, services, action) {
   return json({ sak });
 }
 
-export async function handleRequest(req, env, services = { authenticate, verifyTurnstile }) {
+export async function handleRequest(req, env, services = { authenticate, verifyTurnstile }, ctx) {
   const origin = req.headers.get("origin");
   const path = new URL(req.url).pathname;
   let response;
@@ -265,13 +270,13 @@ export async function handleRequest(req, env, services = { authenticate, verifyT
     } else {
       if (path === "/api/saker") {
         if (req.method !== "POST") fail(405, "Metoden støttes ikke.");
-        response = await submit(req, env, services);
+        response = await submit(req, env, services, caseNotifier(env, ctx, services.sendSmtp));
       } else if (path === "/api/admin/konfig" && req.method === "GET") {
         response = json({ klientId: env.GOOGLE_CLIENT_ID || null });
       } else if (path === "/api/admin/svar") response = await admin(req, env, services, "send");
       else if (path === "/api/admin/saker") response = await admin(req, env, services, "create");
       else if (path === "/api/admin/lest") response = await admin(req, env, services, "read");
-      else if (path === "/api/admin/epost/synk") response = await admin(req, env, services, "sync");
+      else if (path === "/api/admin/epost/synk") response = await admin(req, env, services, "sync", ctx);
       else if (path === "/api/admin") response = await admin(req, env, services);
       else fail(404, "Fant ikke endepunktet.");
     }
@@ -302,11 +307,11 @@ export async function purgeArchived(env, now) {
   return env.DB.prepare("DELETE FROM saker WHERE status = 'arkivert' AND arkivert <= ?").bind(archiveCutoff(now)).run();
 }
 export default {
-  fetch(req, env) { return handleRequest(req, env); },
+  fetch(req, env, ctx) { return handleRequest(req, env, undefined, ctx); },
   async scheduled(event, env, ctx) {
     if (event.cron === "*/5 * * * *") {
       if (!receiveEnabled(env)) return;
-      ctx.waitUntil(syncInbox(env)
+      ctx.waitUntil(syncInbox(env, caseNotifier(env, ctx))
         .catch(() => { throw new Error("Import fra FAU-postkassen feilet."); }));
     } else {
       ctx.waitUntil(purgeArchived(env, new Date(event.scheduledTime)).catch(() => { console.error("Automatisk sletting feilet; kontroller databasetilgang."); }));

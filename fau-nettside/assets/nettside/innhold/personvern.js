@@ -16,6 +16,7 @@ export default t => ({
           <li><strong>${t("personvern.hva-vi-samler-inn.forma-l")}</strong> ${t("personvern.hva-vi-samler-inn.a-behandle-saken-din")}</li>
           <li><strong>${t("personvern.hva-vi-samler-inn.lagring")}</strong> ${t("personvern.hva-vi-samler-inn.aktive-saker-beholdes-mens")}</li>
           <li><strong>${t("personvern.hva-vi-samler-inn.epostsvar")}</strong> ${t("personvern.hva-vi-samler-inn.svar-pa-epost")}</li>
+          <li>${t("personvern.hva-vi-samler-inn.epostvarsler-til-fau")}</li>
           <li><strong>${t("personvern.hva-vi-samler-inn.innlogging-og-botsjekk")}</strong> ${t("personvern.hva-vi-samler-inn.administratorer-logger-inn-med")}</li>
           <li><strong>${t("personvern.hva-vi-samler-inn.dine-rettigheter")}</strong> ${t("personvern.hva-vi-samler-inn.du-kan-kontakte-fau")}</li>
           <li><strong>${t("personvern.hva-vi-samler-inn.behandlingsansvarlig")}</strong> ${t("personvern.hva-vi-samler-inn.fau-ved-hellemyr-skole")}</li>
