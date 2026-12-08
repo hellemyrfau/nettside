@@ -68,9 +68,11 @@ test('innsending lagres én gang; endret innhold kan ikke overskrive samme ID', 
   assert.equal((await call('/api/saker', 'POST', { ...message, melding: 'Endret innhold' })).status, 409);
   const response = await call('/api/admin');
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  const { saker, manuellSak } = await response.json();
+  const { saker, manuellSak, saksemne } = await response.json();
   assert.equal(manuellSak, true);
+  assert.equal(saksemne, true);
   assert.equal(saker[0].melding, message.melding);
+  assert.equal(saker[0].emne, message.melding);
   assert.equal(saker[0].epost, '');
   assert.equal(saker[0].kilde, 'nettskjema');
   assert.equal(saker[0].ulest, true);
@@ -220,21 +222,26 @@ test('migreringene gir eksisterende saker kilde og fjerner tildeling uten å fje
   assert.deepEqual({ ...logg }, { hvem: user.navn, epost: user.epost, tekst: 'sendte svar på e-post' });
 });
 
-test('admin kan lagre en manuell sak med eller uten e-post; gjentakelse sender ingenting', async () => {
-  let sent = 0;
-  const { call, send } = emailSetup(async () => { sent++; return 'sendt'; });
+test('admin kan opprette en tom sak eller lagre bakgrunn én gang uten å sende', async () => {
+  const deliveries = [];
+  const { call, send } = emailSetup(async (_env, mail) => { deliveries.push(mail); return 'sendt'; });
   const path = '/api/admin/saker';
-  const form = { id: crypto.randomUUID(), melding: '  Fiktiv SMS  ' };
+  const form = { id: crypto.randomUUID(), emne: ' Fiktiv SMS ', bakgrunn: '  Tidligere kommunikasjon  ' };
   assert.equal((await call(path, 'POST', form, 'invalid')).status, 401);
   assert.equal((await call(path)).status, 405);
-  assert.equal((await call(path, 'POST', { ...form, melding: ' ' })).status, 400);
+  assert.equal((await call(path, 'POST', { ...form, emne: ' ' })).status, 400);
+  assert.equal((await call(path, 'POST', { ...form, emne: 'x'.repeat(256) })).status, 400);
   assert.equal((await call(path, 'POST', { ...form, epost: 'ingen adresse' })).status, 400);
   const saves = await Promise.all([call(path, 'POST', form), call(path, 'POST', form)]);
   for (const response of saves) {
     assert.equal(response.status, 201);
     const { sak } = await response.json();
     assert.equal(sak.id, form.id);
-    assert.equal(sak.melding, 'Fiktiv SMS');
+    assert.equal(sak.emne, 'Fiktiv SMS');
+    assert.equal(sak.melding, '');
+    assert.equal(sak.notater.length, 1);
+    assert.equal(sak.notater[0].tekst, 'Tidligere kommunikasjon');
+    assert.equal(sak.notater[0].hvem, user.navn);
     assert.equal(sak.kilde, 'manuell');
     assert.equal(sak.status, 'under behandling');
     assert.equal(sak.ulest, false);
@@ -243,15 +250,50 @@ test('admin kan lagre en manuell sak med eller uten e-post; gjentakelse sender i
     assert.equal(sak.logg[0].hvem, user.navn);
     assert.match(sak.logg[0].hva, /opprettet saken manuelt/);
   }
-  assert.equal((await call(path, 'POST', { ...form, melding: 'Endret melding' })).status, 409);
+  assert.equal((await call(path, 'POST', { ...form, bakgrunn: 'Endret bakgrunn' })).status, 409);
   assert.equal((await send({ id: form.id, sendId: crypto.randomUUID() })).status, 400);
-  const withEmail = { id: crypto.randomUUID(), navn: 'Fiktiv forelder', epost: recipient, melding: 'Fiktiv privat e-post' };
+  const titleOnly = { id: crypto.randomUUID(), emne: 'En sak uten kontaktopplysninger' };
+  const { sak: withoutContact } = await (await call(path, 'POST', titleOnly)).json();
+  assert.equal(withoutContact.epost, '');
+  assert.equal(withoutContact.navn, '');
+  assert.deepEqual(withoutContact.notater, []);
+
+  const withEmail = { id: crypto.randomUUID(), epost: recipient, emne: 'Internt emne', bakgrunn: '' };
   const { sak } = await (await call(path, 'POST', withEmail)).json();
   assert.equal(sak.kanSvarePaEpost, true);
   assert.equal(sak.epost, recipient);
-  assert.equal(sent, 0);
+  assert.equal(sak.melding, '');
+  assert.deepEqual(sak.notater, []);
+  assert.deepEqual(sak.epostmeldinger, []);
+  assert.equal(deliveries.length, 0);
   assert.equal((await send({ id: withEmail.id, sendId: crypto.randomUUID() })).status, 200);
-  assert.equal(sent, 1);
+  assert.equal(deliveries.length, 1);
+  assert.match(deliveries[0].subject, /^Melding fra FAU Hellemyr \[FAU-[a-f0-9]{32}\]$/);
+});
+
+test('saksemner kan genereres og redigeres uten å endre meldingen eller lesemarkeringen', async () => {
+  const { env, call, message } = setup();
+  const melding = 'En   lengre\n melding med flere ord enn seks';
+  await call('/api/saker', 'POST', { ...message, tema: 'Skolemiljø og trivsel', melding });
+  const insert = env.DB.sqlite.prepare("INSERT INTO saker (id, fingerprint, mottatt, melding, kilde) VALUES (?, ?, ?, ?, 'epost')");
+  const oldEmail = crypto.randomUUID();
+  const oldEmpty = crypto.randomUUID();
+  insert.run(oldEmail, 'id-1', '2026-12-08T20:00:00Z', 'Fiktiv e-post uten emne');
+  insert.run(oldEmpty, 'id-2', '2026-12-08T20:00:00Z', '');
+  const { saker } = await (await call('/api/admin')).json();
+  assert.equal(saker.find(s => s.id === message.id).emne, 'En lengre melding med flere ord');
+  assert.equal(saker.find(s => s.id === message.id).tema, 'Skolemiljø og trivsel');
+  assert.equal(saker.find(s => s.id === oldEmail).emne, 'Fiktiv e-post uten emne');
+  assert.equal(saker.find(s => s.id === oldEmpty).emne, 'Sak uten emne');
+  assert.equal((await call('/api/admin', 'POST', { id: message.id, emne: '' })).status, 400);
+  assert.equal((await call('/api/admin', 'POST', { id: message.id, emne: 'Endret' }, 'uenig')).status, 401);
+  const { sak } = await (await call('/api/admin', 'POST', { id: message.id, emne: '  Nytt\n emne  ' })).json();
+  assert.equal(sak.emne, 'Nytt emne');
+  assert.equal(sak.melding, melding);
+  assert.equal(sak.status, 'ny');
+  assert.equal(sak.ulest, true);
+  assert.equal(sak.mottattVersjon, 1);
+  assert.ok(sak.logg.some(h => h.hva === 'oppdaterte emnet' && h.hvem === user.navn));
 });
 
 function emailSetup(sendSmtp, sync) {
@@ -523,9 +565,11 @@ test('direkte e-post gir én ny sak og gjenbruker eksisterende svarflyt uten å 
   assert.equal(direct.melding, 'Fiktiv melding');
 
   await call('/api/saker', 'POST', { ...message, epost: recipient });
+  await call('/api/admin', 'POST', { id: direct.id, emne: 'Omformulert, internt emne' });
   assert.equal((await send({ id: direct.id, sendId: crypto.randomUUID() })).status, 200);
   assert.equal((await send({ sendId: crypto.randomUUID() })).status, 200);
   const [directReply, otherReply] = deliveries;
+  assert.match(directReply.subject, /^Melding fra FAU Hellemyr \[FAU-[a-f0-9]{32}\]$/);
   await call('/api/admin', 'POST', { id: direct.id, status: 'arkivert' });
   add('valid-reply', { subject: 'Endret emne', extra: ['In-Reply-To: ' + directReply.messageId] });
   add('other-sender', { subject: directReply.subject, from: 'annen@example.test' });
@@ -535,6 +579,7 @@ test('direkte e-post gir én ny sak og gjenbruker eksisterende svarflyt uten å 
   assert.equal(saker.filter(s => s.kilde === 'epost').length, 3);
   const reopened = saker.find(s => s.id === direct.id);
   assert.equal(reopened.status, 'under behandling');
+  assert.equal(reopened.emne, 'Omformulert, internt emne');
   assert.equal(reopened.ulest, true);
   assert.equal(reopened.epostmeldinger.filter(e => e.retning === 'inn').length, 1);
   assert.equal(saker.find(s => s.id === message.id).epostmeldinger.filter(e => e.retning === 'inn').length, 0);

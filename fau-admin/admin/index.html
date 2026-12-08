@@ -27,17 +27,18 @@
   .topp h1 span { font-weight: 600; color: var(--ink-soft); font-size: .85rem; margin-left: .35rem; }
   .topp .meg { font-size: .85rem; color: var(--ink-soft); }
   .lenkeknapp { background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: .35rem .75rem; font-size: .85rem; font-weight: 650; cursor: pointer; }
-  .ny-sak-dialog { width: min(30rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); border: 1px solid var(--line); border-radius: 16px; padding: 1.2rem; }
-  .ny-sak-dialog::backdrop { background: rgb(44 34 48 / .45); }
-  .ny-sak-dialog h2 { margin: 0 0 .8rem; font-size: 1.2rem; }
-  .ny-sak-dialog fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: .75rem; }
-  .ny-sak-dialog label { display: grid; gap: .2rem; font-size: .9rem; font-weight: 650; }
-  .ny-sak-dialog input, .ny-sak-dialog textarea { width: 100%; padding: .45rem .6rem; border: 1.5px solid var(--line); border-radius: 8px; }
-  .ny-sak-dialog textarea { resize: vertical; min-height: 6rem; }
-  .ny-sak-handlinger { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
-  .ny-sak-handlinger .send { max-width: none; border-radius: 10px; }
-  #ny-sak-feil { margin: 0; color: var(--hoved-tekst); font-size: .85rem; }
-  #ny-sak-feil:empty { display: none; }
+  .sak-dialog { width: min(30rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); border: 1px solid var(--line); border-radius: 16px; padding: 1.2rem; }
+  .sak-dialog::backdrop { background: rgb(44 34 48 / .45); }
+  .sak-dialog h2 { margin: 0 0 .8rem; font-size: 1.2rem; }
+  .sak-dialog fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: .75rem; }
+  .sak-dialog label { display: grid; gap: .2rem; font-size: .9rem; font-weight: 650; }
+  .sak-dialog input, .sak-dialog textarea { width: 100%; padding: .45rem .6rem; border: 1.5px solid var(--line); border-radius: 8px; }
+  .sak-dialog textarea { resize: vertical; min-height: 6rem; }
+  .sak-dialog-handlinger { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+  .sak-dialog-handlinger .send { max-width: none; border-radius: 10px; }
+  .sak-dialog-feil { margin: 0; color: var(--hoved-tekst); font-size: .85rem; }
+  .sak-dialog-feil:empty { display: none; }
+  .sak-dialog-hjelp { margin: -.5rem 0 0; font-size: .8rem; color: var(--ink-soft); }
 
   .innlogging { max-width: 24rem; margin: 12vh auto; text-align: center; padding: 0 16px; }
   .innlogging .kort { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 2rem 1.5rem; box-shadow: 0 10px 30px rgba(44,34,48,.06); }
@@ -55,28 +56,33 @@
   .faner button { flex: 0 0 auto; border: none; background: none; border-radius: 999px; padding: .3rem .7rem; font-size: .82rem; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
   .faner button[aria-pressed="true"] { background: var(--natt); color: #fff; }
   .samtaler { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
-  .samtale { display: grid; grid-template-columns: 12px 42px 1fr; gap: .2rem .6rem; align-items: center; width: 100%; text-align: left; border: none; background: none; padding: .7rem .8rem .7rem .4rem; cursor: pointer; border-bottom: 1px solid #f3eee7; }
+  .samtale { display: grid; grid-template-columns: 12px 42px minmax(0, 1fr); gap: .2rem .6rem; align-items: center; width: 100%; text-align: left; border: none; background: none; padding: .7rem .8rem .7rem .4rem; cursor: pointer; border-bottom: 1px solid #f3eee7; }
   .samtale:hover { background: #faf6f0; }
   .samtale[aria-current="true"] { background: color-mix(in srgb, var(--hoved) 9%, #fff); }
   .prikk { width: 9px; height: 9px; border-radius: 50%; justify-self: center; }
   .samtale.ulest .prikk { background: var(--bla); }
   .samtale.oppfolging .prikk { background: var(--behandling); }
   .avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .95rem; color: #fff; background: var(--a, #b9aeb3); flex: 0 0 auto; }
-  .samtale-tekst { min-width: 0; display: grid; }
+  .samtale-tekst { display: grid; grid-template-columns: minmax(0, 1fr); }
   .samtale-rad { display: flex; gap: .4rem; align-items: baseline; }
-  .samtale-navn { font-weight: 700; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .samtale.ulest .samtale-navn { font-weight: 850; }
+  .samtale-emne { font-weight: 750; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .samtale.ulest .samtale-emne { font-weight: 850; }
   .samtale-tid { font-size: .78rem; color: var(--ink-soft); flex: 0 0 auto; }
-  .samtale-tema { font-size: .78rem; font-weight: 700; color: var(--hoved-tekst); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .samtale-utdrag { font-size: .88rem; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .samtale-navn { font-size: .88rem; font-weight: 650; overflow-wrap: anywhere; }
+  .sakstype { color: var(--ink-soft); font-size: .82rem; overflow-wrap: anywhere; }
+  .samtale-utdrag { font-size: .88rem; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
   .tom-liste { padding: 2rem 1rem; text-align: center; color: var(--ink-soft); }
 
   .trad-side { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--bg); }
   .trad-topp { display: flex; align-items: center; gap: .7rem; padding: .6rem 1rem; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.92); }
   .tilbake { display: none; border: none; background: none; color: var(--bla); font-size: 1rem; font-weight: 650; cursor: pointer; padding: .3rem .2rem; }
   .trad-tittel { flex: 1; min-width: 0; }
-  .trad-tittel strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .trad-tittel span { font-size: .8rem; color: var(--ink-soft); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .trad-emnerad { display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: baseline; }
+  .trad-emnerad h2 { min-width: 0; margin: 0; font-size: 1.1rem; line-height: 1.2; overflow-wrap: anywhere; }
+  #rediger-emne { padding: .2rem .5rem; font-size: .75rem; }
+  #t-type { margin: .2rem 0 0; }
+  #t-navn { margin: .2rem 0 0; font-size: .92rem; font-weight: 650; overflow-wrap: anywhere; }
+  .tom-melding { margin: 1rem auto; color: var(--ink-soft); font-size: .9rem; }
   .status-velger { border: 1.5px solid var(--line); border-radius: 999px; padding: .3rem .6rem; font-size: .82rem; font-weight: 750; background: #fff; color: var(--sf, var(--ink)); }
   .info-knapp { border: 1.5px solid var(--line); background: #fff; border-radius: 50%; width: 34px; height: 34px; font-weight: 800; color: var(--ink-soft); cursor: pointer; flex: 0 0 auto; }
   .meldinger { flex: 1; overflow-y: auto; padding: 1.2rem 1rem 1rem; display: flex; flex-direction: column; gap: .3rem; }
@@ -139,6 +145,9 @@
     .boble { max-width: 85%; }
     .topp .meg { display: none; }
     .trad-topp .avatar { display: none; }
+    .trad-topp { display: grid; grid-template-columns: 1fr auto auto; gap: .35rem .65rem; }
+    .trad-tittel { grid-area: 2 / 1 / auto / -1; }
+    .tilbake { justify-self: start; }
   }
 </style>
 </head>
@@ -181,7 +190,14 @@
     <div class="trad-topp" id="trad-topp" hidden>
       <button class="tilbake" id="tilbake">‹ Saker</button>
       <div class="avatar" id="t-avatar" aria-hidden="true"></div>
-      <div class="trad-tittel"><strong id="t-navn"></strong><span id="t-meta"></span></div>
+      <div class="trad-tittel">
+        <div class="trad-emnerad">
+          <h2 id="t-emne"></h2>
+          <button class="lenkeknapp" id="rediger-emne" type="button" hidden>Rediger emne</button>
+        </div>
+        <p class="sakstype" id="t-type"></p>
+        <p id="t-navn"></p>
+      </div>
       <select class="status-velger" id="t-status" aria-label="Status"></select>
       <button class="info-knapp" id="info" aria-label="Detaljer" title="Detaljer">i</button>
     </div>
@@ -201,17 +217,33 @@
   </section>
 </div>
 
-<dialog class="ny-sak-dialog" id="ny-sak-dialog" aria-labelledby="ny-sak-tittel">
+<dialog class="sak-dialog" id="ny-sak-dialog" aria-labelledby="ny-sak-tittel">
   <h2 id="ny-sak-tittel">Ny sak</h2>
   <form id="ny-sak-skjema">
     <fieldset id="ny-sak-felt">
-      <label>Melding <textarea name="melding" rows="5" maxlength="10000" required autofocus></textarea></label>
+      <label>Emne (påkrevd) <input name="emne" maxlength="255" required autofocus></label>
       <label>Navn (valgfritt) <input name="navn" maxlength="200"></label>
       <label>E-post (valgfritt) <input name="epost" type="email" maxlength="254"></label>
-      <p id="ny-sak-feil" role="alert"></p>
-      <div class="ny-sak-handlinger">
+      <label>Bakgrunn for saken (valgfritt) <textarea name="bakgrunn" rows="4" maxlength="10000" aria-describedby="bakgrunn-hjelp"></textarea></label>
+      <p class="sak-dialog-hjelp" id="bakgrunn-hjelp">Legg inn tidligere kommunikasjon eller et internt notat.</p>
+      <p class="sak-dialog-feil" id="ny-sak-feil" role="alert"></p>
+      <div class="sak-dialog-handlinger">
         <button class="lenkeknapp" id="lukk-ny-sak" type="button">Lukk</button>
         <button class="send" type="submit">Lagre sak</button>
+      </div>
+    </fieldset>
+  </form>
+</dialog>
+
+<dialog class="sak-dialog" id="emne-dialog" aria-labelledby="rediger-emne-tittel">
+  <h2 id="rediger-emne-tittel">Rediger emne</h2>
+  <form id="emne-skjema">
+    <fieldset id="emne-felt">
+      <label>Emne <input name="emne" maxlength="255" required autofocus></label>
+      <p class="sak-dialog-feil" id="emne-feil" role="alert"></p>
+      <div class="sak-dialog-handlinger">
+        <button class="lenkeknapp" id="lukk-emne" type="button">Avbryt</button>
+        <button class="send" type="submit">Lagre emne</button>
       </div>
     </fieldset>
   </form>
@@ -250,10 +282,17 @@ import { request } from "/assets/api.js";
     return d.toLocaleDateString("nb-NO", { weekday: diff < 7 ? "long" : undefined, day: "numeric", month: "long", year: d.getFullYear() !== i.getFullYear() ? "numeric" : undefined });
   };
   const kortTid = iso => { const d = dagNavn(iso); return d === "I dag" ? klokke(iso) : d === "I går" ? "I går" : new Date(iso).toLocaleDateString("nb-NO", { day: "numeric", month: "short" }); };
-  const avsender = s => s.navn || s.epost?.split("@")[0] || (s.kilde === "manuell" ? "Uten navn" : "Anonym forelder");
+  const saksemne = s => s.emne || "Sak uten emne";
+  const avsender = s => s.navn || s.epost || "Kontakt ikke oppgitt";
+  const kontakt = s => s.navn && s.epost ? `${s.navn} <${s.epost}>` : avsender(s);
   const initialer = s => !s.navn && !s.epost ? "?" : avsender(s).split(/\s+/).map(x => x[0]).slice(0, 2).join("").toUpperCase();
   const avatarFarge = s => AVATARFARGER[[...String(s.id)].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATARFARGER.length];
   const sisteAktivitet = s => [s.mottatt, ...(s.svar || []).map(v => v.tid), ...(s.notater || []).map(v => v.tid), ...(s.epostmeldinger || []).map(v => v.tid)].sort().pop();
+  const sakshendelser = s => (s.melding ? [{ type: "inn", tid: s.mottatt, tekst: s.melding }] : [])
+    .concat((s.svar || []).map(v => ({ ...v, type: "ut" })))
+    .concat((s.epostmeldinger || []).map(v => ({ ...v, type: v.retning })))
+    .concat((s.notater || []).map(v => ({ ...v, type: "notat" })))
+    .sort((a, b) => a.tid.localeCompare(b.tid));
 
   async function api(metode, body, sti = "/api/admin", signal) {
     const foresporselToken = token;
@@ -273,6 +312,8 @@ import { request } from "/assets/api.js";
     visning = "innboks";
     $("app").classList.remove("i-trad");
     $("ny-sak-dialog").close();
+    $("emne-dialog").close();
+    $("emne-skjema").reset();
     $("ny-sak-skjema").reset();
     $("ny-sak-feil").textContent = "";
     nySakId = null;
@@ -287,7 +328,8 @@ import { request } from "/assets/api.js";
   async function hent() { visInnboks(await api("GET")); }
   function visInnboks(d) {
     saker = d.saker; meg = d.bruker; epostSending = d.epostSending === true;
-    $("ny-sak").hidden = d.manuellSak !== true;
+    $("ny-sak").hidden = d.saksemne !== true;
+    $("rediger-emne").hidden = d.saksemne !== true;
     const synk = $("epost-synk");
     synk.hidden = !d.epostMottak;
     synk.textContent = d.epostSynk ? "Sist hentet e-post " + new Date(d.epostSynk).toLocaleString("nb-NO") : "E-post er ennå ikke hentet.";
@@ -319,11 +361,11 @@ import { request } from "/assets/api.js";
     const q = $("sok").value.trim().toLowerCase();
     document.querySelectorAll("#faner button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.visning === visning)));
     const vis = saker.filter(s => iValgtVisning(s)
-      && (!q || [s.melding, s.emne, s.navn, s.epost, s.tema, sakstype(s), ...(s.svar || []).map(v => v.tekst), ...(s.epostmeldinger || []).map(v => v.tekst)].join(" ").toLowerCase().includes(q)))
+      && (!q || [saksemne(s), s.navn, s.epost, sakstype(s), ...sakshendelser(s).map(v => v.tekst)].join(" ").toLowerCase().includes(q)))
       .sort((a, b) => sisteAktivitet(b).localeCompare(sisteAktivitet(a)));
     $("samtaler").innerHTML = vis.length ? vis.map(s => {
-      const nyeste = [...(s.svar || []), ...(s.epostmeldinger || [])].sort((a, b) => b.tid.localeCompare(a.tid))[0];
-      const siste = nyeste ? nyeste.hvem.split(" ")[0] + ": " + nyeste.tekst : s.emne || s.melding;
+      const siste = sakshendelser(s).at(-1);
+      const utdrag = siste ? (siste.type === "notat" ? "Internt notat: " : "") + siste.tekst : "";
       const ulest = erUlest(s);
       const markering = ulest ? "ulest" : s.status === "under behandling" ? "oppfolging" : "";
       const statusTekst = ulest ? "Ulest melding" : STATUSNAVN[s.status];
@@ -332,9 +374,10 @@ import { request } from "/assets/api.js";
         <span class="kun-skjermleser">${statusTekst}</span>
         <span class="avatar" style="--a:${avatarFarge(s)}" aria-hidden="true">${esc(initialer(s))}</span>
         <span class="samtale-tekst">
-          <span class="samtale-rad"><span class="samtale-navn">${esc(avsender(s))}${s.trinn ? " · " + esc(s.trinn) : ""}</span><span class="samtale-tid">${kortTid(sisteAktivitet(s))}</span></span>
-          <span class="samtale-tema">${esc(sakstype(s))}</span>
-          <span class="samtale-utdrag">${esc(siste)}</span>
+          <span class="samtale-rad"><span class="samtale-emne">${esc(saksemne(s))}</span><span class="samtale-tid">${kortTid(sisteAktivitet(s))}</span></span>
+          <span class="sakstype">${esc(sakstype(s))}</span>
+          <span class="samtale-navn">${esc(kontakt(s))}</span>
+          ${utdrag ? `<span class="samtale-utdrag">${esc(utdrag)}</span>` : ""}
         </span></button></li>`;
     }).join("") : `<li class="tom-liste">${q ? "Ingen treff." : visning === "arkiv" ? "Ingen arkiverte saker." : "Innboksen er tom."}</li>`;
   }
@@ -345,15 +388,12 @@ import { request } from "/assets/api.js";
     $("tom-trad").hidden = har; $("trad-topp").hidden = !har; $("meldinger").hidden = !har; $("skriv").hidden = !har;
     if (!har) { $("detaljer").hidden = true; return; }
     $("t-avatar").textContent = initialer(s); $("t-avatar").style.setProperty("--a", avatarFarge(s));
-    $("t-navn").textContent = avsender(s);
-    $("t-meta").textContent = [sakstype(s), s.trinn, s.epost || (s.navn ? "ingen e-post" : "anonym")].filter(Boolean).join(" · ");
+    $("t-emne").textContent = saksemne(s);
+    $("t-type").textContent = sakstype(s);
+    $("t-navn").textContent = kontakt(s);
     tegnStatus(s);
 
-    const hendelser = [{ type: "inn", tid: s.mottatt, tekst: [s.emne, s.melding].filter(Boolean).join("\n\n") }]
-      .concat((s.svar || []).map(v => ({ ...v, type: "ut" })))
-      .concat((s.epostmeldinger || []).map(v => ({ ...v, type: v.retning })))
-      .concat((s.notater || []).map(v => ({ type: "notat", tid: v.tid, tekst: v.tekst, hvem: v.hvem })))
-      .sort((a, b) => a.tid.localeCompare(b.tid));
+    const hendelser = sakshendelser(s);
     let forrigeDag = "";
     $("meldinger").innerHTML = hendelser.map(h => {
       const dag = dagNavn(h.tid); const dagHtml = dag !== forrigeDag ? `<div class="dag">${dag}</div>` : ""; forrigeDag = dag;
@@ -362,7 +402,8 @@ import { request } from "/assets/api.js";
       const retry = kanSvare(s) && h.nyttForsok
         ? `<button type="button" class="lenkeknapp prov-igjen" data-send-id="${esc(h.id)}" ${opptatt ? "disabled" : ""}>${h.nyttForsok === "bekreft" ? "Vurder ny utsending" : "Prøv sendingen igjen"}</button>` : "";
       return dagHtml + `<div class="boble ${h.type}">${esc(h.tekst)}</div><div class="under ${h.type}">${under}${status}</div>` + retry;
-    }).join("") + (s.status === "arkivert" ? `<div class="system">Saken er arkivert</div>` : "");
+    }).join("") + (hendelser.length ? "" : '<p class="tom-melding">Ingen meldinger ennå</p>')
+      + (s.status === "arkivert" ? '<div class="system">Saken er arkivert</div>' : "");
     $("meldinger").scrollTop = $("meldinger").scrollHeight;
     oppdaterSkriv(s);
 
@@ -382,7 +423,9 @@ import { request } from "/assets/api.js";
     if (!kanSvare(s)) modus = "notat";
     const notat = modus === "notat";
     const forsok = !notat && sendeforsok.get(valgt);
+    const forsteEpost = !s.melding && !s.svar?.length && !s.epostmeldinger?.length;
     document.querySelectorAll(".modus button").forEach(b => {
+      if (b.dataset.m === "svar") b.textContent = forsteEpost ? "E-post" : "Svar";
       b.disabled = opptatt || (b.dataset.m === "svar" && !kanSvare(s));
       b.setAttribute("aria-pressed", String(b.dataset.m === modus));
     });
@@ -391,16 +434,16 @@ import { request } from "/assets/api.js";
     $("tekst").style.height = "auto";
     $("tekst").readOnly = opptatt || Boolean(forsok);
     $("tekst").maxLength = notat ? 5000 : 10000;
-    $("tekst").placeholder = notat ? "Internt notat – bare FAU ser dette …" : "Skriv et svar …";
+    $("tekst").placeholder = notat ? "Internt notat – bare FAU ser dette …" : forsteEpost ? "Skriv en e-post …" : "Skriv et svar …";
     $("mottaker").hidden = notat;
     $("mottaker").textContent = notat ? "" : "Til: " + s.epost;
-    $("send").textContent = notat ? "Lagre notat" : forsok ? "Prøv sendingen igjen" : "Send svar på e-post";
+    $("send").textContent = notat ? "Lagre notat" : forsok ? "Prøv sendingen igjen" : forsteEpost ? "Send e-post" : "Send svar på e-post";
     $("send").disabled = opptatt || !$("tekst").value.trim();
     $("skriv-hjelp").textContent = notat
-      ? (!s.epost ? "Innsenderen oppga ingen e-postadresse. Du kan lagre et internt notat."
+      ? (!s.epost ? "Saken har ingen e-postadresse. Du kan lagre et internt notat."
         : !s.kanSvarePaEpost && epostSending ? "Saken har ingen gyldig e-postadresse. Du kan lagre et internt notat."
         : !epostSending ? "E-postsending er stengt. Interne notater kan fortsatt lagres." : "Notatet vises bare for FAU.")
-      : "Svaret sendes på e-post og vises her i saken.";
+      : "Meldingen sendes på e-post og vises her i saken.";
   }
 
   function aapne(id) {
@@ -432,12 +475,17 @@ import { request } from "/assets/api.js";
       tegnListe();
     } catch { /* Behold markeringen så åpning av saken kan forsøke igjen. */ }
   }
+  async function lagreSaksfelter(id, felt) {
+    const sesjon = token;
+    const { sak } = await api("POST", { id, ...felt });
+    if (token !== sesjon) return;
+    saker = saker.map(x => x.id === sak.id ? sak : x);
+    tegnInnboks();
+    return sak;
+  }
   async function endre(felt, stille) {
     try {
-      const { sak } = await api("POST", { id: valgt, ...felt });
-      saker = saker.map(x => x.id === sak.id ? sak : x);
-      tegnInnboks();
-      return sak;
+      return await lagreSaksfelter(valgt, felt);
     } catch (e) {
       if (e.message !== "401" && !stille) { $("meldinger").insertAdjacentHTML("beforeend", `<div class="melding-feil">Kunne ikke lagre: ${esc(e.message)}</div>`); }
     }
@@ -457,8 +505,8 @@ import { request } from "/assets/api.js";
     const data = Object.fromEntries(new FormData(nySakSkjema));
     const feil = $("ny-sak-feil");
     feil.textContent = "";
-    if (!data.melding.trim()) {
-      feil.textContent = "Skriv inn meldingen.";
+    if (!data.emne.trim()) {
+      feil.textContent = "Skriv inn et emne.";
       return;
     }
     nySakId ??= crypto.randomUUID();
@@ -478,6 +526,42 @@ import { request } from "/assets/api.js";
       if (token === sesjon) feil.textContent = error.message;
     } finally {
       nySakFelt.disabled = false;
+    }
+  });
+
+  const emneDialog = $("emne-dialog");
+  const emneSkjema = $("emne-skjema");
+  const emneFelt = $("emne-felt");
+  const emneInput = emneSkjema.elements.emne;
+  let emneSakId;
+  $("rediger-emne").addEventListener("click", () => {
+    const sak = saker.find(s => s.id === valgt);
+    if (!sak || opptatt || $("oppdater").disabled) return;
+    emneSakId = sak.id;
+    emneInput.value = saksemne(sak);
+    $("emne-feil").textContent = "";
+    emneDialog.showModal();
+  });
+  $("lukk-emne").addEventListener("click", () => emneDialog.close());
+  emneDialog.addEventListener("cancel", e => { if (emneFelt.disabled) e.preventDefault(); });
+  emneSkjema.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (emneFelt.disabled) return;
+    const emne = emneInput.value.trim();
+    const feil = $("emne-feil");
+    if (!emne) {
+      feil.textContent = "Skriv inn et emne.";
+      return;
+    }
+    feil.textContent = "";
+    emneFelt.disabled = true;
+    const sesjon = token;
+    try {
+      if (await lagreSaksfelter(emneSakId, { emne })) emneDialog.close();
+    } catch (error) {
+      if (token === sesjon) feil.textContent = error.message;
+    } finally {
+      emneFelt.disabled = false;
     }
   });
 
