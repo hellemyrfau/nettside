@@ -199,31 +199,31 @@ utenfor driftsloggen.
    pris, databehandleravtale og at Webhuset tillater SMTP/IMAP fra Cloudflare Workers.
    Bruk en egen FAU-postkasse. Hold den tilgjengelig i webmail for oppfølging av
    returer og svar som ligger utenfor automatisk import.
-2. Bruk separat test-Worker, D1-database og testpostkasse. Preview-nettsiden er
-   koblet til produksjons-API-et og er uegnet som isolert testmiljø. Kjør alle
-   migreringer på testdatabasen. Sett `EMAIL_FROM` til den fulle postkasseadressen,
-   `EMAIL_PROVIDER=webhuset` og legg passordet i Worker-secret
-   `WEBHUSET_MAIL_PASSWORD`. Bruk `EMAIL_RECEIVE_ENABLED=true` og
-   `EMAIL_SEND_ENABLED=true` kun for testmiljøet. I lokal utvikling kan disse
-   verdiene angis i den ignorerte filen `.dev.vars.local`.
-3. Send en oppdiktet sak fra testpostkassen, svar fra admin og sjekk at Webhuset
-   godtar meldingen. Bruk «Svar» i testpostkassen, vent på IMAP-jobben og oppdater
-   innboksen. Kontroller at utgående og innkommende melding vises én gang hver,
+2. Verifiser IMAP med separat test-Worker og D1-database. Preview-nettsiden
+   bruker produksjons-API-et. Sett `EMAIL_FROM` til den fulle FAU-adressen og
+   legg postkassepassordet i Worker-secret `WEBHUSET_MAIL_PASSWORD`. Slå på
+   `EMAIL_RECEIVE_ENABLED` for å verifisere at Workeren kan lese postkassen.
+   Stans mottaket på test-Workeren før produksjons-Workeren kobles til samme
+   postkasse. Lokalt kan innstillingene legges i den ignorerte `.dev.vars.local`.
+3. Avtal produksjonsmigrering, deploy og aktivering hver for seg. Kjør
+   migreringene før Worker-koden publiseres. Behold bryterne av under første
+   publisering. Slå på `EMAIL_RECEIVE_ENABLED` og `EMAIL_SEND_ENABLED` ved
+   avtalt test eller åpning, og hold den aktive konfigurasjonen dokumentert.
+4. Opprett en oppdiktet sak med en annen adresse som FAU kontrollerer. Send fra
+   admin med `svar@hellemyrfau.no` som avsender. Bruk «Svar» fra den andre
+   adressen, vent på IMAP-jobben og oppdater innboksen. Kontroller at utgående
+   og innkommende melding vises én gang hver,
    at en besvart eller arkivert sak gjenåpnes og at arkiveringsdatoen nullstilles.
    Test dobbeltklikk, pause, feil avsender og sak uten adresse. Kontroller at
    IMAP-jobben fullfører på Workers Free og at Webhusets spamfilter ikke skjuler
-   gyldige svar. Fjern oppdiktede meldinger fra D1 og testpostkassen etter testen.
-4. Etter godkjent test og uttrykkelig avtale, kjør produksjonsmigreringen før
-   Worker-koden publiseres. Avtal deploy og aktivering hver for seg. Behold
-   av/på-verdiene i Worker-konfigurasjonen, slik at de er synlige ved neste
-   ordinære publisering.
+   gyldige svar. Fjern testsaken fra D1 og de oppdiktede e-postene fra postkassene
+   etter testen.
 
 ### Sending, mottak og pause
 
 - «Akseptert av e-posttjenesten» betyr at sendetjenesten har tatt imot
-  meldingen. Kontroller returer i webmail eller AhaSends leveringslogg hvis
-  den tjenesten ble brukt. «Sending ikke bekreftet» betyr at utfallet er
-  ukjent. Sjekk først leverandøren og velg deretter eventuelt «Vurder ny
+  meldingen. Kontroller returer i webmail. «Sending ikke bekreftet» betyr
+  at utfallet er ukjent. Sjekk først Webhuset og velg deretter eventuelt «Vurder ny
   utsending» i admin. Et nytt SMTP-forsøk kan gi mottakeren en kopi.
 - Aktive forsøk sperrer samtidige nye forsøk på samme melding. En Worker
   som avbrytes før utfallet er lagret, viser forsøket som uavklart etter
@@ -241,25 +241,7 @@ utenfor driftsloggen.
   rutine for sletting av disse kopiene, inkludert papirkurven, i tråd med
   FAUs personvern og oppbevaring.
 
-### Valgfri AhaSend
-
-Bruk Webhuset som standard. Ved senere godkjenning av AhaSend, verifiser at
-AhaSend kan sende fra den samme FAU-adressen. Avklar avsenderpostene for DNS,
-lagringstid og databehandleravtale. Bruk en nøkkel med kun sendetilgang til
-domenet. Sett `AHASEND_ACCOUNT_ID` og `EMAIL_PROVIDER=ahasend` i Worker og
-`AHASEND_API_KEY` som Worker-secret. Test en ekte utsending og et svar før
-aktivering. Vanlig mottak går fortsatt til Webhuset.
-
-Sett `EMAIL_PROVIDER=webhuset` for å bytte tilbake. Nye forsøk bruker også
-Webhuset hvis AhaSend-nøkkelen eller konto-ID-en mangler. Et tidligere forsøk
-flyttes aldri automatisk. Innen 23 timer kan det prøves med samme sende-ID
-hvis den opprinnelige AhaSend-kontoen fortsatt er tilgjengelig. Ellers kan admin
-velge et nytt, eksplisitt bekreftet forsøk. Avklar den faktiske tjenesten og
-oppbevaringen i personvernteksten før aktivering.
-
 - [Serverinnstillinger hos Webhuset](https://www.webhuset.no/hjelp/email/serverinnstillinger-for-epost-komplett-referanse)
-- [Sende-API hos AhaSend](https://ahasend.com/docs/api-reference/messages/create-message)
-- [Gjentatte sendeforsøk hos AhaSend](https://ahasend.com/docs/api-reference/idempotency)
 
 ## Daglig drift og tilgang
 
@@ -276,8 +258,8 @@ unngå å aktivere logging av meldingsinnhold.
 
 Ved styrebytte: oppdater `ADMIN_EPOSTER` med secret put, og fjern gamle tilganger
 hos Cloudflare, Google og GitHub. Gi minst to navngitte driftsansvarlige egne
-innlogginger med tofaktor hos Webhuset og e-postleverandøren der det støttes.
-Overlever fakturakontakt, ansvar for driftspostkasse og returer, leverandørlogg,
+innlogginger med tofaktor hos Webhuset der det støttes.
+Overlever fakturakontakt, ansvar for driftspostkasse og returer,
 DNS-oppføringer, mottaksadresse, Worker-secrets og rutinen for å pause utsending.
 Roter nøkler ved behov og test med en oppdiktet sak etter bytte. Google-token
 ligger bare i adminnettleserens sessionStorage til utlogging eller utløp. Foreldre trenger ingen konto. IP-adresse brukes

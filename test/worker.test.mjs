@@ -195,13 +195,12 @@ test('admin lagrer samtidige notater, ansvarlig og historikk uten å erstatte he
 
 const recipient = 'forelder@example.test';
 const replyAddress = 'svar@example.test';
-const ahaAccountId = '44147d2e-9adf-48b5-81b7-126c822a4dcb';
 
 function emailSetup(sendSmtp) {
   const result = setup({ sendSmtp });
   Object.assign(result.env, {
     EMAIL_SEND_ENABLED: 'true', EMAIL_RECEIVE_ENABLED: 'true', EMAIL_FROM: replyAddress,
-    WEBHUSET_MAIL_PASSWORD: 'fiktivt-passord', EMAIL_PROVIDER: 'webhuset'
+    WEBHUSET_MAIL_PASSWORD: 'fiktivt-passord'
   });
   const send = (data, token) => result.call('/api/admin/svar', 'POST', {
     id: result.message.id, svar: 'Oppdiktet svar', ...data
@@ -209,42 +208,43 @@ function emailSetup(sendSmtp) {
   return { ...result, send };
 }
 
-test('SMTP lagrer før utsending og avgrenser hva som regnes som akseptert', async () => {
+test('SMTP skiller tydelig aksept og avslag fra ukjent utfall', async () => {
   const env = { WEBHUSET_MAIL_PASSWORD: 'test' };
-  const attempt = { sendekonto: replyAddress, melding_id: '<out@example.test>' };
-  const mail = { from: replyAddress, to: recipient, subject: 'Test', text: 'Hei' };
+  const mail = { from: replyAddress, to: recipient, subject: 'Test', text: 'Hei', messageId: '<out@example.test>' };
   const outcomes = [
-    [{ accepted: [recipient], response: '250 2.0.0 queued', messageId: attempt.melding_id }, 'sendt'],
+    [{ accepted: [recipient], response: '250 2.0.0 queued' }, 'sendt'],
     [Object.assign(new Error('Avvist'), { responseCode: 550 }), 'feil'],
     [Object.assign(new Error('Brudd etter DATA'), { command: 'CONN' }), 'venter']
   ];
   for (const [outcome, expected] of outcomes) {
     let closed = false;
-    const result = await sendWebhuset(env, attempt, mail, options => ({
+    const result = await sendWebhuset(env, mail, options => ({
       async sendMail(message) {
         assert.equal(options.secure, true);
         assert.equal(options.port, 465);
         assert.equal(message.replyTo, replyAddress);
-        assert.equal(message.messageId, attempt.melding_id);
+        assert.equal(message.messageId, mail.messageId);
         if (outcome instanceof Error) throw outcome;
         return outcome;
       },
       close() { closed = true; }
     }));
-    assert.equal(result.status, expected);
+    assert.equal(result, expected);
     assert.equal(closed, true);
   }
 });
 
 test('Webhuset får bare ett SMTP-kall per forsøk, og en uavklart sending krever bekreftelse', async () => {
   let calls = 0;
-  const { env, call, message, send } = emailSetup(async (env, attempt, mail) => {
-    assert.equal(attempt.tilstand, 'venter');
+  const { env, call, message, send } = emailSetup(async (env, mail) => {
+    const saved = env.DB.sqlite.prepare('SELECT tilstand, nyttelast FROM sak_epost WHERE melding_id = ?').get(mail.messageId);
+    assert.equal(saved.tilstand, 'venter');
+    assert.equal(saved.nyttelast, null);
     assert.equal(mail.to, recipient);
     assert.equal(mail.from, replyAddress);
     assert.match(mail.subject, /\[FAU-[a-f0-9]{32}\]/);
     assert.match(mail.text, /Testadministrator/);
-    return { status: ++calls === 1 ? 'venter' : 'sendt' };
+    return ++calls === 1 ? 'venter' : 'sendt';
   });
   await call('/api/saker', 'POST', message);
   const request = { sendId: crypto.randomUUID(), epost: 'feil@example.test' };
@@ -258,7 +258,7 @@ test('Webhuset får bare ett SMTP-kall per forsøk, og en uavklart sending kreve
   env.EMAIL_SEND_ENABLED = 'true';
 
   await Promise.all([send(request), send(request)]);
-  const { sak: pending } = await (await send({ ...request, provIgjen: true })).json();
+  const { sak: pending } = await (await send(request)).json();
   assert.equal(pending.status, 'ny');
   assert.equal(pending.epostmeldinger[0].nyttForsok, 'bekreft');
   assert.equal(pending.epostmeldinger[0].tekst, 'Oppdiktet svar');
@@ -280,66 +280,12 @@ test('Webhuset får bare ett SMTP-kall per forsøk, og en uavklart sending kreve
   assert.equal(sak.logg.filter(e => e.hva === 'sendte svar på e-post').length, 1);
 });
 
-test('AhaSend bruker samme konto, nøkkel og innhold ved tidsavbrudd og Webhuset overtar nye forsøk', async t => {
-  let smtp = 0, api = 0, firstBody;
-  const { env, call, message, send } = emailSetup(async () => { smtp++; return { status: 'sendt' }; });
-  Object.assign(env, { EMAIL_PROVIDER: 'ahasend', AHASEND_ACCOUNT_ID: ahaAccountId, AHASEND_API_KEY: 'test-api-key' });
-  await call('/api/saker', 'POST', { ...message, epost: recipient });
-  const request = { sendId: crypto.randomUUID() };
-  t.mock.method(globalThis, 'fetch', async (url, options) => {
-    assert.equal(url, 'https://api.ahasend.com/v2/accounts/' + ahaAccountId + '/messages');
-    assert.equal(options.headers['idempotency-key'], 'fau-svar/' + request.sendId);
-    assert.equal(options.headers.authorization, 'Bearer test-api-key');
-    const payload = JSON.parse(options.body);
-    assert.equal(payload.reply_to.email, replyAddress);
-    assert.equal(payload.from.email, replyAddress);
-    assert.deepEqual(payload.tracking, { open: false, click: false });
-    assert.equal(payload.recipients[0].email, recipient);
-    if (++api === 1) { firstBody = options.body; throw new Error('timeout'); }
-    assert.equal(options.body, firstBody);
-    return Response.json({ data: [{ id: 'provider-id', status: 'queued', message_id_header: '<aha@example.test>' }] }, { status: 202 });
-  });
-  const out = await (await send(request)).json();
-  assert.equal(out.sak.epostmeldinger[0].nyttForsok, 'samme');
-  delete env.AHASEND_API_KEY;
-  const pending = await (await send({ ...request, provIgjen: true })).json();
-  assert.equal(pending.sak.epostmeldinger[0].nyttForsok, 'bekreft');
-  assert.equal(smtp, 0);
-  assert.equal((await send({ sendId: crypto.randomUUID(), svar: 'Et annet svar' })).status, 200);
-  assert.equal(smtp, 1);
-  env.AHASEND_API_KEY = 'test-api-key';
-  env.AHASEND_ACCOUNT_ID = crypto.randomUUID();
-  await send({ ...request, provIgjen: true });
-  assert.equal(api, 1);
-  env.AHASEND_ACCOUNT_ID = ahaAccountId;
-  await Promise.all([send({ ...request, provIgjen: true }), send({ ...request, provIgjen: true })]);
-  assert.equal(api, 2);
-  assert.equal(smtp, 1);
-  assert.equal(env.DB.sqlite.prepare('SELECT melding_id FROM sak_epost WHERE id = ?').get(request.sendId).melding_id, '<aha@example.test>');
-  env.EMAIL_PROVIDER = 'webhuset';
-  await send({ sendId: crypto.randomUUID(), svar: 'Webhuset valgt eksplisitt' });
-  assert.equal(smtp, 2);
-});
-
-test('et utløpt AhaSend-forsøk sendes aldri med den gamle nøkkelen', async t => {
-  const { env, call, message, send } = emailSetup();
-  Object.assign(env, { EMAIL_PROVIDER: 'ahasend', AHASEND_ACCOUNT_ID: ahaAccountId, AHASEND_API_KEY: 'key' });
-  await call('/api/saker', 'POST', { ...message, epost: recipient });
-  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 503 }));
-  const request = { sendId: crypto.randomUUID() };
-  await send(request);
-  env.DB.sqlite.prepare("UPDATE sak_epost SET tid = '2020-01-01T00:00:00Z' WHERE id = ?").run(request.sendId);
-  const { sak } = await (await send({ ...request, provIgjen: true })).json();
-  assert.equal(sak.epostmeldinger[0].nyttForsok, 'bekreft');
-  assert.equal(fetch.mock.callCount(), 1);
-});
-
 test('IMAP viser ett utgående og ett innkommende svar, også etter ny levering og bytte av UIDVALIDITY', async () => {
   let outgoing, subject;
-  const { env, call, message, send } = emailSetup(async (env, attempt, mail) => {
-    outgoing = attempt.melding_id;
+  const { env, call, message, send } = emailSetup(async (env, mail) => {
+    outgoing = mail.messageId;
     subject = mail.subject;
-    return { status: 'sendt' };
+    return 'sendt';
   });
   await call('/api/saker', 'POST', { ...message, epost: recipient });
   await send({ sendId: crypto.randomUUID() });

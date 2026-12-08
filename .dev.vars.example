@@ -7,7 +7,3 @@ EMAIL_FROM=""
 EMAIL_RECEIVE_ENABLED="false"
 EMAIL_SEND_ENABLED="false"
 WEBHUSET_MAIL_PASSWORD=""
-# Fylles bare ut ved test av valgfri utsending via AhaSend.
-EMAIL_PROVIDER="webhuset"
-AHASEND_ACCOUNT_ID=""
-AHASEND_API_KEY=""

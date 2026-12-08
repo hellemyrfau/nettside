@@ -58,9 +58,8 @@ Worker-mottaket. Se DRIFT.md for Google/Turnstile, testperiode og opprydding.
 `PAGES_PRODUCTION=true` er et separat, avtalt lanseringssteg for det endelige domenet.
 Worker og migreringer publiseres manuelt fra gjennomgått kode. Ingen Cloudflare-token lagres i GitHub Actions.
 
-Når e-post er aktivert, sender admin svar fra saken. Meldinger fra innsenderen
-hentes fra Webhuset-postkassen og vises i samme sak. Webhuset er også standard
-for utsending, med AhaSend som valgfri sendetjeneste. Se [DRIFT.md](DRIFT.md).
+Når e-post er aktivert, sender admin svar fra saken via Webhuset. Svar fra
+innsenderen hentes fra FAU-postkassen og vises i samme sak. Se [DRIFT.md](DRIFT.md).
 
 ## Samarbeid og lisens
 

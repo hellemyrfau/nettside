@@ -101,7 +101,7 @@ async function getCases(env, id) {
     if (e.type === "logg") s.logg.push({ ...event, hva: e.tekst });
     else s[e.type === "svar" ? "svar" : "notater"].push({ ...event, tekst: e.tekst });
   }
-  const emailQuery = `SELECT e.id, e.sak_id, e.retning, e.tid, e.hvem, e.tekst, e.tilstand, e.leverandor, e.sendekonto, e.startet,
+  const emailQuery = `SELECT e.id, e.sak_id, e.retning, e.tid, e.hvem, e.tekst, e.tilstand, e.startet,
     EXISTS (SELECT 1 FROM sak_epost WHERE erstatter = e.id) AS erstattet FROM sak_epost AS e`;
   const emails = await (id ? db.prepare(emailQuery + " WHERE sak_id = ?").bind(id) : db.prepare(emailQuery)).all();
   const now = Date.now();
@@ -131,11 +131,11 @@ async function admin(req, env, services, sendEmail = false) {
   if (!UUID.test(d.id || "")) fail(400, "Ugyldig sak-ID.");
   if (sendEmail) {
     if (typeof d.sendId !== "string" || !UUID.test(d.sendId)) fail(400, "Ugyldig sende-ID.");
-    if (d.erstatter !== undefined && (typeof d.erstatter !== "string" || !UUID.test(d.erstatter) || d.erstatter.toLowerCase() === d.sendId.toLowerCase() || d.provIgjen === true)) {
+    if (d.erstatter !== undefined && (typeof d.erstatter !== "string" || !UUID.test(d.erstatter) || d.erstatter.toLowerCase() === d.sendId.toLowerCase())) {
       fail(400, "Ugyldig referanse til sendeforsøk.");
     }
     await sendReply(env, user, { id: d.id, sendId: d.sendId.toLowerCase(), reply: text(d.svar, 10000, 1),
-      retry: d.provIgjen === true, replaces: d.erstatter?.toLowerCase() || null, confirmed: d.bekreftet === true }, fail, services.sendSmtp);
+      replaces: d.erstatter?.toLowerCase() || null, confirmed: d.bekreftet === true }, fail, services.sendSmtp);
     const [sak] = await getCases(env, d.id);
     if (!sak) fail(404, "Fant ikke saken.");
     return json({ sak });

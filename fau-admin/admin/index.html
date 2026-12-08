@@ -422,11 +422,10 @@ import { request } from "/assets/api.js";
     if (!kanSvare(sak) || !melding.nyttForsok || opptatt || $("oppdater").disabled) return;
     const bekreftet = melding.nyttForsok === "bekreft";
     if (bekreftet && !window.confirm("E-posttjenesten kan allerede ha sendt denne meldingen. En ny utsending kan gi mottakeren to kopier. Vil du sende på nytt?")) return;
-    const samme = melding.nyttForsok === "samme";
-    const sendId = samme ? melding.id : (erstatninger.get(melding.id) || crypto.randomUUID());
-    if (!samme) erstatninger.set(melding.id, sendId);
+    const sendId = erstatninger.get(melding.id) || crypto.randomUUID();
+    erstatninger.set(melding.id, sendId);
     void lagreMelding("/api/admin/svar", { id: sak.id, sendId, svar: melding.tekst,
-      ...(samme ? { provIgjen: true } : { erstatter: melding.id, bekreftet }) }, () => {
+      erstatter: melding.id, bekreftet }, () => {
       erstatninger.delete(melding.id);
       const nokkel = sak.id + "/svar";
       if (utkast.get(nokkel)?.trim() === melding.tekst) utkast.delete(nokkel);
