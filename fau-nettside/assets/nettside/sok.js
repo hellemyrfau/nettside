@@ -9,7 +9,7 @@ export function startSok({ lukkAapenMeny, gaaTilSeksjon, lesTilstand }) {
   const brett = t => t.toLowerCase().normalize("NFD").replace(/\p{M}|ـ/gu, "").replace(/æ/g, "ae").replace(/ø/g, "o");
   function rensTekst(html) {
     const mal = document.createElement("template");
-    mal.innerHTML = html.replace(/\{\{[A-Z]+\}\}/g, " ").replace(/<\/(p|li|summary|h3|strong|span)>/g, " </$1>");
+    mal.innerHTML = html.replace(/\{\{[A-Z]+\}\}/g, " ").replace(/<\/(p|li|summary|h[34]|strong|span)>/g, " </$1>");
     return mal.content.textContent.replaceAll("\u00AD", "").replace(/\s+/g, " ").trim();
   }
   const indekser = new Map();
@@ -24,7 +24,14 @@ export function startSok({ lukkAapenMeny, gaaTilSeksjon, lesTilstand }) {
         detaljer.remove();
         return [[tittel.innerHTML, svar.innerHTML, detaljer.id || seksjon.id]];
       });
-      const utdrag = [[seksjon.heading, mal.innerHTML, seksjon.id], ...sporsmal];
+      const underseksjoner = [...mal.content.querySelectorAll("section[id]")].flatMap(underseksjon => {
+        const tittel = underseksjon.querySelector(":scope > h3, :scope > h4");
+        if (!tittel) return [];
+        tittel.remove();
+        underseksjon.remove();
+        return [[tittel.innerHTML, underseksjon.innerHTML, underseksjon.id]];
+      });
+      const utdrag = [[seksjon.heading, mal.innerHTML, seksjon.id], ...sporsmal, ...underseksjoner];
       return utdrag.map(([overskrift, innhold, anker]) => {
         const tittel = rensTekst(overskrift);
         const tekst = rensTekst(innhold);

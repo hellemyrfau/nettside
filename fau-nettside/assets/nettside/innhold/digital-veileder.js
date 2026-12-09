@@ -1,10 +1,12 @@
-export default (t, dokument) => ({
+import { pdfListe } from "../ressurser.js";
+
+export default (t, sprak) => ({
   slug: "digital-veileder",
   meny: t("digital-veileder.side.digital-hverdag"),
   title: t("digital-veileder.side.digital-veileder"),
   etikett: t("digital-veileder.side.ra-d-og-hjelp"),
   intro_html: `
-    <p>${t("digital-veileder.side.mobil-sosiale-medier-spilling")}</p>
+    <p>${t("felles.vent-med-egen-smarttelefon")} ${t("digital-veileder.side.vent-med-sosiale-medier")}</p>
   `,
   sections: [
     {
@@ -23,7 +25,7 @@ export default (t, dokument) => ({
               <div class="acc-body">
                 <p>${t("digital-veileder.seks-rad-fra-fau.barnet-mister-ingenting-pa")}</p>
                 <p>${t("digital-veileder.seks-rad-fra-fau.hjelpemiddel")}</p>
-                <p class="kilde">${t("digital-veileder.seks-rad-fra-fau.kilde")} <a href="https://www.helsedirektoratet.no/faglige-rad/skjermbruk-blant-barn-unge-og-foresatte/foresatte">${t("digital-veileder.seks-rad-fra-fau.helsedirektoratet")}</a> ${t("digital-veileder.seks-rad-fra-fau.stotter-a-utsette-smarttelefonen")} <a href="${dokument("smarttelefon")}">${t("digital-veileder.dokumenter-om-smarttelefon.smarttelefon-i-barneskolen")} · ${t("felles.pdf-sprak")}</a>.</p>
+                <p class="kilde">${t("digital-veileder.seks-rad-fra-fau.kilde")} <a href="https://www.helsedirektoratet.no/faglige-rad/skjermbruk-blant-barn-unge-og-foresatte/foresatte">${t("digital-veileder.seks-rad-fra-fau.helsedirektoratet")}</a> ${t("digital-veileder.seks-rad-fra-fau.stotter-a-utsette-smarttelefonen")} <a href="#/digital-veileder/dokumenter-om-smarttelefon">${t("digital-veileder.dokumenter-om-smarttelefon.smarttelefon-i-barneskolen")}</a>.</p>
               </div>
             </details>
           </li>
@@ -43,9 +45,9 @@ export default (t, dokument) => ({
               <summary>${t("digital-veileder.seks-rad-fra-fau.lag-felles-kjoreregler-i")}</summary>
               <div class="acc-body">
                 <p>${t("digital-veileder.seks-rad-fra-fau.grensesetting-er-lettest-na")}</p>
-                <p>${t("digital-veileder.seks-rad-fra-fau.frivillig-og-inkluderende")}</p>
+                <p>${t("felles.frivillig-foreldreavtale")} ${t("digital-veileder.seks-rad-fra-fau.kanal-for-alle-familier")}</p>
                 <ul>
-                  <li><a href="${dokument("klassevalg")}">${t("digital-veileder.dokumenter-om-smarttelefon.info-og-valg-om")} · ${t("felles.pdf-sprak")}</a></li>
+                  <li><a href="#/digital-veileder/dokumenter-om-smarttelefon">${t("digital-veileder.dokumenter-om-smarttelefon.info-og-valg-om")}</a></li>
                   <li><a href="#/klassen/felles-kjoreregler-og-foreldremotet">${t("digital-veileder.seks-rad-fra-fau.klassen")}</a></li>
                 </ul>
                 <p class="kilde">${t("digital-veileder.seks-rad-fra-fau.kilde")} <a href="https://foreldreutvalgene.no/fug/sporsmal/hva-er-et-foreldrenettverk/">${t("digital-veileder.seks-rad-fra-fau.foreldreutvalget-fug")}</a> ${t("digital-veileder.seks-rad-fra-fau.anbefaler-felles-kjoreregler-effekten")}</p>
@@ -143,12 +145,10 @@ export default (t, dokument) => ({
       heading: t("digital-veileder.dokumenter-om-smarttelefon.dokumenter-om-smarttelefon"),
       body_html: `
         <p>${t("digital-veileder.dokumenter-om-smarttelefon.skriv-du-kan-laste")}</p>
-        <ul class="dokliste">
-          <li><a href="${dokument("smarttelefon")}"><strong>${t("digital-veileder.dokumenter-om-smarttelefon.smarttelefon-i-barneskolen")}</strong><span>${t("digital-veileder.dokumenter-om-smarttelefon.brev-fra-rektor-og")} · ${t("felles.pdf-sprak")}</span></a>
-          </li>
-          <li><a href="${dokument("klassevalg")}"><strong>${t("digital-veileder.dokumenter-om-smarttelefon.info-og-valg-om")}</strong><span>${t("digital-veileder.dokumenter-om-smarttelefon.informasjon-og-avstemmingsskjema-for")} · ${t("felles.pdf-sprak")}</span></a>
-          </li>
-        </ul>
+        ${pdfListe(t, sprak, [
+          ["smarttelefon", t("digital-veileder.dokumenter-om-smarttelefon.smarttelefon-i-barneskolen")],
+          ["klassevalg", t("digital-veileder.dokumenter-om-smarttelefon.info-og-valg-om")]
+        ])}
       `
     },
     {
@@ -158,7 +158,10 @@ export default (t, dokument) => ({
       body_html: `
         <ul id="du-er-i-godt-selskap">
           <li><strong>${t("digital-veileder.vi-er-ikke-alene.sjostrand-skole-i-kristiansand")}</strong> ${t("digital-veileder.vi-er-ikke-alene.fau-og-samarbeidsutvalget-der")}
-            <span class="kilde"><a href="https://www.minskole.no/DynamicContent/Documents/866-Sjostrand-Digital-veileder-for-Sj%C3%B8strand-skole---s-03b89df1-5836.pdf">${t("digital-veileder.vi-er-ikke-alene.sjostrand-skoles-digitale-veileder")} · ${t("felles.pdf-sprak")}</a> (2024) · <a href="https://www.nrk.no/sorlandet/tiltakene-hjelper_-_-faerre-smarttelefoner-blant-elevene-1.18011646">${t("digital-veileder.vi-er-ikke-alene.nrk-sorlandet")}</a> (08.09.2026)</span>
+            ${pdfListe(t, sprak, [
+              ["sjostrand", t("digital-veileder.vi-er-ikke-alene.sjostrand-skoles-digitale-veileder") + " (2024)"]
+            ])}
+            <a class="kilde" href="https://www.nrk.no/sorlandet/tiltakene-hjelper_-_-faerre-smarttelefoner-blant-elevene-1.18011646">${t("digital-veileder.vi-er-ikke-alene.nrk-sorlandet")}</a> (08.09.2026)
           </li>
           <li>${t("digital-veileder.vi-er-ikke-alene.foreldrenettverk")} <a class="kilde" href="https://www.smarttelefonfribarndom.no/fauvedtak">${t("digital-veileder.vi-er-ikke-alene.smarttelefonfri-barndom")}</a></li>
           <li>${t("digital-veileder.vi-er-ikke-alene.mobiltilgang")} <a class="kilde" href="https://www.medietilsynet.no/fakta/rapporter/barn-og-medier/2026/fanget-i-feeden-1/">${t("digital-veileder.kilder.medietilsynet-barn-og-medier")}</a></li>

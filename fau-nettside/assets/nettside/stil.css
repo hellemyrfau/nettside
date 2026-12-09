@@ -492,12 +492,6 @@ button.knapp { border: none; cursor: pointer; font-family: "Sofia Sans", sans-se
 .raadliste { padding-inline-start: 1.55rem; }
 .raadliste > li::marker { color: var(--hoved-tekst); font-weight: 750; }
 .kilde { font-size: .8rem; color: var(--ink-soft); }
-.aarshjul { list-style: none; margin: 1rem 0; padding: 0; padding-inline-start: 1.4rem; border-inline-start: 3px solid color-mix(in srgb, var(--hoved) 35%, transparent); display: grid; gap: 1.1rem; }
-.aarshjul li { position: relative; }
-.aarshjul li::before { content: ""; position: absolute; inset-inline-start: calc(-1.4rem - 8px); top: .3rem; width: 13px; height: 13px; border-radius: 50%; background: var(--hoved); box-shadow: 0 0 0 4px var(--bg); }
-.aarshjul .aar-tid { display: block; font-size: .78rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: var(--hoved-tekst); }
-.aarshjul strong { display: block; font-family: "Sofia Sans", sans-serif; font-size: 1.05rem; }
-.aarshjul .aar-txt { display: block; color: var(--ink-soft); font-size: .94rem; }
 
 /* innholdsfortegnelse */
 .side-topp nav.innhold { max-width: 70rem; margin: 1.4rem auto 0; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
@@ -622,10 +616,15 @@ button.valg { border-color: var(--hoved); background: color-mix(in srgb, var(--h
 .tre-punkt strong { font-family: "Sofia Sans", sans-serif; font-size: clamp(.92rem, 2.6vw, 1.1rem); font-weight: 800; line-height: 1.2; hyphens: manual; overflow-wrap: anywhere; }
 @media (max-width: 430px) { .tre-punkt li { padding: .9rem .35rem; } .tp-ikon { width: 40px; height: 40px; } }
 .tre-punkt li > span:last-child { font-size: clamp(.8rem, 2.2vw, .92rem); color: var(--ink-soft); line-height: 1.3; }
+.tre-punkt.bursdagsrad li { align-content: start; justify-items: start; text-align: start; }
+@media (max-width: 650px) {
+  .tre-punkt:is(.bursdagsrad, .turkort) { grid-template-columns: minmax(0, 1fr); }
+  .tre-punkt:is(.bursdagsrad, .turkort) li { padding: 1rem; }
+}
+.klassen-underseksjon { margin-block-start: 1.5rem; }
 .tre-punkt li a { font-weight: 700; }
 .tre-punkt li > * { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
 .tp-intro { margin: 0 0 1rem; padding: .8rem 1rem; border-radius: 14px; background: color-mix(in srgb, var(--hoved) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--hoved) 22%, transparent); }
-.tp-under { margin: 2rem 0 .6rem; font-size: 1.1rem; text-align: center; }
 .tp-setning { margin: 1rem 0 0; font-weight: 650; color: var(--ink-soft); text-align: center; }
 .tre-punkt.fau-kort { align-items: start; }
 .tre-punkt.fau-kort li { display: block; justify-items: stretch; padding: 0; }
@@ -679,10 +678,10 @@ button.valg { border-color: var(--hoved); background: color-mix(in srgb, var(--h
 .status-dato { display: block; margin-top: .45rem; font-size: .8rem; font-weight: 650; color: var(--hoved-tekst); }
 .dokliste { list-style: none; padding: 0; margin: .8rem 0 1rem; display: grid; gap: .6rem; }
 .dokliste a { display: block; padding: .9rem 1rem; padding-inline-start: 3.3rem; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: var(--ink); position: relative; box-shadow: var(--shadow); }
-.dokliste a::before { content: "PDF"; position: absolute; inset-inline-start: .85rem; top: 1rem; font-size: .62rem; font-weight: 800; letter-spacing: .05em; color: var(--surface); background: var(--hoved); border-radius: 5px; padding: .2rem .3rem; }
+.dokliste .doktype { position: absolute; inset-inline-start: .85rem; top: 1rem; font-size: .62rem; font-weight: 800; letter-spacing: .05em; color: var(--surface); background: var(--hoved); border-radius: 5px; padding: .2rem .3rem; }
 .dokliste a:hover strong { text-decoration: underline; }
 .dokliste strong { display: block; color: var(--hoved-tekst); font-family: "Sofia Sans", sans-serif; font-weight: 760; }
-.dokliste span { display: block; font-size: .86rem; color: var(--ink-soft); margin-top: .15rem; }
+.dokliste .doksprak { display: block; font-size: .86rem; color: var(--ink-soft); margin-top: .15rem; }
 
 footer.site { margin-top: 0; background: transparent; border: none; }
 .foot-bolge { color: var(--natt); display: block; width: 100%; height: 34px; margin-bottom: -1px; }

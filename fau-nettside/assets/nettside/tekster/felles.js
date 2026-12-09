@@ -76,7 +76,6 @@ export default {
   "neste-mote": {"nb": "Neste møte", "en": "Next meeting", "ar": "الاجتماع القادم", "so": "Kulanka xiga"},
   "tidligere-moter": {"nb": "Har vært", "en": "Past meetings", "ar": "اجتماعات سابقة", "so": "Kulamadii hore"},
   "kommende-mote": {"nb": "Neste FAU-møte: {1} kl. {2}", "en": "Next FAU meeting: {1} at {2}", "ar": "اجتماع FAU القادم: {1}، الساعة {2}", "so": "Kulanka FAU ee xiga: {1} saacadda {2}"},
-  "pdf-sprak": {"nb": "PDF på norsk", "en": "PDF in Norwegian", "ar": "ملف PDF بالنرويجية", "so": "PDF af-Norwiiji ah"},
   "sak-valg-skjerm": {"nb": "Skjerm og mobil", "en": "Screens and phones", "ar": "الشاشات والهواتف", "so": "Shaashado iyo taleefanno"},
   "sak-valg-skolegarden": {"nb": "Skolegården", "en": "School playground", "ar": "ساحة المدرسة", "so": "Barxadda dugsiga"},
   "sak-valg-tradisjon": {"nb": "Fest og tradisjon", "en": "Events and traditions", "ar": "الفعاليات والتقاليد", "so": "Munaasabado iyo dhaqamo"},
@@ -132,5 +131,8 @@ export default {
   "kort-trekk": {"nb": "Trekk et kort", "en": "Draw a card", "ar": "اسحب بطاقة", "so": "Qaado kaar"},
   "kort-antall": {"nb": "Kort i stokken: {1}", "en": "Cards in the deck: {1}", "ar": "البطاقات في المجموعة: {1}", "so": "Kaararka kooxda ku jira: {1}"},
   "kort-igjen": {"nb": "Kort igjen i stokken: {1}", "en": "Cards left: {1}", "ar": "البطاقات المتبقية: {1}", "so": "Kaararka hadhay: {1}"},
-  "aldersgrense-forslag": {"nb": "Regjeringen vil foreslå at ungdom får tilgang til sosiale medier det året de fyller 16.", "en": "The government plans to propose that young people can start using social media in the year they turn 16.", "ar": "تعتزم الحكومة اقتراح السماح للشباب باستخدام وسائل التواصل الاجتماعي في السنة التي يبلغون فيها 16 عاماً.", "so": "Dowladdu waxay qorshaynaysaa inay soo jeediso in dhallinyaradu bilaabi karaan isticmaalka baraha bulshada sannadka ay buuxinayaan 16 sano."}
+  "aldersgrense-forslag": {"nb": "Regjeringen vil foreslå at ungdom får tilgang til sosiale medier det året de fyller 16.", "en": "The government plans to propose that young people can start using social media in the year they turn 16.", "ar": "تعتزم الحكومة اقتراح السماح للشباب باستخدام وسائل التواصل الاجتماعي في السنة التي يبلغون فيها 16 عاماً.", "so": "Dowladdu waxay qorshaynaysaa inay soo jeediso in dhallinyaradu bilaabi karaan isticmaalka baraha bulshada sannadka ay buuxinayaan 16 sano."},
+  "dokumentsprak-nb": {"nb": "Norsk", "en": "Norwegian", "ar": "النرويجية", "so": "Af-Norwiiji"},
+  "vent-med-egen-smarttelefon": {"nb": "Rektor og FAU anbefaler å vente med egen smarttelefon til etter barneskolen.", "en": "The headteacher and FAU recommend waiting until after primary school before giving your child their own smartphone.", "ar": "يوصي مدير المدرسة ولجنة أولياء الأمور (FAU) بالانتظار حتى نهاية المرحلة الابتدائية قبل إعطاء طفلكم هاتفاً ذكياً خاصاً به.", "so": "Maamulaha dugsiga iyo FAU waxay ku talinayaan inaad sugtaan ilaa uu ilmuhu dugsiga hoose dhammeeyo ka hor inta aydnaan siin taleefan casri ah oo u gaar ah."},
+  "frivillig-foreldreavtale": {"nb": "En felles foreldreavtale er frivillig, også når flertallet støtter den.", "en": "A class agreement between parents is voluntary, even when most parents support it.", "ar": "يبقى اتفاق أولياء الأمور في الفصل طوعياً حتى لو أيدته الأغلبية.", "so": "Heshiiska waalidiinta fasalku waa ikhtiyaari xitaa haddii aqlabiyaddu taageerto."},
 };
