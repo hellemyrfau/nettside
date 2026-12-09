@@ -19,7 +19,7 @@ function aktueltKort({ ikon, tittel, tekst, href, lenketekst, id, tema }) {
     + `<a class="stabel-lenke" href="${href}"${href === "#/kontakt" ? " data-sak" : ""}${temaAttributt}>${lenketekst}</a></div>`;
 }
 
-export default (t, dokument, sprak) => ({
+export default (t, sprak) => ({
   slug: "hjem",
   meny: t("hjem.side.hjem"),
   sections: [
@@ -56,6 +56,7 @@ export default (t, dokument, sprak) => ({
         + `<div class="ok-node" role="listitem"><span class="ok-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-konvolutt"/></svg></span><div><strong>${t("hjem.slik-henger-det-sammen.klassekontaktene")}</strong><span>${t("hjem.slik-henger-det-sammen.hver-klasse-velger-e")}</span></div></div>`
         + `<div class="ok-pil" aria-hidden="true"><span>${t("hjem.slik-henger-det-sammen.organiserer-sammen-med")}</span></div>`
         + `<div class="ok-node" role="listitem"><span class="ok-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-sol"/></svg></span><div><strong>${t("hjem.slik-henger-det-sammen.foreldrene-i-klassen")}</strong><span>${t("hjem.slik-henger-det-sammen.vennegrupper-halloween-jule-og")}</span></div></div></div>`
+        + `<p>${t("hjem.slik-henger-det-sammen.komfug")}</p>`
         + `<p class="tp-setning">${t("hjem.slik-henger-det-sammen.bygger-pa")} <a href="https://lovdata.no/lov/2023-06-09-30/%C2%A710-5">${t("hjem.slik-henger-det-sammen.opplaeringsloven-10-5")}</a> ${t("hjem.slik-henger-det-sammen.og")} <a href="https://lovdata.no/dokument/LF/forskrift/2024-05-29-1902">${t("hjem.slik-henger-det-sammen.kristiansands-skoleforskrift-5")}</a>.</p>`
     },
     {
@@ -110,6 +111,7 @@ export default (t, dokument, sprak) => ({
       heading: t("hjem.moter.fau-moter-2026-2027"),
       body_html: `
         <p>${t("hjem.moter.alle-motene-er-kl", moteStart.replace(":", "."), moteSlutt.replace(":", "."))}</p>
+        <p>${t("hjem.moter.samordner-motedatoer")}</p>
         {{MOTER}}<p><a href="${ressurs(kalenderfil(sprak))}" download>${t("hjem.moter.legg-motene-i-kalenderen")}</a> ${t("hjem.moter.referatene-ligger-pa")} <a href="https://www.minskole.no/hellemyr/Underside/20225">${t("hjem.moter.skolens-fau-side")}</a>.</p>
         <p class="status-dato">${t("hjem.moter.moteplan-2026-27-sist", visDato(new Date(kalenderOppdatert), sprak, "lang", moteTidssone))}</p>
         <p>${t("hjem.moter.har-du-en-sak")}</p><a class="knapp" href="#/kontakt" data-sak>${t("felles.meld-sak")}</a>

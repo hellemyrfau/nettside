@@ -22,9 +22,9 @@ Kjør bygg og lokal visning fra repoets rotmappe som beskrevet i
 - Endre møtedatoer og klokkeslett i `assets/nettside/innhold/motedata.js`.
   Oppdater `kalenderOppdatert` når møteplanen endres. Nettsiden og de
   nedlastbare kalenderfilene bruker de samme dataene.
-- Lenker til egne PDF-er administreres i `assets/nettside/ressurser.js`.
-  Filene er foreløpig på bokmål. Velg fil og språkmerke per språk der når
-  oversatte PDF-er er klare. Legg bare offentlige filer i dokumentmappen.
+- Dokumentkort og lenkemål for PDF-er administreres i `assets/nettside/ressurser.js`.
+  Egne filer er foreløpig på bokmål. Legg til fil og språkmerke der når
+  en oversatt PDF er klar. Legg bare offentlige filer i dokumentmappen.
 
 Søk bruker innholdet på språket i adressen. `#/klassen/bursdager` åpner
 bokmål og `#/ar/klassen/bursdager` åpner samme seksjon på arabisk.
