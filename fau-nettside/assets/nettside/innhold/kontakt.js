@@ -14,6 +14,7 @@ export default t => ({
   sections: [
     {
       id: "hva-gjelder-det",
+      ikon: "ik-konvolutt",
       heading: t("kontakt.hva-gjelder-det.hva-gjelder-det"),
       body_html: `
         <div class="valgkort"><button type="button" class="valg" data-sak><span class="valg-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-boble"/></svg></span><strong>${t("felles.meld-sak")}</strong><span>${t("kontakt.hva-gjelder-det.ide-er-bekymringer-og")}</span><em>${t("kontakt.hva-gjelder-det.trykk-her-for-a")}</em></button><a class="valg" href="https://www.minskole.no/hellemyr/Underside/18583"><span class="valg-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-konvolutt"/></svg></span><strong>${t("kontakt.hva-gjelder-det.kontakt-skolen")}</strong><span>${t("kontakt.hva-gjelder-det.fravaer-permisjon-enkeltelever-og", skoletelefon, skoleepost)}</span><em>${t("kontakt.hva-gjelder-det.se-hvem-du-kontakter")}</em></a>
@@ -47,6 +48,7 @@ export default t => ({
     },
     {
       id: "andre-mater-a-na-fau-pa",
+      ikon: "ik-folk",
       heading: t("kontakt.andre-mater-a-na-fau-pa.andre-ma-ter-a"),
       body_html: `
         <ul class="tre-punkt">

@@ -1,7 +1,8 @@
-import { lesRute, routeFor } from "./ruter.js";
+import { erInterntLenkeklikk } from "./navigasjon.js";
+import { routeFor } from "./ruter.js";
 import { htmlTekst } from "./sprak.js";
 
-export function startSok({ lukkAapenMeny, gaaTilSeksjon, lesTilstand }) {
+export function startSok({ lukkAapenMeny, navigerTil, lesTilstand }) {
   const sokDialog = document.getElementById("sok-dialog");
   const sokFelt = document.getElementById("sok-felt");
   const sokTreff = document.getElementById("sok-treff");
@@ -90,12 +91,11 @@ export function startSok({ lukkAapenMeny, gaaTilSeksjon, lesTilstand }) {
     if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? lenker[i - 1] : sokFelt).focus(); }
   });
   sokTreff.addEventListener("click", e => {
-    const a = e.target.closest("a"); if (!a) return;
+    const a = e.target.closest("a");
+    if (!erInterntLenkeklikk(e, a)) return;
     e.preventDefault();
     sokDialog.close();
-    const href = a.getAttribute("href");
-    if (href === location.hash) gaaTilSeksjon(lesRute(href).anker, true);
-    else location.hash = href;
+    navigerTil(a.hash);
   });
   sokDialog.addEventListener("click", e => { if (e.target === sokDialog) sokDialog.close(); });
   document.addEventListener("keydown", e => {

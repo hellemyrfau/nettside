@@ -8,6 +8,7 @@ export default t => ({
   sections: [
     {
       id: "hva-vi-samler-inn",
+      ikon: "ik-avtale",
       heading: t("personvern.hva-vi-samler-inn.hva-vi-samler-inn"),
       body_html: `
         <p>${t("personvern.hva-vi-samler-inn.na-r-du-bruker")}</p>

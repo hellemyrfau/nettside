@@ -21,7 +21,7 @@ export default (t, sprak) => ({
             <strong>${t("klassen.bursdager.bli-enige")}</strong>
             <span>${t("klassen.bursdager.avtal-gaver")}</span>
           </li>
-          <li><span class="tp-ikon">${ikonSvg("ik-folk")}</span>
+          <li><span class="tp-ikon">${ikonSvg("ik-kompetanseavdeling")}</span>
             <strong>${t("klassen.bursdager.kompetanseavdelingen")}</strong>
             <span>${t("klassen.bursdager.ta-med-elevene")}</span>
           </li>

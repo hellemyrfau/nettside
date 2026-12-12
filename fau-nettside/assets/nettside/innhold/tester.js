@@ -40,7 +40,7 @@ export default t => ({
       ikon: "ik-spm",
       heading: t("tester.kan-du-aldersgrensene.kan-du-aldersgrensene"),
       body_html: `
-        <p>${t("tester.kan-du-aldersgrensene.sosiale-medier-og-spill")} <a href="#/digital-veileder/kilder">${t("tester.kan-du-aldersgrensene.digital-hverdag")}</a>.</p>
+        <p>${t("tester.kan-du-aldersgrensene.sosiale-medier-og-spill")} <a href="#/digital-veileder/rad-2">${t("digital-veileder.seks-rad-fra-fau.les-radet-om-aldersgrenser")}</a>.</p>
         {{QUIZ}}
       `
     },

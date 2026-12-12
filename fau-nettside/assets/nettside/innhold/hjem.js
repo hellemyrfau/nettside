@@ -25,7 +25,7 @@ export default (t, sprak) => ({
   sections: [
     {
       id: "hva-er-fau",
-      ikon: "ik-folk",
+      ikon: "ik-spm",
       heading: t("hjem.hva-er-fau.hva-er-fau"),
       body_html: `
         <p>${t("hjem.hva-er-fau.fau-er-foreldrenes-arbeidsutvalg")}</p>
@@ -39,7 +39,7 @@ export default (t, sprak) => ({
       heading: t("hjem.hvem-sitter-i-fau.hvem-sitter-i-fau"),
       body_html: `<ul class="tre-punkt fau-kort">`
         + fauKort("ik-trapp", t("hjem.hvem-sitter-i-fau.1-7-trinn"), t("hjem.hvem-sitter-i-fau.e-n-fra-hvert"), `<p>${t("hjem.hvem-sitter-i-fau.hver-klasse-velger-e")}</p>`)
-        + fauKort("ik-hjerte", t("hjem.hvem-sitter-i-fau.kompetanse-avdelingen"), t("hjem.hvem-sitter-i-fau.e-n-representant"), `<p>${t("hjem.hvem-sitter-i-fau.kompetanseavdelingen-gir-et-tilrettelagt")}</p>`)
+        + fauKort("ik-kompetanseavdeling", t("hjem.hvem-sitter-i-fau.kompetanse-avdelingen"), t("hjem.hvem-sitter-i-fau.e-n-representant"), `<p>${t("hjem.hvem-sitter-i-fau.kompetanseavdelingen-gir-et-tilrettelagt")}</p>`)
         + fauKort("ik-folk", t("hjem.hvem-sitter-i-fau.leder"), t("hjem.hvem-sitter-i-fau.leder-fau-motene"), `<p>${t("hjem.hvem-sitter-i-fau.lederen-folger-opp-saker")}</p><p><a href="#/kontakt">${t("hjem.hvem-sitter-i-fau.kontakt-fau")}</a></p>`)
         + '</ul>'
     },
@@ -61,7 +61,7 @@ export default (t, sprak) => ({
     },
     {
       id: "kompetanseavdelingen-i-fau",
-      ikon: "ik-hjerte",
+      ikon: "ik-kompetanseavdeling",
       heading: t("hjem.kompetanseavdelingen-i-fau.kompetanseavdelingen-i-fau"),
       body_html: `<p>${t("hjem.kompetanseavdelingen-i-fau.vi-er-stolte-av")}</p>
         <ul class="tre-punkt">
@@ -96,7 +96,7 @@ export default (t, sprak) => ({
           href: "#/klassen", lenketekst: t("hjem.aktuelle-saker.tips-til-klassen") })
         + aktueltKort({ ikon: "ik-mobil", tittel: t("hjem.aktuelle-saker.trygg-digital-hverdag"),
           tekst: t("hjem.aktuelle-saker.faus-egen-veileder-og"),
-          href: "#/digital-veileder", lenketekst: t("hjem.aktuelle-saker.se-de-seks-ra") })
+          href: "#/digital-veileder/seks-rad-fra-fau", lenketekst: t("hjem.aktuelle-saker.se-de-seks-ra") })
         + aktueltKort({ ikon: "ik-kompass", tittel: t("hjem.aktuelle-saker.trygg-skolevei"),
           tekst: t("hjem.aktuelle-saker.vi-deltar-i-hjertesone"),
           href: "#/kontakt", lenketekst: t("hjem.aktuelle-saker.meld-fra-om-skoleveien"), tema: "Trygg skolevei" })
@@ -124,7 +124,7 @@ export default (t, sprak) => ({
       body_html: `
         <p>${t("hjem.vil-du-bidra-litt.alt-fau-gjor-gjores")}</p>
         <ul>
-          <li><strong>${t("hjem.vil-du-bidra-litt.ga-natteravn")}</strong> ${t("hjem.vil-du-bidra-litt.foreldrene-pa-7-trinn")} <a href="#/klassen/faus-arshjul-for-klassen">${t("hjem.vil-du-bidra-litt.les-mer-om-a")}</a>.</li>
+          <li><strong>${t("hjem.vil-du-bidra-litt.ga-natteravn")}</strong> ${t("hjem.vil-du-bidra-litt.foreldrene-pa-7-trinn")}</li>
           <li><strong>${t("hjem.vil-du-bidra-litt.ta-en-a-rstid")}</strong> ${t("hjem.vil-du-bidra-litt.fire-sma-foreldregrupper-deler")}</li>
           <li><strong>${t("hjem.vil-du-bidra-litt.si-ja-til-vennegruppa")}</strong> ${t("hjem.vil-du-bidra-litt.to-samlinger-i-halva")}</li>
         </ul><a class="knapp" href="#/kontakt" data-sak data-tema="Jeg vil bidra">${t("hjem.vil-du-bidra-litt.si-fra-at-du")}</a>
