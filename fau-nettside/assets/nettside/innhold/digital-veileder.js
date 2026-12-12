@@ -96,7 +96,7 @@ export default (t, sprak) => ({
           <li><strong>${t("digital-veileder.foreldrekontroll.chat")}</strong> ${t("digital-veileder.foreldrekontroll.chat-raad")}</li>
           <li><strong>${t("digital-veileder.foreldrekontroll.skjermtid")}</strong> ${t("digital-veileder.foreldrekontroll.skjermtid-raad")}</li>
         </ul>
-        <p>${t("digital-veileder.foreldrekontroll.gaa-gjennom")} <a href="#/dialog/samtaleapnere-slik-kan-du-svare-barnet">${t("digital-veileder.foreldrekontroll.samtaleapnere")}</a>.</p>
+        <p>${t("digital-veileder.foreldrekontroll.gaa-gjennom")} <a href="#/dialog/samtaleapnere-slik-kan-du-svare-barnet">${t("digital-veileder.foreldrekontroll.forslag-til-hva-du-kan-si")}</a>.</p>
         <ul class="kilde">
           <li><a href="https://support.apple.com/no-no/108806">${t("digital-veileder.foreldrekontroll.apple")}</a></li>
           <li><a href="https://families.google/intl/no/familylink/faq/">${t("digital-veileder.foreldrekontroll.google")}</a></li>
@@ -141,7 +141,7 @@ export default (t, sprak) => ({
     },
     {
       id: "dokumenter-om-smarttelefon",
-      ikon: "ik-konvolutt",
+      ikon: "ik-dokument",
       heading: t("digital-veileder.dokumenter-om-smarttelefon.dokumenter-om-smarttelefon"),
       body_html: `
         <p>${t("digital-veileder.dokumenter-om-smarttelefon.skriv-du-kan-laste")}</p>

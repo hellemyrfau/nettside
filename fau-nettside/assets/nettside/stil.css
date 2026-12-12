@@ -386,12 +386,12 @@ details.acc summary:hover { color: var(--hoved-tekst); }
 .kortstokk { text-align: center; padding: .4rem 0 .2rem; }
 .kort-scene { perspective: 900px; max-width: 26rem; margin: 0 auto 1rem; min-height: 11rem; }
 .kort {
-  position: relative; width: 100%; min-height: 11rem; border-radius: 16px;
+  position: relative; display: grid; width: 100%; min-height: 11rem; border-radius: 16px;
   transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3,1.2,.4,1);
 }
 .kort.snur { transform: rotateY(180deg); }
 .kort-side {
-  position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden;
+  grid-area: 1 / 1; min-width: 0; border-radius: 16px; backface-visibility: hidden;
   display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .4rem;
   padding: 1.1rem 1.2rem;
 }
@@ -400,10 +400,16 @@ details.acc summary:hover { color: var(--hoved-tekst); }
   color: #fff; font-family: "Sofia Sans", sans-serif; font-weight: 750; font-size: 1.15rem;
 }
 :root[data-theme="dark"] .kort-bak { color: #1a1218; }
-.kort-front { background: var(--surface); border: 2px solid var(--hoved); transform: rotateY(180deg); }
-.kort-front .display { color: var(--hoved-tekst); font-size: 1.02rem; font-weight: 700; margin: 0; }
-.kort-front p { margin: 0; font-size: .98rem; }
-.kort-teller { font-size: .82rem; color: var(--ink-soft); margin-top: .5rem; }
+.kort-front {
+  display: grid; grid-template-rows: auto 1fr; gap: .65rem;
+  background: var(--surface); border: 2px solid var(--hoved); transform: rotateY(180deg);
+}
+#kort-tittel {
+  justify-self: start; max-width: 100%; margin: 0; padding: .15rem .55rem; border-radius: 6px;
+  background: var(--surface-2); color: var(--hoved-tekst); font-size: .82rem; font-weight: 700;
+  text-align: start; overflow-wrap: anywhere;
+}
+#kort-tekst { margin: 0; font-size: 1.08rem; font-weight: 650; overflow-wrap: anywhere; }
 
 .statrekke { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .8rem; margin: 1.2em 0 .8em; }
 .stat { background: var(--surface-2); border-radius: 12px; padding: .7rem .8rem; }

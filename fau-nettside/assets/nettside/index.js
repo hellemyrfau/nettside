@@ -4,6 +4,7 @@ import { challenge } from "../turnstile.js";
 import { hentSider } from "./innhold/index.js";
 import { ikonSvg } from "./ikoner.js";
 import { gjeldendeRute, lesRute, lokaliserLenker, routeFor } from "./ruter.js";
+import { lagNavigasjon } from "./navigasjon.js";
 import { startRulling } from "./rulling.js";
 import { startSok } from "./sok.js";
 import { startQuiz, startMobiltest } from "./tester.js";
@@ -157,9 +158,8 @@ function kompiler(html) {
     .replace("{{MOTER}}", () => moteListe(rute.sprak, t));
 }
 
-function render(tilbakeTilTradisjonene = false) {
-  const { slug, sprak, anker } = rute;
-  const hashVedVisning = location.hash;
+function render() {
+  const { slug, sprak } = rute;
   const page = sider.find(p => p.slug === slug) || sider[0];
   const erHjem = slug === "hjem";
 
@@ -194,27 +194,11 @@ function render(tilbakeTilTradisjonene = false) {
   });
   lukkMeny(false);
   main.focus({ preventScroll: true });
-  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  requestAnimationFrame(() => {
-    if (location.hash !== hashVedVisning) return;
-    if (tilbakeTilTradisjonene) {
-      const kort = main.querySelector("#aktuelle-saker #tradisjonene");
-      gaaTilSeksjon(kort?.id || "aktuelle-saker", false);
-      kort?.querySelector("a")?.focus({ preventScroll: true });
-      return;
-    }
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  });
 
   dekorer(slug);
   byggSkinne(slug, sprak);
   const sisteSek = main.querySelector("section.sek:last-of-type");
   document.querySelector(".foot-bolge").style.background = sisteSek ? getComputedStyle(sisteSek).backgroundColor : "";
-  if (anker && !tilbakeTilTradisjonene) {
-    setTimeout(() => {
-      if (location.hash === hashVedVisning) gaaTilSeksjon(anker, false);
-    }, 90);
-  }
   oppdaterSpraklenker();
   if (erHjem) visNesteMote(sprak, t);
   document.getElementById("sak-fab").hidden = slug === "kontakt";
@@ -229,32 +213,25 @@ function render(tilbakeTilTradisjonene = false) {
   oppdaterFremdrift();
 }
 
-main.addEventListener("click", (e) => {
-  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  if (e.target.closest("#tradisjonene a")) {
-    history.replaceState({ ...history.state, tilbakeTilTradisjonene: true }, "");
-  }
-});
+function visRute(nyRute) {
+  const sammeSprak = nyRute.sprak === rute.sprak;
+  const sammeSide = sammeSprak && nyRute.slug === rute.slug;
+  rute = nyRute;
+  if (!sammeSprak) oppdaterSprak(rute.sprak);
+  if (sammeSide) oppdaterSpraklenker();
+  else render();
+  return sammeSide;
+}
 
 const { gaaTilSeksjon, byggSkinne, startReveals, startStabler, oppdaterFremdrift } =
   startRulling({ main, hero, reduserBevegelse });
+const navigasjon = lagNavigasjon({ main, visRute, gaaTilSeksjon });
 const nullstillSok = startSok({
   lukkAapenMeny: () => { if (nav.classList.contains("open")) lukkMeny(false); },
-  gaaTilSeksjon, lesTilstand: () => ({ rute, sider, t })
+  navigerTil: navigasjon.navigerTil, lesTilstand: () => ({ rute, sider, t })
 });
 const saksdialog = startSaksdialog({ api: { enabled, request, ...innsendingsforsok }, challenge, lukkMeny, reduserBevegelse, startsprak: rute.sprak });
 
-if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 oppdaterSprak(rute.sprak);
 render();
-window.addEventListener("hashchange", () => {
-  const forrige = rute;
-  rute = gjeldendeRute();
-  if (rute.sprak !== forrige.sprak) oppdaterSprak(rute.sprak);
-  else if (rute.slug === forrige.slug && rute.anker) {
-    oppdaterSpraklenker();
-    gaaTilSeksjon(rute.anker, true);
-    return;
-  }
-  render(rute.slug === "hjem" && rute.sprak === forrige.sprak && history.state?.tilbakeTilTradisjonene === true);
-});
+navigasjon.start(rute);

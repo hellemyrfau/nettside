@@ -1,5 +1,5 @@
 import { ikonSvg } from "./ikoner.js";
-import { lesRute, routeFor } from "./ruter.js";
+import { routeFor } from "./ruter.js";
 
 import { htmlTekst } from "./sprak.js";
 
@@ -8,13 +8,14 @@ export function startRulling({ main, hero, reduserBevegelse }) {
   let skinneLenker = [], skinneAktiv = -1, skinneTimer = 0;
   function gaaTilSeksjon(id, myk) {
     const mal = document.getElementById(id);
-    if (!mal) return;
+    if (!mal) return false;
     const detaljer = mal.closest("details.acc");
     if (detaljer) detaljer.open = true;
     const indre = mal.closest(".sek-indre") || mal.querySelector(".sek-indre");
     if (indre) indre.classList.add("vist");
     const topp = mal.getBoundingClientRect().top + window.scrollY - (document.querySelector("header.site").offsetHeight + 8);
-    window.scrollTo({ top: topp, behavior: myk && !reduserBevegelse ? "smooth" : "auto" });
+    window.scrollTo({ top: topp, behavior: myk && !reduserBevegelse ? "smooth" : "instant" });
+    return true;
   }
   function byggSkinne(slug, sprak) {
     const seksjoner = [...main.querySelectorAll("section.sek[id]")];
@@ -43,21 +44,6 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     clearTimeout(skinneTimer);
     skinneTimer = setTimeout(() => skinne.classList.remove("aktiv"), 1600);
   }
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest('a[data-anker], a[href^="#/"]');
-    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (a.target && a.target !== "_self") return;
-
-    const rute = lesRute(a.hash);
-    if (a.hash === location.hash && rute.anker) {
-      e.preventDefault();
-      gaaTilSeksjon(rute.anker, true);
-    } else if (a.hash === location.hash && rute.slug === "hjem" && a.closest("#foot-nav")) {
-      e.preventDefault();
-      window.scrollTo({ top: 0, behavior: reduserBevegelse ? "auto" : "smooth" });
-    }
-  });
-
   let uavslorte = [];
   let upulserte = [];
   function startReveals() {
