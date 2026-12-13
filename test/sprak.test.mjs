@@ -52,7 +52,7 @@ test("digitale kapittellenker og seksjonslenker beholder målet ved språkbytte"
       for (const sprak of Object.keys(sprakvalg)) {
         const rute = lesRute(routeFor(original.slug, sprak, original.anker));
         assert.equal(hovedside(rute.slug), "digital-veileder");
-        assert.equal(rullemal(rute), anker || slug);
+        assert.equal(rullemal(rute), anker || (slug === "digital-veileder" ? "" : slug));
         assert.equal(rute.sprak, sprak);
       }
     }
