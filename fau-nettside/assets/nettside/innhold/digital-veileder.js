@@ -45,8 +45,6 @@ function lesMer(t, sprak) {
 export default (t, sprak) => ({
   slug: "digital-veileder",
   meny: t("digital-veileder.side.digital-hverdag"),
-  title: t("digital-veileder.side.digital-veileder"),
-  etikett: t("digital-veileder.side.ra-d-og-hjelp"),
   intro_html: `
     <p>${t("digital-veileder.side.ingress")}</p>
   `,

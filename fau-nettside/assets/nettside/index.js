@@ -83,7 +83,7 @@ function seksjonsLenker(side) {
 }
 function buildMenu() {
   menu.innerHTML = hovedvalg.map(slug => {
-    const side = sider.find(s => s.slug === slug);
+    const side = sideFor(slug);
     return `<li><a href="${routeFor(slug, rute.sprak)}">${ikonSvg(IKON_FOR_RUTE[slug])}<span>${side.meny}</span></a></li>`;
   }).join("");
   sprakNav.innerHTML = Object.entries(sprakvalg).map(([kode, { navn, dir }]) =>
@@ -93,7 +93,6 @@ function buildMenu() {
 function kapittelTopp(side) {
   const rad = side.slug === "digital-veileder";
   const tag = rad ? "h1" : "h2";
-  const tittel = rad ? side.meny : side.title;
   const lenker = kapitler.map(slug => {
     const navn = slug === "digital-veileder" ? htmlTekst(t("felles.rad")) : sideFor(slug).meny;
     const ikon = slug === "digital-veileder" ? "ik-bok" : IKON_FOR_RUTE[slug];
@@ -103,7 +102,7 @@ function kapittelTopp(side) {
   });
   return `<section class="sek kapittel" id="${side.slug}" data-band="${kapittelBand[side.slug]}">
     <div class="indre">
-      <${tag} tabindex="-1">${tittel}</${tag}>
+      <${tag} tabindex="-1">${side.meny}</${tag}>
       ${side.intro_html}
       <nav class="digital-nav" aria-label="${sideFor("digital-veileder").meny}">${lenker.join("")}</nav>
     </div>
@@ -136,26 +135,19 @@ sprakNav.addEventListener("click", () => oppdaterSpraklenker(synligMal()));
 
 const IKON_FOR_RUTE = { "dialog": "ik-boble", "digital-veileder": "ik-mobil", "klassen": "ik-folk", "tester": "ik-hake", "kontakt": "ik-konvolutt", "personvern": "ik-avtale", "hjem": "ik-sol" };
 
-function dekorer(slug) {
-  if (slug !== "kontakt") {
-    main.insertAdjacentHTML("beforeend",
-      '<section class="sek" data-band="natt"><div class="sek-indre sek-indre-smal vis-inn"><div class="cta-panel cta-frittstaaende"><span class="kort-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-boble"/></svg></span>' +
-      '<div class="cta-tekst"><strong>' + htmlTekst(t("felles.cta-tittel")) + '</strong><p>' + htmlTekst(t("felles.cta-tekst")) + '</p></div>' +
-      '<a class="knapp" href="' + routeFor("kontakt", rute.sprak) + '" data-sak>' + htmlTekst(t("felles.meld-sak")) + '</a></div></div></section>');
-  }
-  main.querySelectorAll(".stat").forEach(stat => {
-    const st = stat.querySelector("strong");
-    if (!st) return;
-    const m = st.textContent.match(/^(\d+)\s*%/);
-    if (!m) return;
-    stat.classList.add("med-donut");
-    const kol = document.createElement("span");
-    while (stat.firstChild) kol.appendChild(stat.firstChild);
-    const d = document.createElement("span");
-    d.className = "donut";
-    d.style.setProperty("--pct", m[1]);
-    stat.append(d, kol);
-  });
+function kontaktpanel() {
+  return `<section class="sek" data-band="natt">
+    <div class="sek-indre sek-indre-smal vis-inn">
+      <div class="cta-panel cta-frittstaaende">
+        <span class="kort-ikon">${ikonSvg("ik-boble")}</span>
+        <div class="cta-tekst">
+          <strong>${htmlTekst(t("felles.cta-tittel"))}</strong>
+          <p>${htmlTekst(t("felles.cta-tekst"))}</p>
+        </div>
+        <a class="knapp" href="${routeFor("kontakt")}" data-sak>${htmlTekst(t("felles.meld-sak"))}</a>
+      </div>
+    </div>
+  </section>`;
 }
 
 function kompiler(html) {
@@ -206,6 +198,7 @@ function render(flyttFokus = true) {
     html += "</div>";
   }
   html += slug === "digital-veileder" ? digitalVeileder() : seksjoner(page);
+  if (slug !== "kontakt") html += kontaktpanel();
   main.innerHTML = lokaliserLenker(html, sprak);
 
   document.title = erHjem ? "FAU Hellemyr" : main.querySelector("h1").textContent + " – FAU Hellemyr";
@@ -215,7 +208,6 @@ function render(flyttFokus = true) {
   });
   if (flyttFokus) main.focus({ preventScroll: true });
 
-  dekorer(slug);
   const sisteSek = main.querySelector("section.sek:last-of-type");
   document.querySelector(".foot-bolge").style.background = sisteSek ? getComputedStyle(sisteSek).backgroundColor : "";
   oppdaterSpraklenker();

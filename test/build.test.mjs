@@ -11,6 +11,14 @@ const runBuild = (args = [], extra = {}) => spawnSync(process.execPath, ['script
 });
 const read = path => readFile(resolve(root, path), 'utf8');
 
+test('den offentlige nettsiden bruker alltid lys palett', async () => {
+  for (const fil of ['index.html', 'meldingsside.html', 'qr-ukeplan.html']) {
+    assert.match(await read('fau-nettside/' + fil), /<meta name="color-scheme" content="only light">/);
+  }
+  const stil = await read('fau-nettside/assets/nettside/stil.css');
+  assert.match(stil, /color-scheme: only light;/);
+});
+
 async function sjekkNettsidemoduler(basePath) {
   const forside = await read('dist/index.html');
   const script = /<script type="module" src="([^"]+)"/.exec(forside)?.[1];

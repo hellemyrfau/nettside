@@ -29,8 +29,6 @@ export const mobiltest = t => [
 export default t => ({
   slug: "tester",
   meny: t("tester.side.test-deg-selv"),
-  title: t("tester.side.test-deg-selv"),
-  etikett: t("tester.side.prov-selv"),
   intro_html: `
     <p>${t("tester.side.laer-noe-nytt-pa")}</p>
   `,

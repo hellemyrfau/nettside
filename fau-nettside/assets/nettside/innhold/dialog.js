@@ -31,8 +31,6 @@ function situasjon(t, tittel, barnet, svar, nesteSteg = "") {
 export default t => ({
   slug: "dialog",
   meny: t("dialog.side.dialog"),
-  title: t("dialog.side.dialog"),
-  etikett: t("dialog.side.snakk-sammen"),
   intro_html: `<p>${t("dialog.side.ingress")}</p>`,
   sections: [
     {

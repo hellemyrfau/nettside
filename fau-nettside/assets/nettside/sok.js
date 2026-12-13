@@ -50,8 +50,8 @@ export function startSok({ navigerTil, lesTilstand }) {
       .map((del, i) => i % 2 ? "<mark>" + htmlTekst(del) + "</mark>" : htmlTekst(del)).join("");
   }
   function utdrag(o, ord) {
-    const i = Math.max(0, ord.map(w => o.bTekst.indexOf(w)).filter(x => x >= 0).sort((a, b) => a - b)[0] || 0);
-    const start = Math.max(0, i - 60);
+    const treff = ord.map(w => o.bTekst.indexOf(w)).filter(i => i >= 0);
+    const start = treff.length ? Math.max(0, Math.min(...treff) - 60) : 0;
     return (start > 0 ? "… " : "") + o.tekst.slice(start, start + 170) + (start + 170 < o.tekst.length ? " …" : "");
   }
   function sok() {
