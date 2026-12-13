@@ -80,10 +80,16 @@ export default (t, sprak) => ({
       heading: t("klassen.foreldremoter.foreldremoter"),
       body_html: `
         <h3>${t("klassen.foreldremoter.hostens-foreldremote")}</h3>
-        <ul>
-          <li>${t("klassen.foreldremoter.snakk-om-bursdager-og-samlinger")}</li>
-          <li>${t("klassen.foreldremoter.beskjed-til-alle")}</li>
-          <li id="felles-kjoreregler-og-foreldremotet">${t("klassen.foreldremoter.snakk-om-smarttelefon")}</li>
+        <ul class="tre-punkt bursdagsrad">
+          <li><span class="tp-ikon">${ikonSvg("ik-gave")}</span>
+            <strong>${t("klassen.foreldremoter.sosialt")}</strong>
+            <span>${t("klassen.foreldremoter.snakk-om-bursdager-og-samlinger")}</span></li>
+          <li><span class="tp-ikon">${ikonSvg("ik-boble")}</span>
+            <strong>${t("klassen.foreldremoter.alle")}</strong>
+            <span>${t("klassen.foreldremoter.beskjed-til-alle")}</span></li>
+          <li id="felles-kjoreregler-og-foreldremotet"><span class="tp-ikon">${ikonSvg("ik-mobil")}</span>
+            <strong>${t("klassen.foreldremoter.mobil")}</strong>
+            <span>${t("klassen.foreldremoter.snakk-om-smarttelefon")}</span></li>
         </ul>
         ${pdfListe(t, sprak, [
           ["klassevalg", t("digital-veileder.dokumenter-om-smarttelefon.info-og-valg-om")]
@@ -101,6 +107,7 @@ export default (t, sprak) => ({
       ikon: "ik-folk",
       heading: t("klassen.for-klassekontakter.for-klassekontakter"),
       body_html: `
+        <p>${t("klassen.for-klassekontakter.rolle")}</p>
         <p>${t("klassen.for-klassekontakter.rad-fra-foreldreutvalget")}</p>
         <ul>
           <li><a href="https://foreldreutvalgene.no/fug/klassekontakt/">${t("klassen.for-klassekontakter.rollen-som-klassekontakt")}</a></li>
