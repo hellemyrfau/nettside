@@ -93,5 +93,6 @@ export default {
   "foreldrekontroll.medietilsynet": {"nb": "Medietilsynets veiledere for mobil, PC og spillkonsoller", "en": "Norwegian Media Authority guides for phones, PCs and games consoles", "ar": "أدلة هيئة الإعلام النرويجية للهواتف والحواسيب وأجهزة الألعاب", "so": "Hagayaasha Hay’adda Warbaahinta Norway ee taleefannada, kombiyuutarrada iyo qalabka ciyaaraha"},
   "foreldrekontroll.spor-andre-foreldre": {"nb": "Spør gjerne andre foreldre i klassen om tips til innstillingene.", "en": "Feel free to ask other parents in the class for tips on the settings.", "ar": "يمكنكم سؤال أولياء الأمور الآخرين في الفصل عن نصائح بشأن الإعدادات.", "so": "Waalidiinta kale ee fasalka waad weydiin kartaan talo ku saabsan dejimaha."},
   "foreldrekontroll.savner-raad": {"nb": "Savner du et råd eller en veiledning på denne siden?", "en": "Is there any advice or guidance you would like us to add to this page?", "ar": "هل ترغبون في إضافة نصيحة أو دليل إلى هذه الصفحة؟", "so": "Ma jirtaa talo ama hagitaan aad jeclaan lahaydeen in boggan lagu daro?"},
-  "foreldrekontroll.tips-fau": {"nb": "Tips FAU", "en": "Send FAU a suggestion", "ar": "أرسلوا اقتراحاً إلى لجنة أولياء الأمور", "so": "Talo u dira FAU"}
+  "foreldrekontroll.tips-fau": {"nb": "Tips FAU", "en": "Send FAU a suggestion", "ar": "أرسلوا اقتراحاً إلى لجنة أولياء الأمور", "so": "Talo u dira FAU"},
+  "les-mer": {"nb": "Les mer", "en": "Read more", "ar": "اقرأ المزيد", "so": "Akhri wax badan"},
 };

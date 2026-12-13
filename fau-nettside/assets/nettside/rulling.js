@@ -6,8 +6,12 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     if (detaljer) detaljer.open = true;
     const indre = mal.closest(".sek-indre") || mal.querySelector(".sek-indre");
     if (indre) indre.classList.add("vist");
-    if (mal.classList.contains("kapittel")) {
-      mal.querySelector("h1, h2").focus({ preventScroll: true });
+    if (mal.classList.contains("kapittel") || mal.id === "seks-rad-fra-fau") {
+      const tittel = mal.querySelector("h1, h2");
+      tittel.tabIndex = -1;
+      tittel.focus({ preventScroll: true });
+    } else if (mal === detaljer) {
+      detaljer.querySelector("summary").focus({ preventScroll: true });
     }
     const topp = mal.getBoundingClientRect().top + window.scrollY - (hodeHoyde() + 8);
     window.scrollTo({ top: topp, behavior: myk && !reduserBevegelse ? "smooth" : "instant" });
@@ -155,10 +159,25 @@ export function startRulling({ main, hero, reduserBevegelse }) {
   function hodeHoyde() {
     return hode.classList.contains("hoyt") ? 0 : toppHoyde();
   }
+  const fab = document.getElementById("sak-fab");
+  let observerSak;
   function maalHode() {
     hode.classList.toggle("hoyt", toppHoyde() > innerHeight * .28);
     rot.style.setProperty("--meny-h", meny.offsetHeight + "px");
     rot.style.setProperty("--hode-h", hodeHoyde() + "px");
+
+    // Regn bare den synlige flaten mellom de faste menyene.
+    observerSak?.disconnect();
+    const knapp = hero.hidden ? main.querySelector(".valg-fau [data-sak]") : document.getElementById("hero-cta");
+    if (!knapp || !("IntersectionObserver" in window)) {
+      fab.classList.remove("vik");
+      return;
+    }
+    const bunn = getComputedStyle(meny).position === "fixed" ? meny.offsetHeight : 0;
+    observerSak = new IntersectionObserver(([e]) => fab.classList.toggle("vik", e.isIntersecting), {
+      rootMargin: `-${hodeHoyde()}px 0px -${bunn}px 0px`
+    });
+    observerSak.observe(knapp);
   }
   let stabelKort = [];
   function startStabler() {
