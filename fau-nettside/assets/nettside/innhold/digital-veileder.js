@@ -175,11 +175,11 @@ export default (t, sprak) => ({
       heading: t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.fa-hjelp-hvis-noe"),
       body_html: `
         <ul class="tre-punkt">
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-livboye"/></svg></span><strong>116 111</strong><span>${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.alarmtelefonen-dogna-pen-telefon")} <a href="https://www.116111.no">${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.chat")}</a>.</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-livboye"/></svg></span><strong dir="ltr">116 111</strong><span>${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.alarmtelefonen-dogna-pen-telefon")} <a href="https://www.116111.no">${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.chat")}</a>.</span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-boble"/></svg></span><strong>800 33 321</strong><span>${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.kors-pa-halsen-anonymt")} <a href="https://www.korspahalsen.no">${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.chat")}</a></span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-boble"/></svg></span><strong dir="ltr">800 33 321</strong><span>${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.kors-pa-halsen-anonymt")} <a href="https://www.korspahalsen.no">${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.chat")}</a></span>
           </li>
-          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-avtale"/></svg></span><strong>02800</strong><span>${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.politiet-akutt-ring-112")}</span>
+          <li><span class="tp-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-avtale"/></svg></span><strong dir="ltr">02800</strong><span>${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.politiet-akutt-ring-112")}</span>
           </li>
         </ul>
         <p class="tp-setning">${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.bilder-delt-uten-samtykke")} <a href="https://slettmeg.no">${t("digital-veileder.fa-hjelp-hvis-noe-har-skjedd-pa-nett.slettmeg-no")}</a>.</p>
