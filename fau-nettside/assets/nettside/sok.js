@@ -2,7 +2,7 @@ import { erInterntLenkeklikk } from "./navigasjon.js";
 import { routeFor } from "./ruter.js";
 import { htmlTekst } from "./sprak.js";
 
-export function startSok({ lukkAapenMeny, navigerTil, lesTilstand }) {
+export function startSok({ navigerTil, lesTilstand }) {
   const sokDialog = document.getElementById("sok-dialog");
   const sokFelt = document.getElementById("sok-felt");
   const sokTreff = document.getElementById("sok-treff");
@@ -74,7 +74,6 @@ export function startSok({ lukkAapenMeny, navigerTil, lesTilstand }) {
     sokTreff.innerHTML = treff.map(({ o }) => '<li><a href="' + o.href + '"><span class="sok-sti">' + htmlTekst(o.side) + '</span><strong>' + marker(o.tittel, rå) + '</strong><span class="sok-utdrag">' + marker(utdrag(o, ord), rå) + "</span></a></li>").join("");
   }
   function aapneSok() {
-    lukkAapenMeny();
     sokDialog.showModal();
     sokFelt.select();
     sok();

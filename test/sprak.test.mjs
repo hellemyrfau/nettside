@@ -6,6 +6,7 @@ import { hentSider } from "../fau-nettside/assets/nettside/innhold/index.js";
 import { lesRute, lokaliserLenker, routeFor } from "../fau-nettside/assets/nettside/ruter.js";
 import { sprakvalg } from "../fau-nettside/assets/nettside/sprakvalg.js";
 import { visDato } from "../fau-nettside/assets/nettside/dato.js";
+import { hovedside, kapitler, rullemal } from "../fau-nettside/assets/nettside/ruter.js";
 import tekster from "../fau-nettside/assets/nettside/tekster/index.js";
 
 test("alle språk har de samme sidene, seksjonene og fungerende interne lenker", () => {
@@ -38,6 +39,25 @@ test("alle språk har de samme sidene, seksjonene og fungerende interne lenker",
   }
 });
 
+test("digitale kapittellenker og seksjonslenker beholder målet ved språkbytte", () => {
+  assert.deepEqual(kapitler, ["digital-veileder", "dialog", "tester"]);
+  assert.equal(hovedside("klassen"), "klassen");
+  assert.equal(rullemal(lesRute("#/klassen")), "");
+  for (const slug of kapitler) {
+    const side = hentSider("nb").find(s => s.slug === slug);
+    for (const anker of ["", ...side.sections.map(s => s.id)]) {
+      const original = lesRute(routeFor(slug, "nb", anker));
+      for (const sprak of Object.keys(sprakvalg)) {
+        const rute = lesRute(routeFor(original.slug, sprak, original.anker));
+        assert.equal(hovedside(rute.slug), "digital-veileder");
+        assert.equal(rullemal(rute), anker || slug);
+        assert.equal(rute.sprak, sprak);
+      }
+    }
+  }
+  assert.equal(rullemal(lesRute("#/ar/digital-veileder/rad-5")), "rad-5");
+});
+
 test("gamle norske og flerspråklige lenker videresendes", () => {
   assert.deepEqual(lesRute("#/foreldremote"), { sprak: "nb", slug: "klassen", anker: "", videresend: true });
   for (const [sprak, gammel] of [
@@ -52,7 +72,7 @@ test("gamle norske og flerspråklige lenker videresendes", () => {
 test("byggkontrollen melder språk, fil og nøkkel for feil i tekstkatalogene", async () => {
   const kataloger = structuredClone(tekster);
   delete kataloger.felles.sok.so;
-  kataloger.felles.meny.en = "";
+  kataloger.felles.sprakvalg.en = "";
   kataloger.felles["sok-ingen"].fr = "Aucun résultat";
   kataloger.felles["ikke-i-bruk"] = { nb: "Ekstra tekst" };
   delete kataloger.felles.lukk;
@@ -60,7 +80,7 @@ test("byggkontrollen melder språk, fil og nøkkel for feil i tekstkatalogene", 
     kontrollerTekster(resolve(import.meta.dirname, "../fau-nettside"), kataloger),
     feil => {
       assert.match(feil.message, /tekster\/felles.js \(so\) sok – mangler oversettelse/);
-      assert.match(feil.message, /tekster\/felles.js \(en\) meny – mangler oversettelse/);
+      assert.match(feil.message, /tekster\/felles.js \(en\) sprakvalg – mangler oversettelse/);
       assert.match(feil.message, /tekster\/felles.js \(fr\) sok-ingen – ukjent nøkkel/);
       assert.match(feil.message, /tekster\/felles.js \(nb\) ikke-i-bruk – ukjent nøkkel/);
       assert.match(feil.message, /felles.lukk – mangler nøkkel/);

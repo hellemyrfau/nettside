@@ -1,11 +1,4 @@
-import { ikonSvg } from "./ikoner.js";
-import { routeFor } from "./ruter.js";
-
-import { htmlTekst } from "./sprak.js";
-
 export function startRulling({ main, hero, reduserBevegelse }) {
-  const skinne = document.getElementById("skinne");
-  let skinneLenker = [], skinneAktiv = -1, skinneTimer = 0;
   function gaaTilSeksjon(id, myk) {
     const mal = document.getElementById(id);
     if (!mal) return false;
@@ -13,36 +6,12 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     if (detaljer) detaljer.open = true;
     const indre = mal.closest(".sek-indre") || mal.querySelector(".sek-indre");
     if (indre) indre.classList.add("vist");
-    const topp = mal.getBoundingClientRect().top + window.scrollY - (document.querySelector("header.site").offsetHeight + 8);
+    if (mal.classList.contains("kapittel")) {
+      mal.querySelector("h1, h2").focus({ preventScroll: true });
+    }
+    const topp = mal.getBoundingClientRect().top + window.scrollY - (hodeHoyde() + 8);
     window.scrollTo({ top: topp, behavior: myk && !reduserBevegelse ? "smooth" : "instant" });
     return true;
-  }
-  function byggSkinne(slug, sprak) {
-    const seksjoner = [...main.querySelectorAll("section.sek[id]")];
-    skinne.innerHTML = seksjoner.map(sek => {
-      const h2 = sek.querySelector("h2");
-      const bruk = h2.querySelector("svg use");
-      const ikon = bruk ? bruk.getAttribute("href").slice(1) : "ik-sol";
-      const navn = htmlTekst(h2.textContent.replaceAll("\u00AD", "").trim());
-      return '<a href="' + routeFor(slug, sprak, sek.id) + '" data-anker="' + sek.id + '" aria-label="' + navn + '" title="' + navn + '">' + ikonSvg(ikon) + '<span class="skinne-navn">' + navn + "</span></a>";
-    }).join("");
-    skinneLenker = [...skinne.querySelectorAll("a")];
-    skinne.hidden = skinneLenker.length < 2;
-    skinneAktiv = -1;
-    oppdaterSkinne();
-  }
-  function oppdaterSkinne() {
-    if (!skinneLenker.length) return;
-    const linje = window.innerHeight * 0.35;
-    let aktiv = 0;
-    skinneLenker.forEach((a, i) => { const el = document.getElementById(a.dataset.anker); if (el && el.getBoundingClientRect().top < linje) aktiv = i; });
-    if (aktiv !== skinneAktiv) {
-      skinneAktiv = aktiv;
-      skinneLenker.forEach((a, i) => a.toggleAttribute("aria-current", i === aktiv));
-    }
-    skinne.classList.add("aktiv");
-    clearTimeout(skinneTimer);
-    skinneTimer = setTimeout(() => skinne.classList.remove("aktiv"), 1600);
   }
   let uavslorte = [];
   let upulserte = [];
@@ -124,7 +93,7 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     for (const { el, fart } of lag) {
       el.style.transform = `translate3d(-50%, ${(y * fart).toFixed(1)}px, 0)`;
     }
-    const tekstFremdrift = Math.min(y / 440, 1);
+    const tekstFremdrift = Math.min(y / Math.max(440, hoyde - 210), 1);
     heroTekst.style.opacity = (1 - tekstFremdrift).toFixed(3);
     heroTekst.style.transform = `translate3d(0, ${(tekstFremdrift * 30).toFixed(1)}px, 0)`;
 
@@ -145,7 +114,6 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     venterPaaFrame = false;
     avslor();
     oppdaterFremdrift();
-    oppdaterSkinne();
     if (reduserBevegelse) return;
     oppdaterStabler();
     if (!hero.hidden) oppdaterHero();
@@ -175,8 +143,22 @@ export function startRulling({ main, hero, reduserBevegelse }) {
 
   const rot = document.documentElement;
   const hode = document.querySelector("header.site");
+  const topp = hode.querySelector(".site-bar");
+  const meny = document.querySelector("nav.site-nav");
+  const maal = new ResizeObserver(maalHode);
+  maal.observe(hode);
+  maal.observe(topp);
+  maal.observe(meny);
+  function toppHoyde() {
+    return hode.offsetHeight || topp.offsetHeight;
+  }
+  function hodeHoyde() {
+    return hode.classList.contains("hoyt") ? 0 : toppHoyde();
+  }
   function maalHode() {
-    rot.style.setProperty("--hode-h", (hode ? hode.offsetHeight : 72) + "px");
+    hode.classList.toggle("hoyt", toppHoyde() > innerHeight * .28);
+    rot.style.setProperty("--meny-h", meny.offsetHeight + "px");
+    rot.style.setProperty("--hode-h", hodeHoyde() + "px");
   }
   let stabelKort = [];
   function startStabler() {
@@ -203,7 +185,7 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     }
   }
 
-  return { gaaTilSeksjon, byggSkinne, startReveals, startStabler, oppdaterFremdrift };
+  return { gaaTilSeksjon, startReveals, startStabler, oppdaterFremdrift };
 }
 
 const FEST_FARGER = ["#e08a2e", "#b15d8e", "#5a9151", "#4a7fa5", "#e28a92", "#f0c96c"];

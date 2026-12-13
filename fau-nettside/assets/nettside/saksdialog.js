@@ -3,7 +3,7 @@ import { festSmell } from "./rulling.js";
 import { htmlTekst, oversetter } from "./sprak.js";
 import { routeFor } from "./ruter.js";
 
-export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse, startsprak = "nb" }) {
+export function startSaksdialog({ api, challenge, reduserBevegelse, startsprak = "nb" }) {
   const { enabled: kanSende, request, submissionId, clearSubmission, pendingSubmission } = api;
   let sprak, t;
   let temaer;
@@ -170,7 +170,6 @@ export function startSaksdialog({ api, challenge, lukkMeny, reduserBevegelse, st
     if (valg.melding && !sakMelding.value) sakMelding.value = valg.melding;
     oppdaterValgt();
     oppdaterTeller();
-    lukkMeny(false);
     document.body.classList.add("sd-aapen");
     sakDialog.showModal();
     visSakSteg(valg.steg || (valg.tema ? 2 : 1), 0);

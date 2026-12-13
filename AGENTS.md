@@ -24,3 +24,10 @@ og eksempler.
   synlige endringer, sjekk mobil og stor skjerm, inkludert arabisk fra høyre
   mot venstre. Kjør `node scripts/build.mjs` etter testene før du åpner siden
   på `localhost:8000`, siden testene også bygger for `/nettside/` i `dist/`.
+
+## Stil og innhold
+
+Bygg videre på illustrasjonene, fargene og strekikonene. Skriv kort og varmt
+til foreldre som kan være nye i norsk skole. Forklar hva de kan gjøre og
+hvorfor, uten å forutsette at alle familier har samme tid, økonomi eller
+erfaring. Gjenbruk enkle løsninger og prøv endringer på mobil først.
