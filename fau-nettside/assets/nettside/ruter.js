@@ -8,7 +8,7 @@ export function hovedside(slug) {
 }
 
 export function rullemal({ slug, anker }) {
-  return anker || (kapitler.includes(slug) ? slug : "");
+  return anker || (slug === hovedside(slug) ? "" : slug);
 }
 
 const alias = {
