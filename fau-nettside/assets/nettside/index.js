@@ -45,7 +45,6 @@ const bolge = document.getElementById("bolge");
 const sprakNav = document.querySelector(".sprak-valg");
 const hovedvalg = ["hjem", "klassen", "digital-veileder", "kontakt"];
 const kapittelBand = { "digital-veileder": "rosa", dialog: "salvie", tester: "gul" };
-const fordypning = new Set(["dokumenter-om-smarttelefon", "vi-er-ikke-alene"]);
 const sideFor = slug => sider.find(side => side.slug === slug);
 const reduserBevegelse = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -55,11 +54,13 @@ document.querySelector(".skip-link").addEventListener("click", (e) => {
   main.scrollIntoView({ behavior: reduserBevegelse ? "auto" : "smooth", block: "start" });
 });
 
-if ("IntersectionObserver" in window) {
-  const fab = document.getElementById("sak-fab");
-  new IntersectionObserver(([e]) => fab.classList.toggle("vik", e.isIntersecting))
-    .observe(document.getElementById("hero-cta"));
+const storSkjerm = window.matchMedia("(min-width: 900px)");
+function visKontaktvalg() {
+  const andre = main.querySelector(".valg-fau details");
+  if (andre) andre.open = storSkjerm.matches || rute.anker === andre.id;
 }
+storSkjerm.addEventListener("change", visKontaktvalg);
+
 function byggFotNav() {
   const fot = document.getElementById("foot-nav");
   if (!fot) return;
@@ -76,7 +77,7 @@ function byggFotNav() {
   }).join("");
 }
 function seksjonsLenker(side) {
-  return side.sections.map(({ heading, id: anker }) => {
+  return side.sections.flatMap(s => s.lenker || [s]).map(({ heading, id: anker }) => {
     return `<li><a href="${routeFor(side.slug, rute.sprak, anker)}">${heading}</a></li>`;
   }).join("");
 }
@@ -97,7 +98,8 @@ function kapittelTopp(side) {
     const navn = slug === "digital-veileder" ? htmlTekst(t("felles.rad")) : sideFor(slug).meny;
     const ikon = slug === "digital-veileder" ? "ik-bok" : IKON_FOR_RUTE[slug];
     const aktiv = side.slug === slug ? ' aria-current="location"' : "";
-    return `<a href="${routeFor(slug)}" data-kapittel="${slug}"${aktiv}>${ikonSvg(ikon)}<span>${navn}</span></a>`;
+    const anker = slug === "digital-veileder" ? "seks-rad-fra-fau" : "";
+    return `<a href="${routeFor(slug, rute.sprak, anker)}" data-kapittel="${slug}"${aktiv}>${ikonSvg(ikon)}<span>${navn}</span></a>`;
   });
   return `<section class="sek kapittel" id="${side.slug}" data-band="${kapittelBand[side.slug]}">
     <div class="indre">
@@ -164,8 +166,8 @@ function kompiler(html) {
     .replace("{{MOTER}}", () => moteListe(rute.sprak, t));
 }
 
-function seksjoner(side, liste = side.sections) {
-  return liste.map((s, i) => {
+function seksjoner(side) {
+  return side.sections.map((s, i) => {
     const band = s.band || BAND_REKKE[i % BAND_REKKE.length];
     return `<section class="sek" data-sidekilde="${side.slug}" id="${s.id}" data-band="${band}">
       <div class="sek-indre vis-inn">
@@ -177,11 +179,10 @@ function seksjoner(side, liste = side.sections) {
 }
 
 function digitalVeileder() {
-  const rad = sideFor("digital-veileder");
   return kapitler.map(slug => {
     const side = sideFor(slug);
-    return kapittelTopp(side) + seksjoner(side, side.sections.filter(s => !fordypning.has(s.id)));
-  }).join("") + seksjoner(rad, rad.sections.filter(s => fordypning.has(s.id)));
+    return kapittelTopp(side) + seksjoner(side);
+  }).join("");
 }
 
 function render(flyttFokus = true) {
@@ -219,7 +220,7 @@ function render(flyttFokus = true) {
   document.querySelector(".foot-bolge").style.background = sisteSek ? getComputedStyle(sisteSek).backgroundColor : "";
   oppdaterSpraklenker();
   if (erHjem) visNesteMote(sprak, t);
-  document.getElementById("sak-fab").hidden = slug === "kontakt";
+  if (slug === "kontakt") visKontaktvalg();
   startReveals();
   const quiz = document.getElementById("quiz");
   if (quiz) startQuiz(quiz, sprak);

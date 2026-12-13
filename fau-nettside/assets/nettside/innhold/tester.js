@@ -18,12 +18,12 @@ export const quiz = t => [
 ];
 
 export const mobiltest = t => [
-  { spm: t("tester.side.har-dere-snakket-med"), tips: t("tester.side.faus-ra-d-3") },
-  { spm: t("tester.side.har-dere-sjekket-aldersgrensene"), tips: t("tester.side.faus-ra-d-2") },
-  { spm: t("tester.side.er-dere-enige-hjemme"), tips: t("tester.side.faus-ra-d-4") },
-  { spm: t("tester.side.vet-dere-hvor-mobilen"), tips: t("tester.side.faus-ra-d-4-2") },
-  { spm: t("tester.side.tor-barnet-a-fortelle"), tips: t("tester.side.faus-ra-d-6") },
-  { spm: t("tester.side.kommer-du-til-a"), tips: t("tester.side.faus-ra-d-5") }
+  { spm: t("tester.side.har-dere-snakket-med"), tips: t("tester.side.faus-ra-d-3"), rad: 3 },
+  { spm: t("tester.side.har-dere-sjekket-aldersgrensene"), tips: t("tester.side.faus-ra-d-2"), rad: 2 },
+  { spm: t("tester.side.er-dere-enige-hjemme"), tips: t("tester.side.faus-ra-d-4"), rad: 4 },
+  { spm: t("tester.side.vet-dere-hvor-mobilen"), tips: t("tester.side.faus-ra-d-4-2"), rad: 4 },
+  { spm: t("tester.side.tor-barnet-a-fortelle"), tips: t("tester.side.faus-ra-d-6"), rad: 6 },
+  { spm: t("tester.side.kommer-du-til-a"), tips: t("tester.side.faus-ra-d-5"), rad: 5 }
 ];
 
 export default t => ({

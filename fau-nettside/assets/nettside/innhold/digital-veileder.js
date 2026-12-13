@@ -1,6 +1,47 @@
 import { ikonSvg } from "../ikoner.js";
 import { pdfListe } from "../ressurser.js";
 
+function lesMer(t, sprak) {
+  const lenker = [
+    {
+      id: "dokumenter-om-smarttelefon",
+      heading: t("digital-veileder.dokumenter-om-smarttelefon.dokumenter-om-smarttelefon"),
+      body_html: `
+        <p>${t("digital-veileder.dokumenter-om-smarttelefon.skriv-du-kan-laste")}</p>
+        ${pdfListe(t, sprak, [
+          ["smarttelefon", t("digital-veileder.dokumenter-om-smarttelefon.smarttelefon-i-barneskolen")],
+          ["klassevalg", t("digital-veileder.dokumenter-om-smarttelefon.info-og-valg-om")]
+        ])}
+      `
+    },
+    {
+      id: "vi-er-ikke-alene",
+      heading: t("digital-veileder.vi-er-ikke-alene.vi-er-ikke-alene"),
+      body_html: `
+        <ul id="du-er-i-godt-selskap">
+          <li><strong>${t("digital-veileder.vi-er-ikke-alene.sjostrand-skole-i-kristiansand")}</strong> ${t("digital-veileder.vi-er-ikke-alene.fau-og-samarbeidsutvalget-der")}
+            ${pdfListe(t, sprak, [
+              ["sjostrand", t("digital-veileder.vi-er-ikke-alene.sjostrand-skoles-digitale-veileder") + " (2024)"]
+            ])}
+            <a class="kilde" href="https://www.nrk.no/sorlandet/tiltakene-hjelper_-_-faerre-smarttelefoner-blant-elevene-1.18011646">${t("digital-veileder.vi-er-ikke-alene.nrk-sorlandet")}</a> (08.09.2026)
+          </li>
+          <li>${t("digital-veileder.vi-er-ikke-alene.foreldrenettverk")} <a class="kilde" href="https://www.smarttelefonfribarndom.no/fauvedtak">${t("digital-veileder.vi-er-ikke-alene.smarttelefonfri-barndom")}</a></li>
+          <li>${t("digital-veileder.vi-er-ikke-alene.mobiltilgang")} <a class="kilde" href="https://www.medietilsynet.no/fakta/rapporter/barn-og-medier/2026/barn-og-medier-26/">${t("digital-veileder.kilder.medietilsynet-barn-og-medier")}</a></li>
+          <li>${t("digital-veileder.vi-er-ikke-alene.en-nhh-studie-fant")} <a class="kilde" href="https://www.nhh.no/nhh-bulletin/artikkelarkiv/2024/februar/mobilen-skal-ut-av-klasserommene/">${t("digital-veileder.vi-er-ikke-alene.nhh-bulletin")}</a> (2024).</li>
+        </ul>
+      `
+    }
+  ];
+  return {
+    lenker,
+    body_html: lenker.map(({ id, heading, body_html }) => `
+      <details class="acc" id="${id}">
+        <summary>${heading}</summary>
+        <div class="acc-body">${body_html}</div>
+      </details>`).join("")
+  };
+}
+
 export default (t, sprak) => ({
   slug: "digital-veileder",
   meny: t("digital-veileder.side.digital-hverdag"),
@@ -163,34 +204,10 @@ export default (t, sprak) => ({
       `
     },
     {
-      id: "dokumenter-om-smarttelefon",
-      ikon: "ik-dokument",
-      heading: t("digital-veileder.dokumenter-om-smarttelefon.dokumenter-om-smarttelefon"),
-      body_html: `
-        <p>${t("digital-veileder.dokumenter-om-smarttelefon.skriv-du-kan-laste")}</p>
-        ${pdfListe(t, sprak, [
-          ["smarttelefon", t("digital-veileder.dokumenter-om-smarttelefon.smarttelefon-i-barneskolen")],
-          ["klassevalg", t("digital-veileder.dokumenter-om-smarttelefon.info-og-valg-om")]
-        ])}
-      `
-    },
-    {
-      id: "vi-er-ikke-alene",
-      ikon: "ik-folk",
-      heading: t("digital-veileder.vi-er-ikke-alene.vi-er-ikke-alene"),
-      body_html: `
-        <ul id="du-er-i-godt-selskap">
-          <li><strong>${t("digital-veileder.vi-er-ikke-alene.sjostrand-skole-i-kristiansand")}</strong> ${t("digital-veileder.vi-er-ikke-alene.fau-og-samarbeidsutvalget-der")}
-            ${pdfListe(t, sprak, [
-              ["sjostrand", t("digital-veileder.vi-er-ikke-alene.sjostrand-skoles-digitale-veileder") + " (2024)"]
-            ])}
-            <a class="kilde" href="https://www.nrk.no/sorlandet/tiltakene-hjelper_-_-faerre-smarttelefoner-blant-elevene-1.18011646">${t("digital-veileder.vi-er-ikke-alene.nrk-sorlandet")}</a> (08.09.2026)
-          </li>
-          <li>${t("digital-veileder.vi-er-ikke-alene.foreldrenettverk")} <a class="kilde" href="https://www.smarttelefonfribarndom.no/fauvedtak">${t("digital-veileder.vi-er-ikke-alene.smarttelefonfri-barndom")}</a></li>
-          <li>${t("digital-veileder.vi-er-ikke-alene.mobiltilgang")} <a class="kilde" href="https://www.medietilsynet.no/fakta/rapporter/barn-og-medier/2026/barn-og-medier-26/">${t("digital-veileder.kilder.medietilsynet-barn-og-medier")}</a></li>
-          <li>${t("digital-veileder.vi-er-ikke-alene.en-nhh-studie-fant")} <a class="kilde" href="https://www.nhh.no/nhh-bulletin/artikkelarkiv/2024/februar/mobilen-skal-ut-av-klasserommene/">${t("digital-veileder.vi-er-ikke-alene.nhh-bulletin")}</a> (2024).</li>
-        </ul>
-      `
+      id: "les-mer",
+      ikon: "ik-bok",
+      heading: t("digital-veileder.les-mer"),
+      ...lesMer(t, sprak)
     }
   ]
 });

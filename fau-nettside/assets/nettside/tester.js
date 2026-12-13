@@ -67,59 +67,60 @@ export function startQuiz(el, sprak) {
 
 export function startMobiltest(el, sprak) {
   const t = oversetter(sprak);
-  const MOBILTEST = mobiltest(t);
-  const live = document.createElement("span");
-  live.className = "skjult-felt";
-  live.setAttribute("aria-live", "polite");
-  el.insertAdjacentElement("beforebegin", live);
-  let i = 0, jaSvar = 0, svart = false;
+  const sporsmal = mobiltest(t);
+  const huskeliste = [];
+  let i = 0;
 
-  function visSpm() {
-    svart = false;
-    el.innerHTML =
-      '<p class="quiz-spm">' + htmlTekst(MOBILTEST[i].spm) + "</p>" +
-      '<div class="quiz-alt"><button data-ja="1">' + htmlTekst(t("felles.quiz-ja")) + '</button><button data-ja="0">' + htmlTekst(t("felles.quiz-nei")) + '</button></div>' +
-      '<p class="quiz-svar" aria-live="polite"></p>' +
-      '<div class="quiz-meta"><span>' + htmlTekst(t("felles.quiz-spm", i + 1, MOBILTEST.length)) + "</span><span></span></div>";
+  function visSpm(flyttFokus = true) {
+    el.innerHTML = `
+      <h3 class="quiz-spm" tabindex="-1">${htmlTekst(sporsmal[i].spm)}</h3>
+      <div class="quiz-alt">
+        <button data-ja="1">${htmlTekst(t("felles.quiz-ja"))}</button>
+        <button data-ja="0">${htmlTekst(t("felles.quiz-nei"))}</button>
+      </div>
+      <p class="quiz-svar" aria-live="polite"></p>
+      <div class="quiz-meta"><span>${htmlTekst(t("felles.quiz-spm", i + 1, sporsmal.length))}</span></div>`;
+    if (flyttFokus) el.querySelector("h3").focus();
     el.querySelectorAll(".quiz-alt button").forEach(b => b.addEventListener("click", velg));
   }
+
   function velg(e) {
-    if (svart) return;
-    svart = true;
     const ja = e.currentTarget.dataset.ja === "1";
-    if (ja) { jaSvar++; festSmell(e.currentTarget, 8); }
+    if (!ja) huskeliste.push(sporsmal[i]);
     el.querySelectorAll(".quiz-alt button").forEach(b => { b.disabled = true; });
     e.currentTarget.classList.add("valgt");
-    el.querySelector(".quiz-svar").innerHTML = `<strong>${htmlTekst(ja ? t("felles.quiz-ja-svar") : t("felles.quiz-nei-svar"))}</strong>` + (ja ? "" : " " + htmlTekst(MOBILTEST[i].tips));
-    live.textContent = el.querySelector(".quiz-svar").textContent;
+    el.querySelector(".quiz-svar").textContent = ja ? t("felles.quiz-ja-svar") : sporsmal[i].tips;
     const knapp = document.createElement("button");
     knapp.className = "neste";
-    knapp.textContent = i + 1 < MOBILTEST.length ? t("felles.quiz-neste") : t("felles.quiz-resultat");
-    knapp.addEventListener("click", () => { i++; i < MOBILTEST.length ? visSpm() : visResultat(); });
+    knapp.textContent = i + 1 < sporsmal.length ? t("felles.quiz-neste") : t("felles.quiz-resultat");
+    knapp.addEventListener("click", () => {
+      i++;
+      if (i < sporsmal.length) visSpm();
+      else visResultat();
+    });
     el.querySelector(".quiz-meta").appendChild(knapp);
     knapp.focus();
   }
+
   function visResultat() {
-    let tittel, melding;
-    if (jaSvar >= 5) {
-      tittel = t("felles.quiz-godt-tittel");
-      melding = t("felles.quiz-godt-tekst");
-      setTimeout(() => festSmell(el, 26), 150);
-    } else if (jaSvar >= 3) {
-      tittel = t("felles.quiz-middels-tittel");
-      melding = t("felles.quiz-middels-tekst");
-    } else {
-      tittel = t("felles.quiz-vent-tittel");
-      melding = t("felles.quiz-vent-tekst");
-    }
-    live.textContent = tittel;
-    el.innerHTML =
-      '<p class="quiz-spm">' + htmlTekst(tittel) + "</p>" +
-      "<p>" + htmlTekst(melding) + "</p>" +
-      '<p><a class="knapp" href="' + routeFor("digital-veileder", sprak) + '">' + htmlTekst(t("felles.quiz-les-raad")) + '</a></p>' +
-      '<div class="quiz-meta"><span class="fasit-kilde">' + htmlTekst(t("felles.quiz-ingen-fasit")) + '</span></div>' +
-      '<div style="margin-top:.6rem"><button class="neste">' + htmlTekst(t("felles.quiz-omigjen")) + '</button></div>';
-    el.querySelector(".neste").addEventListener("click", () => { i = 0; jaSvar = 0; visSpm(); });
+    const alleJa = !huskeliste.length;
+    const punkter = huskeliste.map(({ tips, rad }) => `
+      <li>
+        <label><input type="checkbox"><span>${htmlTekst(tips)}</span></label>
+        <a href="${routeFor("digital-veileder", sprak, "rad-" + rad)}">${htmlTekst(t("felles.quiz-rad", rad))}</a>
+      </li>`).join("");
+    el.innerHTML = `
+      <h3 class="quiz-spm" tabindex="-1">${htmlTekst(alleJa ? t("felles.quiz-godt-tittel") : t("felles.quiz-huskeliste"))}</h3>
+      ${alleJa ? "" : `<ul class="huskeliste">${punkter}</ul>`}
+      <p>${htmlTekst(alleJa ? t("felles.quiz-godt-tekst") : t("felles.quiz-oppsummering"))}</p>
+      <button class="neste">${htmlTekst(t("felles.quiz-omigjen"))}</button>`;
+    el.querySelector("h3").focus();
+    if (alleJa) festSmell(el, 26);
+    el.querySelector(".neste").addEventListener("click", () => {
+      i = 0;
+      huskeliste.length = 0;
+      visSpm();
+    });
   }
-  visSpm();
+  visSpm(false);
 }

@@ -112,3 +112,21 @@ test("delte forsider og begge aktivitetene fungerer på alle språk", () => {
     for (const { spm, tips } of mobiltest(t)) assert.ok(spm.trim() && tips.trim());
   }
 });
+
+test("huskelisten og Les mer har direkte mål i veilederen på alle språk", () => {
+  for (const sprak of Object.keys(sprakvalg)) {
+    const { sections } = hentSider(sprak).find(side => side.slug === "digital-veileder");
+    const lesMer = sections.at(-1);
+    assert.equal(lesMer.id, "les-mer");
+    assert.deepEqual(lesMer.lenker.map(s => s.id), ["dokumenter-om-smarttelefon", "vi-er-ikke-alene"]);
+    for (const { id } of lesMer.lenker) {
+      assert.ok(lesMer.body_html.includes(`<details class="acc" id="${id}">`));
+    }
+    const sporsmal = mobiltest(oversetter(sprak));
+    assert.equal(sporsmal.length, 6);
+    const rad = sections.find(s => s.id === "seks-rad-fra-fau");
+    for (const spm of sporsmal) {
+      assert.ok(rad.body_html.includes(`id="rad-${spm.rad}"`), spm.spm);
+    }
+  }
+});
