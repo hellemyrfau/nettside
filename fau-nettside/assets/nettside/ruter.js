@@ -1,6 +1,16 @@
 import { sideSlugs } from "./innhold/index.js";
 import { sprakvalg } from "./sprakvalg.js";
 
+export const kapitler = ["digital-veileder", "dialog", "tester"];
+
+export function hovedside(slug) {
+  return kapitler.includes(slug) ? "digital-veileder" : slug;
+}
+
+export function rullemal({ slug, anker }) {
+  return anker || (kapitler.includes(slug) ? slug : "");
+}
+
 const alias = {
   faq: "hjem", "om-fau": "hjem", prosjekter: "hjem", ressurser: "hjem",
   kjoreregler: "klassen", foreldremote: "klassen", trinn: "digital-veileder"

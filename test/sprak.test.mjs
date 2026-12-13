@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolve } from "node:path";
 import { kontrollerTekster } from "../scripts/tekster.mjs";
+import { quiz, mobiltest } from "../fau-nettside/assets/nettside/innhold/tester.js";
+import { oversetter } from "../fau-nettside/assets/nettside/sprak.js";
 import { hentSider } from "../fau-nettside/assets/nettside/innhold/index.js";
 import { lesRute, lokaliserLenker, routeFor } from "../fau-nettside/assets/nettside/ruter.js";
 import { sprakvalg } from "../fau-nettside/assets/nettside/sprakvalg.js";
 import { visDato } from "../fau-nettside/assets/nettside/dato.js";
+import { hovedside, kapitler, rullemal } from "../fau-nettside/assets/nettside/ruter.js";
 import tekster from "../fau-nettside/assets/nettside/tekster/index.js";
 
 test("alle språk har de samme sidene, seksjonene og fungerende interne lenker", () => {
@@ -38,6 +41,25 @@ test("alle språk har de samme sidene, seksjonene og fungerende interne lenker",
   }
 });
 
+test("digitale kapittellenker og seksjonslenker beholder målet ved språkbytte", () => {
+  assert.deepEqual(kapitler, ["digital-veileder", "dialog", "tester"]);
+  assert.equal(hovedside("klassen"), "klassen");
+  assert.equal(rullemal(lesRute("#/klassen")), "");
+  for (const slug of kapitler) {
+    const side = hentSider("nb").find(s => s.slug === slug);
+    for (const anker of ["", ...side.sections.map(s => s.id)]) {
+      const original = lesRute(routeFor(slug, "nb", anker));
+      for (const sprak of Object.keys(sprakvalg)) {
+        const rute = lesRute(routeFor(original.slug, sprak, original.anker));
+        assert.equal(hovedside(rute.slug), "digital-veileder");
+        assert.equal(rullemal(rute), anker || slug);
+        assert.equal(rute.sprak, sprak);
+      }
+    }
+  }
+  assert.equal(rullemal(lesRute("#/ar/digital-veileder/rad-5")), "rad-5");
+});
+
 test("gamle norske og flerspråklige lenker videresendes", () => {
   assert.deepEqual(lesRute("#/foreldremote"), { sprak: "nb", slug: "klassen", anker: "", videresend: true });
   for (const [sprak, gammel] of [
@@ -52,7 +74,7 @@ test("gamle norske og flerspråklige lenker videresendes", () => {
 test("byggkontrollen melder språk, fil og nøkkel for feil i tekstkatalogene", async () => {
   const kataloger = structuredClone(tekster);
   delete kataloger.felles.sok.so;
-  kataloger.felles.meny.en = "";
+  kataloger.felles.sprakvalg.en = "";
   kataloger.felles["sok-ingen"].fr = "Aucun résultat";
   kataloger.felles["ikke-i-bruk"] = { nb: "Ekstra tekst" };
   delete kataloger.felles.lukk;
@@ -60,7 +82,7 @@ test("byggkontrollen melder språk, fil og nøkkel for feil i tekstkatalogene", 
     kontrollerTekster(resolve(import.meta.dirname, "../fau-nettside"), kataloger),
     feil => {
       assert.match(feil.message, /tekster\/felles.js \(so\) sok – mangler oversettelse/);
-      assert.match(feil.message, /tekster\/felles.js \(en\) meny – mangler oversettelse/);
+      assert.match(feil.message, /tekster\/felles.js \(en\) sprakvalg – mangler oversettelse/);
       assert.match(feil.message, /tekster\/felles.js \(fr\) sok-ingen – ukjent nøkkel/);
       assert.match(feil.message, /tekster\/felles.js \(nb\) ikke-i-bruk – ukjent nøkkel/);
       assert.match(feil.message, /felles.lukk – mangler nøkkel/);
@@ -73,4 +95,20 @@ test("somaliske møtedatoer formateres også uten nettleserens språkdata", () =
   const dato = new Date("2027-01-10T23:30:00Z");
   assert.equal(visDato(dato, "so", "hel", "Europe/Oslo"), "Isniin, 11 Janaayo 2027");
   assert.equal(visDato(dato, "so", "kort"), "10 Janaayo");
+});
+
+test("delte forsider og begge aktivitetene fungerer på alle språk", () => {
+  for (const sprak of Object.keys(sprakvalg)) {
+    const start = sprak === "nb" ? "#/" : "#/" + sprak;
+    assert.equal(routeFor("hjem", sprak), start);
+    assert.equal(lesRute(start).sprak, sprak);
+    const t = oversetter(sprak);
+    assert.ok(quiz(t).length && mobiltest(t).length);
+    for (const { spm, alternativer, riktig, forklaring } of quiz(t)) {
+      assert.ok(spm.trim() && forklaring.trim());
+      assert.equal(new Set(alternativer).size, alternativer.length, spm);
+      assert.ok(alternativer[riktig], spm);
+    }
+    for (const { spm, tips } of mobiltest(t)) assert.ok(spm.trim() && tips.trim());
+  }
 });

@@ -11,12 +11,14 @@ function fauKort(ikon, tittel, ingress, innhold) {
     + `</summary><div class="acc-body">${innhold}</div></details></li>`;
 }
 
-function aktueltKort({ ikon, tittel, tekst, href, lenketekst, id, tema }) {
+function aktueltKort({ ikon, tittel, tekst, href, lenketekst, id, tema, flere = [] }) {
   const idAttributt = id ? ` id="${id}"` : "";
   const temaAttributt = tema ? ` data-tema="${tema}"` : "";
   return `<div class="stabel-kort"${idAttributt}><span class="stabel-ikon">${ikonSvg(ikon)}</span>`
     + `<h3>${tittel}</h3><p>${tekst}</p>`
-    + `<a class="stabel-lenke" href="${href}"${href === "#/kontakt" ? " data-sak" : ""}${temaAttributt}>${lenketekst}</a></div>`;
+    + `<a class="stabel-lenke" href="${href}"${href === "#/kontakt" ? " data-sak" : ""}${temaAttributt}>${lenketekst}</a>`
+    + flere.map(([url, navn]) => `<br><a class="stabel-lenke" href="${url}">${navn}</a>`).join("")
+    + "</div>";
 }
 
 export default (t, sprak) => ({
@@ -24,14 +26,30 @@ export default (t, sprak) => ({
   meny: t("hjem.side.hjem"),
   sections: [
     {
-      id: "hva-er-fau",
-      ikon: "ik-spm",
-      heading: t("hjem.hva-er-fau.hva-er-fau"),
-      body_html: `
-        <p>${t("hjem.hva-er-fau.fau-er-foreldrenes-arbeidsutvalg")}</p>
-        <p class="kilde"><a href="https://lovdata.no/lov/2023-06-09-30/%C2%A710-5">${t("hjem.hva-er-fau.opplaeringsloven-10-5")}</a> ${t("hjem.hva-er-fau.sier-at-foreldrene-kan")}</p>
-        <p>${t("hjem.hva-er-fau.fug-har-informasjon-om")} <a href="https://foreldreutvalgene.no/fug/materiell/grunnskolen-i-norge/">${t("hjem.hva-er-fau.elleve-spra-k-i")}</a>.</p>
-      `
+      id: "aktuelle-saker",
+      ikon: "ik-flagg",
+      heading: t("hjem.aktuelle-saker.aktuelle-saker"),
+      body_html: '<div class="stabel">'
+        + aktueltKort({ ikon: "ik-sol", tittel: t("hjem.aktuelle-saker.skolega-rden"),
+          tekst: `${t("hjem.aktuelle-saker.skolen-har-noen-midler")} <span class="status-dato">${t("hjem.aktuelle-saker.sist-oppdatert-fau-motet")}</span>`,
+          href: "#/kontakt", lenketekst: t("hjem.aktuelle-saker.gi-innspill"), tema: "Skolegården og lekeapparatene" })
+        + aktueltKort({ ikon: "ik-flagg", tittel: t("hjem.aktuelle-saker.tradisjonene"), id: "tradisjonene",
+          tekst: t("hjem.aktuelle-saker.17-mai-i-skolega"),
+          href: "#/klassen", lenketekst: t("hjem.aktuelle-saker.tips-til-klassen") })
+        + aktueltKort({ ikon: "ik-mobil", tittel: t("hjem.aktuelle-saker.trygg-digital-hverdag"),
+          tekst: t("hjem.aktuelle-saker.faus-egen-veileder-og"),
+          href: "#/digital-veileder/seks-rad-fra-fau", lenketekst: t("hjem.aktuelle-saker.se-de-seks-ra"),
+          flere: [
+            ["#/dialog/trekk-et-samtalekort", t("dialog.trekk-et-samtalekort.trekk-et-samtalekort")],
+            ["#/tester", t("tester.side.test-deg-selv")]
+          ] })
+        + aktueltKort({ ikon: "ik-kompass", tittel: t("hjem.aktuelle-saker.trygg-skolevei"),
+          tekst: t("hjem.aktuelle-saker.vi-deltar-i-hjertesone"),
+          href: "#/kontakt", lenketekst: t("hjem.aktuelle-saker.meld-fra-om-skoleveien"), tema: "Trygg skolevei" })
+        + aktueltKort({ ikon: "ik-boble", tittel: t("hjem.aktuelle-saker.dialog-med-skolen"),
+          tekst: t("hjem.aktuelle-saker.vi-tar-foreldrenes-saker"),
+          href: "#/kontakt", lenketekst: t("hjem.aktuelle-saker.meld-inn-en-sak") })
+        + '</div>'
     },
     {
       id: "hvem-sitter-i-fau",
@@ -84,26 +102,14 @@ export default (t, sprak) => ({
         <p><a href="https://www.minskole.no/hellemyr/seksjon/22912">${t("hjem.kompetanseavdelingen-i-fau.les-mer-om-kompetanseavdelingen")}</a>.</p>`
     },
     {
-      id: "aktuelle-saker",
-      ikon: "ik-flagg",
-      heading: t("hjem.aktuelle-saker.aktuelle-saker"),
-      body_html: '<div class="stabel">'
-        + aktueltKort({ ikon: "ik-sol", tittel: t("hjem.aktuelle-saker.skolega-rden"),
-          tekst: `${t("hjem.aktuelle-saker.skolen-har-noen-midler")} <span class="status-dato">${t("hjem.aktuelle-saker.sist-oppdatert-fau-motet")}</span>`,
-          href: "#/kontakt", lenketekst: t("hjem.aktuelle-saker.gi-innspill"), tema: "Skolegården og lekeapparatene" })
-        + aktueltKort({ ikon: "ik-flagg", tittel: t("hjem.aktuelle-saker.tradisjonene"), id: "tradisjonene",
-          tekst: t("hjem.aktuelle-saker.17-mai-i-skolega"),
-          href: "#/klassen", lenketekst: t("hjem.aktuelle-saker.tips-til-klassen") })
-        + aktueltKort({ ikon: "ik-mobil", tittel: t("hjem.aktuelle-saker.trygg-digital-hverdag"),
-          tekst: t("hjem.aktuelle-saker.faus-egen-veileder-og"),
-          href: "#/digital-veileder/seks-rad-fra-fau", lenketekst: t("hjem.aktuelle-saker.se-de-seks-ra") })
-        + aktueltKort({ ikon: "ik-kompass", tittel: t("hjem.aktuelle-saker.trygg-skolevei"),
-          tekst: t("hjem.aktuelle-saker.vi-deltar-i-hjertesone"),
-          href: "#/kontakt", lenketekst: t("hjem.aktuelle-saker.meld-fra-om-skoleveien"), tema: "Trygg skolevei" })
-        + aktueltKort({ ikon: "ik-boble", tittel: t("hjem.aktuelle-saker.dialog-med-skolen"),
-          tekst: t("hjem.aktuelle-saker.vi-tar-foreldrenes-saker"),
-          href: "#/kontakt", lenketekst: t("hjem.aktuelle-saker.meld-inn-en-sak") })
-        + '</div>'
+      id: "hva-er-fau",
+      ikon: "ik-spm",
+      heading: t("hjem.hva-er-fau.hva-er-fau"),
+      body_html: `
+        <p>${t("hjem.hva-er-fau.fau-er-foreldrenes-arbeidsutvalg")}</p>
+        <p class="kilde"><a href="https://lovdata.no/lov/2023-06-09-30/%C2%A710-5">${t("hjem.hva-er-fau.opplaeringsloven-10-5")}</a> ${t("hjem.hva-er-fau.sier-at-foreldrene-kan")}</p>
+        <p>${t("hjem.hva-er-fau.fug-har-informasjon-om")} <a href="https://foreldreutvalgene.no/fug/materiell/grunnskolen-i-norge/">${t("hjem.hva-er-fau.elleve-spra-k-i")}</a>.</p>
+      `
     },
     {
       id: moteSeksjon,

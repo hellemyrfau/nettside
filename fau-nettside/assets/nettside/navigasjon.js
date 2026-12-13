@@ -1,4 +1,4 @@
-import { gjeldendeRute } from "./ruter.js";
+import { gjeldendeRute, rullemal } from "./ruter.js";
 
 export function erInterntLenkeklikk(e, lenke) {
   return lenke && !e.defaultPrevented && e.button === 0 &&
@@ -40,7 +40,7 @@ export function lagNavigasjon({ main, visRute, gaaTilSeksjon }) {
       window.scrollTo({ top: posisjon.topp, left: 0, behavior: "instant" });
       const lenke = innholdslenker()[posisjon.lenkeindeks];
       if (lenke && lenke.getAttribute("href") === posisjon.href) lenke.focus({ preventScroll: true });
-    } else if (!rute.anker || !gaaTilSeksjon(rute.anker, myk)) {
+    } else if (!gaaTilSeksjon(rullemal(rute), myk)) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
   }
@@ -73,7 +73,7 @@ export function lagNavigasjon({ main, visRute, gaaTilSeksjon }) {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     aktivOppforing = merkOppforing();
     const forsteOppforing = aktivOppforing;
-    if (rute.anker && document.fonts?.status === "loading") {
+    if (rullemal(rute) && document.fonts?.status === "loading") {
       document.fonts.ready.then(() => {
         if (aktivOppforing === forsteOppforing) plasser(rute);
       });
