@@ -77,18 +77,7 @@ a:hover { color: var(--hoved-tekst); text-decoration-color: currentColor; }
 .skip-link:focus { transform: none; }
 
 /* ---- Topplinje ---- */
-header.site { position: sticky; top: 0; z-index: 50; background: var(--natt); color: var(--natt-tekst); box-shadow: 0 6px 24px rgba(30, 14, 26, .18); }
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-@media (hover: hover) and (pointer: fine) {
-  header.site { background: transparent; isolation: isolate; }
-  header.site::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: color-mix(in srgb, var(--natt) 82%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
-  }
-}
-}
-.site-bar { max-width: 64rem; margin: 0 auto; padding: .6rem 1rem; display: flex; align-items: center; gap: .7rem; }
+header.site { position: sticky; top: 0; z-index: 50; background: var(--surface); color: var(--ink); box-shadow: 0 1px 0 var(--line), 0 6px 22px rgba(44, 34, 48, .07); }
 .wordmark { display: flex; align-items: center; gap: .65rem; color: var(--natt-tekst); text-decoration: none; font-family: "Sofia Sans", sans-serif; font-weight: 800; font-size: 1.18rem; letter-spacing: .015em; }
 .wordmark svg { flex: 0 0 auto; }
 .wordmark small { display: block; font-family: "Sofia Sans", sans-serif; font-weight: 600; font-size: .68rem; opacity: .75; letter-spacing: .09em; text-transform: uppercase; }
@@ -97,23 +86,6 @@ nav.site-nav ul { max-width: 64rem; margin: 0 auto; padding: 0 .6rem .55rem; lis
 nav.site-nav a { display: block; padding: .5rem .75rem; border-radius: 10px; color: var(--natt-tekst); text-decoration: none; font-size: .97rem; font-weight: 600; }
 nav.site-nav a:hover { background: rgba(255, 255, 255, .1); color: var(--natt-tekst); }
 nav.site-nav a[aria-current] { background: color-mix(in srgb, var(--logo-rose) 24%, transparent); color: #fff; font-weight: 750; box-shadow: inset 0 -2px 0 var(--logo-rose); }
-@media (min-width: 900px) {
-  nav.site-nav ul { display: flex; flex-wrap: wrap; justify-content: center; }
-}
-@media (min-width: 900px) and (max-width: 1099.9px) {
-  nav.site-nav a { font-size: .88rem; padding: .45rem .5rem; }
-}
-@media (max-width: 380px) {
-  .wordmark { font-size: 1.05rem; gap: .5rem; }
-  .wordmark img.logo-merke { width: 36px; height: 36px; }
-}
-
-/* lys header (02.11) */
-header.site { background: color-mix(in srgb, var(--surface) 92%, var(--band-rosa)); color: var(--ink); box-shadow: 0 1px 0 var(--line), 0 6px 22px rgba(44, 34, 48, .07); }
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  header.site { background: transparent; isolation: isolate; }
-  header.site::before { content: ""; display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--surface) 84%, transparent); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); }
-}
 .wordmark { color: var(--ink); }
 .wordmark small { color: var(--ink-soft); opacity: 1; }
 .wordmark img.logo-merke { border-radius: 12px; box-shadow: 0 1px 4px rgba(44,34,48,.12); flex: 0 0 auto; }
@@ -147,16 +119,21 @@ section.kapittel { padding-block: clamp(1.7rem, 4vw, 3rem) 3.4rem; text-align: c
 .digital-nav a:hover, .digital-nav a[aria-current] { border-color: var(--tone); color: var(--tone); }
 .digital-nav a[aria-current] { background: var(--tone); color: var(--surface); }
 .site-nav .strek-ikon { display: none; }
-@media (min-width: 900px) {
-  .sprak-valg { margin-inline-start: auto; }
-  .sok-knapp { order: 3; margin-inline-start: .35rem; }
-}
-@media (max-width: 899.98px) {
+/* Bunnfaner på mobil og nettbrett. Språkvalget får egen rad på små skjermer. */
+@media (width < 1240px) {
   header.site { display: contents; }
-  header.site::before { display: none; }
-  .site-bar { position: sticky; top: 0; z-index: 50; background: var(--surface); box-shadow: 0 1px 0 var(--line), var(--shadow); flex-wrap: wrap; gap: .25rem; padding-inline: .6rem; }
-  .wordmark { max-width: calc(100% - 3rem); }
-  .sprak-valg { width: 100%; }
+  .site-bar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--surface); box-shadow: 0 1px 0 var(--line), var(--shadow);
+    padding: .5rem max(.6rem, calc((100% - 64rem) / 2));
+    container: toppmeny / inline-size;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center; gap: .25rem .5rem;
+  }
+  .wordmark { justify-self: start; }
+  .wordmark img.logo-merke { width: 40px; height: 40px; border-radius: 10px; }
+  .wordmark > span { min-width: 0; overflow-wrap: anywhere; }
+  .sok-knapp { grid-column: -2; grid-row: 1; }
   .sprak-valg a { padding: .35rem .5rem; }
   nav.site-nav { position: fixed; z-index: 50; inset: auto 0 0; background: var(--bg); box-shadow: 0 -3px 14px #28102a14; padding: .3rem env(safe-area-inset-right) calc(.3rem + env(safe-area-inset-bottom)) env(safe-area-inset-left); }
   nav.site-nav ul { display: grid; grid-template-columns: 1fr 1fr 1.26fr 1fr; padding: 0 .2rem; }
@@ -168,6 +145,14 @@ section.kapittel { padding-block: clamp(1.7rem, 4vw, 3rem) 3.4rem; text-align: c
   .sak-fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .site-nav a span { max-width: 100%; }
   .site-nav li { min-width: 0; }
+}
+
+@container toppmeny (width < 45rem) {
+  .wordmark small { display: none; }
+  .wordmark { font-size: 1rem; gap: .5rem; line-height: 1.2; }
+}
+@container toppmeny (width < 39.4rem) {
+  .sprak-valg { grid-column: 1 / -1; }
 }
 
 /* ---- Hero: stien over Hellemyr ---- */
@@ -437,10 +422,9 @@ button.knapp { border: none; cursor: pointer; font-family: "Sofia Sans", sans-se
 .sok-knapp { display: inline-flex; align-items: center; gap: .35rem; background: none; border: 1.5px solid rgba(255,255,255,.28); color: inherit; border-radius: 10px; padding: .38rem .7rem; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; margin-inline-start: auto; }
 .sok-knapp svg { width: 17px; height: 17px; }
 .sok-knapp:hover { border-color: var(--natt-tekst); }
-@media (min-width: 900px) { .site-bar { position: relative; } }
 .sok-knapp { padding: .5rem .95rem; font-size: 1rem; font-weight: 700; border-width: 1.5px; }
 .sok-knapp svg { width: 20px; height: 20px; }
-@media (max-width: 899.9px) {
+@media (width < 1240px) {
   .sok-knapp { margin-inline-start: auto; padding: .5rem .6rem; }
   .sok-knapp svg { width: 22px; height: 22px; }
   .sok-knapp span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -499,19 +483,12 @@ dialog.sok-dialog::backdrop { background: rgba(44,34,48,.45); -webkit-backdrop-f
   .site-bar { display: contents; }
   .wordmark { flex: 0 0 auto; padding-block: .55rem; }
   nav.site-nav { flex: 1 1 auto; order: 1; }
-  nav.site-nav ul { max-width: none; margin: 0; padding: 0; justify-content: flex-end; flex-wrap: nowrap; align-items: center; gap: .1rem; }
-  nav.site-nav a { font-size: .9rem; padding: .45rem .6rem; white-space: nowrap; }
+  nav.site-nav ul { display: flex; max-width: none; margin: 0; padding: 0; justify-content: flex-end; flex-wrap: wrap; align-items: center; gap: .1rem; }
+  nav.site-nav a { font-size: .9rem; padding: .35rem .6rem; white-space: nowrap; }
   .sok-knapp { order: 3; margin-inline-start: .3rem; }
   .sprak-valg { order: 2; padding-inline-start: 1.35rem; margin-inline-start: .35rem; border-inline-start: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
 }
-@media (min-width: 1240px) and (max-width: 1439.9px) { .wordmark small { display: none; } nav.site-nav a { padding: .45rem .5rem; } }
-@media (max-width: 480px) { .wordmark { font-size: 1rem; gap: .5rem; } .wordmark > span { white-space: nowrap; } }
-@media (max-width: 400px) { .wordmark > span { white-space: normal; text-wrap: balance; line-height: 1.15; } .wordmark small { display: none; } }
-@media (max-width: 899.9px) {
-  .wordmark img.logo-merke { width: 40px; height: 40px; border-radius: 10px; }
-  .site-bar { padding-block: .5rem; }
-}
-
+@media (min-width: 1240px) and (max-width: 1439.9px) { .wordmark small { display: none; } nav.site-nav a { padding: .35rem .5rem; } }
 /* ny hero 14.11 */
 .hero-etikett { max-width: 100%; display: inline-flex; align-items: center; gap: .5rem; margin: 0 0 .7rem; padding: .3rem .8rem .3rem .35rem; border-radius: 999px; background: color-mix(in srgb, var(--surface) 82%, transparent); font-size: .8rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: var(--hoved-tekst); box-shadow: 0 2px 10px rgba(44,34,48,.08); }
 .hero-etikett img { border-radius: 50%; }
@@ -852,15 +829,6 @@ body.sd-aapen { overflow: hidden; }
 [dir="rtl"] .lesefremdrift span, [dir="rtl"] .sd-fremdrift span::after { transform-origin: right; }
 [dir="rtl"] [name="epost"] { direction: ltr; text-align: right; }
 
-@media (max-width: 899.9px) {
-  .wordmark > span { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
-}
-@media (min-width: 1240px) {
-  nav.site-nav ul { flex-wrap: wrap; }
-  nav.site-nav a { padding-block: .35rem; }
-}
-
-
 /* Gi teksten plass når nettleseren forstørrer skriften. */
 .motto, .hero-mote, .hero-cta > * { max-width: 100%; overflow-wrap: anywhere; }
 @media (max-width: 600px) {
@@ -868,8 +836,8 @@ body.sd-aapen { overflow: hidden; }
   .side-topp .indre { grid-template-columns: minmax(0, 1fr); }
   .side-topp-ikon { display: none; }
 }
-@media (min-width: 900px) { header.site.hoyt { position: relative; } }
-@media (max-width: 899.98px) {
+@media (min-width: 1240px) { header.site.hoyt { position: relative; } }
+@media (width < 1240px) {
   header.site.hoyt .site-bar { position: relative; }
   .lesefremdrift { position: fixed; z-index: 51; top: var(--hode-h, 0px); bottom: auto; }
 }
