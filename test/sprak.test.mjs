@@ -130,3 +130,15 @@ test("huskelisten og Les mer har direkte mål i veilederen på alle språk", () 
     }
   }
 });
+
+test("arabisk quiz bruker flertall for 3 og 7 år og viser telefonnumre fra venstre", () => {
+  const t = oversetter("ar");
+  const valg = quiz(t).flatMap(q => q.alternativer.map(a => typeof a === "number" ? t("felles.quiz-alder", a) : a));
+  assert.ok(valg.includes("3 سنوات") && valg.includes("7 سنوات"));
+  assert.ok(!valg.includes("3 سنة") && !valg.includes("7 سنة"));
+  const hjelp = hentSider("ar").find(s => s.slug === "digital-veileder")
+    .sections.find(s => s.id === "fa-hjelp-hvis-noe-har-skjedd-pa-nett");
+  for (const nummer of ["116 111", "800 33 321", "02800"]) {
+    assert.ok(hjelp.body_html.includes(`dir="ltr">${nummer}<`));
+  }
+});

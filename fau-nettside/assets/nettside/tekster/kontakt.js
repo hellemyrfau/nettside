@@ -8,8 +8,8 @@ export default {
   "hva-gjelder-det.kontakt-skolen": {"nb": "Kontakt skolen", "en": "Contact the school", "ar": "تواصل مع المدرسة", "so": "La xiriir dugsiga"},
   "hva-gjelder-det.se-hvem-du-kontakter": {"nb": "Se hvem du kontakter på skolen →", "en": "Find the right school contact →", "ar": "اعرف من تتواصل معه في المدرسة", "so": "Eeg cidda aad kala xiriirayso dugsiga →"},
   "slik-gar-saken-din-videre.slik-ga-r-saken": {"nb": "Slik går saken din videre", "en": "What happens to your issue", "ar": "ماذا يحدث لقضيتك؟", "so": "Sida arrintaada loo sii wado"},
-  "andre-mater-a-na-fau-pa.andre-ma-ter-a": {"nb": "Andre måter å nå FAU på", "en": "Other ways to reach FAU", "ar": "طرق أخرى للوصول إلى FAU", "so": "Siyaabo kale oo aad FAU ula xiriiri karto"},
-  "andre-mater-a-na-fau-pa.klassekontakten": {"nb": "Klassekontakten", "en": "Your class parent contact", "ar": "ولي الأمر المسؤول عن التواصل في فصلك", "so": "Waalidka xiriirka fasalka"},
+  "andre-mater-a-na-fau-pa.andre-ma-ter-a": {"nb": "Andre måter å nå FAU på", "en": "Other ways to reach FAU", "ar": "طرق أخرى للتواصل مع FAU", "so": "Siyaabo kale oo aad FAU ula xiriiri karto"},
+  "andre-mater-a-na-fau-pa.klassekontakten": {"nb": "Klassekontakten", "en": "Your class parent contact", "ar": "ولي الأمر المسؤول عن التواصل في فصل طفلك", "so": "Waalidka xiriiriyaha fasalka"},
   "andre-mater-a-na-fau-pa.saken-ga-r-videre": {"nb": "Kan ta saken videre til FAU", "en": "Can pass your issue on to FAU", "ar": "يمكنه نقل الموضوع إلى FAU", "so": "Wuxuu arrinta u gudbin karaa FAU"},
   "andre-mater-a-na-fau-pa.fau-motene": {"nb": "FAU-møtene", "en": "FAU meetings", "ar": "اجتماعات FAU", "so": "Kulamada FAU"},
   "andre-mater-a-na-fau-pa.se-moteplanen": {"nb": "Se møteplanen", "en": "See the meeting schedule", "ar": "اطّلع على جدول الاجتماعات", "so": "Eeg jadwalka kulamada"},
@@ -23,5 +23,5 @@ export default {
   "sak.kontakt": {"nb": "Vi tar kontakt ved behov", "en": "We get in touch if needed", "ar": "نتواصل معك عند الحاجة", "so": "Waan kula soo xiriirnaa haddii loo baahdo"},
   "sak.epost": {"nb": "Har du lagt igjen e-postadressen din, kan vi kontakte deg hvis vi trenger mer informasjon eller har en tilbakemelding.", "en": "If you left your email address, we may contact you if we need more information or have feedback for you.", "ar": "إذا تركت بريدك الإلكتروني، فقد نتواصل معك إذا احتجنا إلى معلومات إضافية أو كان لدينا رد لك.", "so": "Haddii aad noo reebtay iimaylkaaga, waan kula soo xiriiri karnaa haddii aan u baahanno macluumaad dheeraad ah ama aan jawaab kuu hayno."},
   "representant": {"nb": "FAU-representanten", "en": "Your FAU representative", "ar": "ممثّل أولياء الأمور في FAU", "so": "Wakiilkaaga FAU"},
-  "finn-representant": {"nb": "Se hvem som sitter i FAU", "en": "See who is on FAU", "ar": "تعرّف إلى أعضاء FAU", "so": "Eeg xubnaha FAU"},
+  "finn-representant": {"nb": "Se hvem som sitter i FAU", "en": "See who represents parents in FAU", "ar": "تعرّف إلى أعضاء FAU", "so": "Eeg xubnaha FAU"},
 };
