@@ -188,7 +188,7 @@ export default (t, sprak) => ({
     {
       id: "hva-gjelder-pa-skolen",
       band: "hvit",
-      ikon: "ik-bok",
+      ikon: "ik-skole",
       heading: t("digital-veileder.hva-gjelder-pa-skolen.hva-gjelder-pa-skolen"),
       body_html: `
         <ul class="tre-punkt">

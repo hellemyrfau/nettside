@@ -16,7 +16,7 @@ export default t => ({
   sections: [
     {
       id: "hva-gjelder-det",
-      ikon: "ik-konvolutt",
+      ikon: "ik-samtale",
       heading: t("kontakt.hva-gjelder-det.hva-gjelder-det"),
       lenker: [
         { id: "hva-gjelder-det", heading: t("kontakt.hva-gjelder-det.hva-gjelder-det") },
@@ -33,13 +33,13 @@ export default t => ({
               <summary>${t("kontakt.andre-mater-a-na-fau-pa.andre-ma-ter-a")}</summary>
               <div class="acc-body kontaktlenker">
                 <a href="#/klassen/for-klassekontakter">${ikonSvg("ik-folk")}<span>${t("kontakt.andre-mater-a-na-fau-pa.klassekontakten")}<small>${t("kontakt.andre-mater-a-na-fau-pa.saken-ga-r-videre")}</small></span></a>
-                <a href="#/hjem/hvem-sitter-i-fau">${ikonSvg("ik-boble")}<span>${t("kontakt.representant")}<small>${t("kontakt.finn-representant")}</small></span></a>
+                <a href="#/hjem/hvem-sitter-i-fau">${ikonSvg("ik-person")}<span>${t("kontakt.representant")}<small>${t("kontakt.finn-representant")}</small></span></a>
                 <a href="#/hjem/${moteSeksjon}">${ikonSvg("ik-kalender")}<span>${t("kontakt.andre-mater-a-na-fau-pa.fau-motene")}<small>${t("kontakt.andre-mater-a-na-fau-pa.se-moteplanen")}</small></span></a>
               </div>
             </details>
           </div>
           <div class="valg">
-            <span class="valg-ikon">${ikonSvg("ik-konvolutt")}</span>
+            <span class="valg-ikon">${ikonSvg("ik-skole")}</span>
             <h3>${t("kontakt.hva-gjelder-det.kontakt-skolen")}</h3>
             <span>${t("kontakt.skole.kontaktlaerer")}</span>
             <div class="kontaktlenker">

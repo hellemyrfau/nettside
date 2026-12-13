@@ -148,3 +148,15 @@ test('bygg publiserer bare offentlige filer og isolerer forhåndsvisninger', asy
   assert.equal(runBuild([], { PUBLIC_BASE_PATH: '/../' }).status, 1);
   assert.equal(runBuild().status, 0);
 });
+
+test('alle strekikoner på nettsiden har et unikt symbol og er i bruk', async () => {
+  const html = await read('fau-nettside/index.html');
+  const symboler = [...html.matchAll(/<symbol id="(ik-[\w-]+)"/g)].map(m => m[1]);
+  const mappe = 'fau-nettside/assets/nettside';
+  const filer = await readdir(resolve(root, mappe), { recursive: true });
+  const js = await Promise.all(filer.filter(f => f.endsWith('.js')).map(f => read(mappe + '/' + f)));
+  const kode = [html.replaceAll(/<symbol .*?<\/symbol>/g, ''), ...js].join('\n');
+  const brukt = [...kode.matchAll(/["']#?(ik-[\w-]+)["']/g)].map(m => m[1]);
+  assert.equal(new Set(symboler).size, symboler.length);
+  assert.deepEqual(new Set(brukt), new Set(symboler));
+});
