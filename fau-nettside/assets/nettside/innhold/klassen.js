@@ -13,7 +13,7 @@ export default (t, sprak) => ({
       heading: t("klassen.bursdager.bursdager"),
       body_html: `
         <ul class="tre-punkt bursdagsrad">
-          <li><span class="tp-ikon">${ikonSvg("ik-gave")}</span>
+          <li><span class="tp-ikon">${ikonSvg("ik-folk")}</span>
             <strong>${t("klassen.bursdager.inviter-bredt")}</strong>
             <span>${t("klassen.bursdager.hele-klassen-jentene-eller")}</span>
           </li>
@@ -52,7 +52,7 @@ export default (t, sprak) => ({
           <h3>${t("klassen.turer-i-naermiljoet.turideer")}</h3>
           <p>${t("klassen.turer-i-naermiljoet.motes-oftere")}</p>
           <ul class="tre-punkt turkort">
-            <li><span class="tp-ikon">${ikonSvg("ik-telt")}</span>
+            <li><span class="tp-ikon">${ikonSvg("ik-bal")}</span>
               <strong><a href="https://www.hellemyrvel.no/hvaskjer/aktuelt/ny-balplass-pa-flatfjellet">${t("klassen.turer-i-naermiljoet.flatfjellet")}</a></strong>
               <span>${t("klassen.turer-i-naermiljoet.balplass")}</span>
             </li>

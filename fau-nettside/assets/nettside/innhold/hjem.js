@@ -58,7 +58,7 @@ export default (t, sprak) => ({
       body_html: `<ul class="tre-punkt fau-kort">`
         + fauKort("ik-trapp", t("hjem.hvem-sitter-i-fau.1-7-trinn"), t("hjem.hvem-sitter-i-fau.e-n-fra-hvert"), `<p>${t("hjem.hvem-sitter-i-fau.hver-klasse-velger-e")}</p>`)
         + fauKort("ik-kompetanseavdeling", t("hjem.hvem-sitter-i-fau.kompetanse-avdelingen"), t("hjem.hvem-sitter-i-fau.e-n-representant"), `<p>${t("hjem.hvem-sitter-i-fau.kompetanseavdelingen-gir-et-tilrettelagt")}</p>`)
-        + fauKort("ik-folk", t("hjem.hvem-sitter-i-fau.leder"), t("hjem.hvem-sitter-i-fau.leder-fau-motene"), `<p>${t("hjem.hvem-sitter-i-fau.lederen-folger-opp-saker")}</p><p><a href="#/kontakt">${t("hjem.hvem-sitter-i-fau.kontakt-fau")}</a></p>`)
+        + fauKort("ik-person", t("hjem.hvem-sitter-i-fau.leder"), t("hjem.hvem-sitter-i-fau.leder-fau-motene"), `<p>${t("hjem.hvem-sitter-i-fau.lederen-folger-opp-saker")}</p><p><a href="#/kontakt">${t("hjem.hvem-sitter-i-fau.kontakt-fau")}</a></p>`)
         + '</ul>'
     },
     {
