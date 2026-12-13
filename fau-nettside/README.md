@@ -30,3 +30,17 @@ Søk bruker innholdet på språket i adressen. `#/klassen/bursdager` åpner
 bokmål og `#/ar/klassen/bursdager` åpner samme seksjon på arabisk.
 Forhåndsvisning uten API viser skjemaet med innsending deaktivert. Bruk lokal
 API-konfigurasjon og oppdiktede saker ved testing.
+
+## Før deling med foreldre
+
+Del gjerne én lenke per språk i ukeplanen. Åpne hver lenke på telefonen og
+sjekk språk, leseretning og neste møtedato før utsending.
+
+[Norsk](https://hellemyrfau.no/#/) · [English](https://hellemyrfau.no/#/en) ·
+[العربية](https://hellemyrfau.no/#/ar) · [Soomaali](https://hellemyrfau.no/#/so)
+
+Prøv å finne bursdagsrådet, trekke et samtalekort, fullføre begge testene
+og åpne kontaktskjemaet med tastatur. Bytt språk fra en delt seksjonslenke.
+Kontroller at hele skjemaet er tilgjengelig med stor tekst og at ingen
+knapper ligger bak menyen. Bruk bare testdata lokalt. Sjekk PDF-er,
+møtekalender og eksterne kilder før lansering.

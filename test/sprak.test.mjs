@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolve } from "node:path";
 import { kontrollerTekster } from "../scripts/tekster.mjs";
+import { quiz, mobiltest } from "../fau-nettside/assets/nettside/innhold/tester.js";
+import { oversetter } from "../fau-nettside/assets/nettside/sprak.js";
 import { hentSider } from "../fau-nettside/assets/nettside/innhold/index.js";
 import { lesRute, lokaliserLenker, routeFor } from "../fau-nettside/assets/nettside/ruter.js";
 import { sprakvalg } from "../fau-nettside/assets/nettside/sprakvalg.js";
@@ -93,4 +95,20 @@ test("somaliske møtedatoer formateres også uten nettleserens språkdata", () =
   const dato = new Date("2027-01-10T23:30:00Z");
   assert.equal(visDato(dato, "so", "hel", "Europe/Oslo"), "Isniin, 11 Janaayo 2027");
   assert.equal(visDato(dato, "so", "kort"), "10 Janaayo");
+});
+
+test("delte forsider og begge aktivitetene fungerer på alle språk", () => {
+  for (const sprak of Object.keys(sprakvalg)) {
+    const start = sprak === "nb" ? "#/" : "#/" + sprak;
+    assert.equal(routeFor("hjem", sprak), start);
+    assert.equal(lesRute(start).sprak, sprak);
+    const t = oversetter(sprak);
+    assert.ok(quiz(t).length && mobiltest(t).length);
+    for (const { spm, alternativer, riktig, forklaring } of quiz(t)) {
+      assert.ok(spm.trim() && forklaring.trim());
+      assert.equal(new Set(alternativer).size, alternativer.length, spm);
+      assert.ok(alternativer[riktig], spm);
+    }
+    for (const { spm, tips } of mobiltest(t)) assert.ok(spm.trim() && tips.trim());
+  }
 });
