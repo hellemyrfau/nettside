@@ -66,14 +66,14 @@ export default (t, sprak) => ({
       ikon: "ik-kompass",
       heading: t("hjem.slik-henger-det-sammen.slik-henger-det-sammen"),
       body_html: `<div class="orgflyt" role="list" aria-label="${t("hjem.slik-henger-det-sammen.slik-henger-foreldrearbeidet-pa")}">`
-        + `<div class="ok-node" role="listitem"><span class="ok-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-folk"/></svg></span><div><strong>${t("hjem.slik-henger-det-sammen.alle-foreldre-pa-skolen")}</strong><span>${t("hjem.slik-henger-det-sammen.foreldrera-det-hver-klasse")}</span></div></div>`
+        + `<div class="ok-node" role="listitem"><span class="ok-ikon">${ikonSvg("ik-folk")}</span><div><strong>${t("hjem.slik-henger-det-sammen.alle-foreldre-pa-skolen")}</strong><span>${t("hjem.slik-henger-det-sammen.foreldrera-det-hver-klasse")}</span></div></div>`
         + `<div class="ok-pil" aria-hidden="true"><span>${t("hjem.slik-henger-det-sammen.velger")}</span></div>`
-        + `<div class="ok-node ok-hoved" role="listitem"><span class="ok-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-hjerte"/></svg></span><div><strong>${t("hjem.slik-henger-det-sammen.fau")}</strong><span>${t("hjem.slik-henger-det-sammen.jobber-med-saker-som")}</span></div></div>`
+        + `<div class="ok-node ok-hoved" role="listitem"><span class="ok-ikon">${ikonSvg("ik-hjerte")}</span><div><strong>${t("hjem.slik-henger-det-sammen.fau")}</strong><span>${t("hjem.slik-henger-det-sammen.jobber-med-saker-som")}</span></div></div>`
         + `<div class="ok-side" role="listitem"><span class="ok-side-tekst">${t("hjem.slik-henger-det-sammen.samarbeider-med")}</span><span class="ok-brikke">${t("hjem.slik-henger-det-sammen.rektor-og-skolens-ledelse")}</span><span class="ok-brikke">${t("hjem.slik-henger-det-sammen.samarbeidsutvalget-su-to-foreldreplasser")}</span></div>`
         + `<div class="ok-pil" aria-hidden="true"><span>${t("hjem.slik-henger-det-sammen.holder-kontakt-med")}</span></div>`
-        + `<div class="ok-node" role="listitem"><span class="ok-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-konvolutt"/></svg></span><div><strong>${t("hjem.slik-henger-det-sammen.klassekontaktene")}</strong><span>${t("hjem.slik-henger-det-sammen.hver-klasse-velger-e")}</span></div></div>`
+        + `<div class="ok-node" role="listitem"><span class="ok-ikon">${ikonSvg("ik-konvolutt")}</span><div><strong>${t("hjem.slik-henger-det-sammen.klassekontaktene")}</strong><span>${t("hjem.slik-henger-det-sammen.hver-klasse-velger-e")}</span></div></div>`
         + `<div class="ok-pil" aria-hidden="true"><span>${t("hjem.slik-henger-det-sammen.organiserer-sammen-med")}</span></div>`
-        + `<div class="ok-node" role="listitem"><span class="ok-ikon"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-sol"/></svg></span><div><strong>${t("hjem.slik-henger-det-sammen.foreldrene-i-klassen")}</strong><span>${t("hjem.slik-henger-det-sammen.vennegrupper-halloween-jule-og")}</span></div></div></div>`
+        + `<div class="ok-node" role="listitem"><span class="ok-ikon">${ikonSvg("ik-sol")}</span><div><strong>${t("hjem.slik-henger-det-sammen.foreldrene-i-klassen")}</strong><span>${t("hjem.slik-henger-det-sammen.vennegrupper-halloween-jule-og")}</span></div></div></div>`
         + `<p>${t("hjem.slik-henger-det-sammen.komfug")}</p>`
         + `<p class="tp-setning">${t("hjem.slik-henger-det-sammen.bygger-pa")} <a href="https://lovdata.no/lov/2023-06-09-30/%C2%A710-5">${t("hjem.slik-henger-det-sammen.opplaeringsloven-10-5")}</a> ${t("hjem.slik-henger-det-sammen.og")} <a href="https://lovdata.no/dokument/LF/forskrift/2024-05-29-1902">${t("hjem.slik-henger-det-sammen.kristiansands-skoleforskrift-5")}</a>.</p>`
     },
