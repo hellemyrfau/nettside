@@ -156,3 +156,24 @@ test("velkomstteksten har to linjer på alle språk", () => {
     assert.ok(linjer.every(linje => linje.trim()));
   }
 });
+
+test("alle sju språk har delbare lenker og riktig leseretning", () => {
+  assert.deepEqual(Object.keys(sprakvalg), ["nb", "en", "ar", "so", "ti", "ps", "uk"]);
+  for (const [sprak, { dir }] of Object.entries(sprakvalg)) {
+    assert.equal(dir, ["ar", "ps"].includes(sprak) ? "rtl" : "ltr");
+    const rute = { slug: "klassen", anker: "bursdager", sprak };
+    assert.deepEqual(lesRute(routeFor(rute.slug, sprak, rute.anker)), rute);
+  }
+});
+
+test("tigrinja, pashto og ukrainsk følger skolens kalender og dato i Oslo", () => {
+  const dato = new Date("2027-01-10T23:30:00Z");
+  for (const [sprak, kort, hel] of [
+    ["ti", "10 ጥሪ", "ሰኑይ፣ 11 ጥሪ 2027"],
+    ["ps", "د جنوري 10", "دوشنبه، د 2027 د جنوري 11"],
+    ["uk", "10 січня", "понеділок, 11 січня 2027 р."]
+  ]) {
+    assert.equal(visDato(dato, sprak, "kort"), kort);
+    assert.equal(visDato(dato, sprak, "hel", "Europe/Oslo"), hel);
+  }
+});

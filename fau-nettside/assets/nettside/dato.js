@@ -1,7 +1,7 @@
-import { maneder, ukedager } from "./tekster/somaliske-datonavn.js";
+import { datonavn } from "./tekster/datonavn.js";
 
 export function visDato(dato, sprak, stil, timeZone = "UTC") {
-  if (sprak !== "so") {
+  if (!Object.hasOwn(datonavn, sprak)) {
     const valg = stil === "kort" ? { day: "numeric", month: "long" }
       : { dateStyle: stil === "hel" ? "full" : "long" };
     return new Intl.DateTimeFormat(sprak === "en" ? "en-GB" : sprak, { ...valg, timeZone }).format(dato);
@@ -10,9 +10,16 @@ export function visDato(dato, sprak, stil, timeZone = "UTC") {
     timeZone, year: "numeric", month: "2-digit", day: "2-digit"
   }).format(dato);
   const [ar, maned, dag] = kalenderdato.split("-").map(Number);
-  const kort = `${dag} ${maneder[maned - 1]}`;
+  const { maneder, ukedager } = datonavn[sprak];
+  const navn = maneder[maned - 1];
+  const ukedag = ukedager[new Date(kalenderdato).getUTCDay()];
+  if (sprak === "ps") {
+    if (stil === "kort") return `د ${navn} ${dag}`;
+    const lang = `د ${ar} د ${navn} ${dag}`;
+    return stil === "hel" ? `${ukedag}، ${lang}` : lang;
+  }
+  const kort = `${dag} ${navn}`;
   if (stil === "kort") return kort;
   if (stil === "lang") return `${kort} ${ar}`;
-  const ukedag = new Date(kalenderdato).getUTCDay();
-  return `${ukedager[ukedag]}, ${kort} ${ar}`;
+  return `${ukedag}${sprak === "ti" ? "፣" : ","} ${kort} ${ar}`;
 }

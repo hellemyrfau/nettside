@@ -56,7 +56,7 @@ export async function kontrollerTekster(kilde, kataloger = tekster) {
     }
   }
   for (const [nokkel, fil] of brukt) {
-    if (!registrerte.has(nokkel)) feil.push(`${fil} (nb, en, ar, so) ${nokkel} – mangler nøkkel`);
+    if (!registrerte.has(nokkel)) feil.push(`${fil} (${Object.keys(sprakvalg).join(", ")}) ${nokkel} – mangler nøkkel`);
   }
   if (feil.length) throw new Error("Kontroller nettstedstekstene:\n" + feil.join("\n"));
   return Object.fromEntries(Object.entries(maler).map(([fil, html]) => [fil, fyllInnBokmal(html)]));

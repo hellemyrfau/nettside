@@ -99,7 +99,7 @@ export function startSaksdialog({ api, challenge, reduserBevegelse, startsprak =
       s.hidden = !er;
       s.classList.remove("inn-hoyre", "inn-venstre", "lett");
       if (er && retning && !reduserBevegelse) {
-        const fraHoyre = sprak === "ar" ? retning < 0 : retning > 0;
+        const fraHoyre = document.documentElement.dir === "rtl" ? retning < 0 : retning > 0;
         s.classList.add(fraHoyre ? "inn-hoyre" : "inn-venstre");
       }
     });

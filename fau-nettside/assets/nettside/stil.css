@@ -5,6 +5,7 @@ main :is(a, button, summary, [tabindex]) { scroll-margin-top: calc(var(--hode-h,
    ========================================================== */
 :root {
   color-scheme: only light;
+  --skrift: "Sofia Sans", "Noto Sans Ethiopic";
   --rose-deep: #a94f5e;
   --gul-deep: #7d5c10;
   --gran: #1d5240;
@@ -55,14 +56,14 @@ main :is(a, button, summary, [tabindex]) { scroll-margin-top: calc(var(--hode-h,
 [hidden] { display: none !important; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
-  font-family: "Sofia Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--skrift), -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 1.03rem; line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   overflow-x: clip;
 }
 h1, h2, h3 {
-  font-family: "Sofia Sans", -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--skrift), -apple-system, "Segoe UI", sans-serif;
   line-height: 1.15; text-wrap: balance;
 }
 h1 { font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 830; margin: 0 0 0.8rem; letter-spacing: -0.02em; }
@@ -79,7 +80,7 @@ a:hover { color: var(--hoved-tekst); text-decoration-color: currentColor; }
 
 /* ---- Topplinje ---- */
 header.site { position: sticky; top: 0; z-index: 50; background: var(--surface); color: var(--ink); box-shadow: 0 1px 0 var(--line), 0 6px 22px rgba(44, 34, 48, .07); }
-.wordmark { display: flex; align-items: center; gap: .65rem; color: var(--ink); text-decoration: none; font-family: "Sofia Sans", sans-serif; font-weight: 800; font-size: 1.18rem; letter-spacing: .015em; }
+.wordmark { display: flex; align-items: center; gap: .65rem; color: var(--ink); text-decoration: none; font-family: var(--skrift), sans-serif; font-weight: 800; font-size: 1.18rem; letter-spacing: .015em; }
 .wordmark small { display: block; color: var(--ink-soft); font-weight: 600; font-size: .68rem; letter-spacing: .09em; text-transform: uppercase; }
 .wordmark img.logo-merke { border-radius: 12px; box-shadow: 0 1px 4px rgba(44,34,48,.12); flex: 0 0 auto; }
 nav.site-nav li { margin-bottom: 0; }
@@ -326,7 +327,7 @@ header.site:has(#sprakstripe:not([inert])) .lesefremdrift { visibility: hidden; 
   .hero .motto { font-size: 1.18rem; }
   .site-bar { --topp-luft: 0px; }
 }
-.motto { font-family: "Sofia Sans", sans-serif; font-weight: 860; font-size: clamp(1.7rem, 6.4vw, 3.1rem); line-height: 1.14; letter-spacing: -0.02em; margin: 0; }
+.motto { font-family: var(--skrift), sans-serif; font-weight: 860; font-size: clamp(1.7rem, 6.4vw, 3.1rem); line-height: 1.14; letter-spacing: -0.02em; margin: 0; }
 .motto span { display: block; animation: motto-inn .7s cubic-bezier(.2,.7,.3,1) both; }
 .motto .m1 { color: var(--natt); animation-delay: .7s; }
 .motto .m2 { color: var(--rose-deep); animation-delay: 1.05s; }
@@ -432,7 +433,7 @@ details.acc { border: 1px solid var(--line); border-radius: 12px; background: va
 details.acc:hover { border-color: var(--hoved); }
 details.acc summary { cursor: pointer; padding: .95rem 1.05rem; font-weight: 650; list-style: none; display: flex; gap: .6rem; align-items: baseline; }
 details.acc summary::-webkit-details-marker { display: none; }
-details.acc summary::before { content: "+" / ""; font-family: "Sofia Sans", sans-serif; font-size: 1.15em; color: var(--hoved); font-weight: 800; flex: 0 0 auto; }
+details.acc summary::before { content: "+" / ""; font-family: var(--skrift), sans-serif; font-size: 1.15em; color: var(--hoved); font-weight: 800; flex: 0 0 auto; }
 details.acc[open] summary::before { content: "–" / ""; }
 details.acc summary:hover { color: var(--hoved-tekst); }
 .acc-body { padding: .1rem 1.1rem 1rem; }
@@ -442,7 +443,7 @@ details.acc summary:hover { color: var(--hoved-tekst); }
 .raad-nr {
   flex: 0 0 auto; width: 2.5rem; height: 2.5rem; border-radius: 50%;
   display: grid; place-items: center;
-  font-family: "Sofia Sans", sans-serif; font-weight: 800; font-size: 1.25rem;
+  font-family: var(--skrift), sans-serif; font-weight: 800; font-size: 1.25rem;
   color: #fff; background: var(--raadfarge, var(--hoved));
   transition: transform .2s cubic-bezier(.3,1.6,.5,1);
 }
@@ -461,7 +462,7 @@ details.acc summary:hover { color: var(--hoved-tekst); }
 .huskeliste input:checked + span { text-decoration: line-through; }
 .huskeliste a { margin-inline-start: auto; font-size: .95rem; }
 .mobiltest h3 { scroll-margin-top: calc(var(--hode-h, 72px) + 1rem); }
-.quiz-spm { font-family: "Sofia Sans", sans-serif; font-weight: 700; font-size: 1.12rem; margin: 0 0 .7rem; }
+.quiz-spm { font-family: var(--skrift), sans-serif; font-weight: 700; font-size: 1.12rem; margin: 0 0 .7rem; }
 .quiz-alt { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem; }
 .quiz-alt button {
   font: inherit; font-weight: 700; cursor: pointer; border-radius: 10px;
@@ -499,7 +500,7 @@ details.acc summary:hover { color: var(--hoved-tekst); }
 }
 .kort-bak {
   background: repeating-linear-gradient(45deg, var(--logo-rose) 0 12px, color-mix(in srgb, var(--logo-rose) 72%, #5c2a30) 12px 24px);
-  color: #fff; font-family: "Sofia Sans", sans-serif; font-weight: 750; font-size: 1.15rem;
+  color: #fff; font-family: var(--skrift), sans-serif; font-weight: 750; font-size: 1.15rem;
 }
 .kort-front {
   display: grid; grid-template-rows: auto 1fr; gap: .65rem;
@@ -513,7 +514,7 @@ details.acc summary:hover { color: var(--hoved-tekst); }
 #kort-tekst { margin: 0; font-size: 1.08rem; font-weight: 650; overflow-wrap: anywhere; }
 
 .knapp {
-  display: inline-block; font-family: "Sofia Sans", sans-serif; font-weight: 780; font-size: 1.02rem;
+  display: inline-block; font-family: var(--skrift), sans-serif; font-weight: 780; font-size: 1.02rem;
   text-decoration: none; background: var(--accent-deep, var(--hoved)); color: #fff;
   border-radius: 13px; padding: .7rem 1.35rem; margin: .25rem .35rem .45rem 0;
   box-shadow: var(--shadow); transition: transform .16s cubic-bezier(.3,1.5,.5,1);
@@ -529,7 +530,7 @@ ul.sjekk { list-style: none; padding-inline-start: .2rem; }
 ul.sjekk li { position: relative; padding-inline-start: 1.85rem; margin-bottom: .8em; }
 ul.sjekk li::before {
   content: "✓" / ""; position: absolute; inset-inline-start: 0; top: -.05em;
-  font-family: "Sofia Sans", sans-serif; font-weight: 850; font-size: 1.15em; color: var(--eng-deep);
+  font-family: var(--skrift), sans-serif; font-weight: 850; font-size: 1.15em; color: var(--eng-deep);
 }
 p.kort-fortalt {
   background: color-mix(in srgb, var(--accent, var(--hoved)) 8%, var(--surface));
@@ -550,7 +551,7 @@ p.kort-fortalt strong { color: var(--accent-deep, var(--hoved-tekst)); }
     min-height: 44px; padding: .55rem .35rem; line-height: 1.2; overflow-wrap: anywhere;
   }
 }
-button.knapp { border: none; cursor: pointer; font-family: "Sofia Sans", sans-serif; }
+button.knapp { border: none; cursor: pointer; font-family: var(--skrift), sans-serif; }
 .skjult-felt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .strek-ikon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .kort-ikon {
@@ -575,7 +576,7 @@ button.knapp { border: none; cursor: pointer; font-family: "Sofia Sans", sans-se
   position: fixed; inset-inline-end: max(16px, var(--safe-inline-end)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 45;
   display: flex; align-items: center; gap: .45rem;
   background: var(--hoved); color: #fff; text-decoration: none;
-  font-family: "Sofia Sans", sans-serif; font-weight: 760; font-size: .95rem;
+  font-family: var(--skrift), sans-serif; font-weight: 760; font-size: .95rem;
   padding: .68rem 1.1rem; border-radius: 999px;
   box-shadow: 0 5px 18px rgba(15, 35, 25, .3);
   transition: transform .16s cubic-bezier(.3,1.5,.5,1), opacity .2s ease, visibility 0s;
@@ -592,7 +593,7 @@ button.knapp { border: none; cursor: pointer; font-family: "Sofia Sans", sans-se
 }
 .cta-panel .kort-ikon { margin: 0; }
 .cta-panel .cta-tekst { flex: 1 1 13rem; }
-.cta-panel .cta-tekst strong { display: block; font-family: "Sofia Sans", sans-serif; font-weight: 760; font-size: 1.1rem; color: var(--accent-deep, var(--hoved)); margin-bottom: .1rem; }
+.cta-panel .cta-tekst strong { display: block; font-family: var(--skrift), sans-serif; font-weight: 760; font-size: 1.1rem; color: var(--accent-deep, var(--hoved)); margin-bottom: .1rem; }
 .cta-panel .cta-tekst p { margin: 0; font-size: .94rem; color: var(--ink-soft); }
 .cta-panel .knapp { margin: 0; }
 .raadliste { padding-inline-start: 1.55rem; }
@@ -633,7 +634,7 @@ dialog.sok-dialog::backdrop { background: rgba(44,34,48,.45); -webkit-backdrop-f
 .valg-fau { border-color: var(--hoved); background: color-mix(in srgb, var(--hoved) 6%, var(--surface)); }
 .valg-ikon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: color-mix(in srgb, var(--logo-rose) 26%, var(--surface)); color: var(--hoved-tekst); }
 .valg-ikon svg { width: 22px; height: 22px; }
-.valg h3 { margin: 0; font-family: "Sofia Sans", sans-serif; font-size: 1.25rem; font-weight: 800; }
+.valg h3 { margin: 0; font-family: var(--skrift), sans-serif; font-size: 1.25rem; font-weight: 800; }
 .valg > span:not(.valg-ikon) { color: var(--ink-soft); font-size: .95rem; overflow-wrap: anywhere; }
 .valg .knapp { margin-inline: 0; }
 .valg details.acc { margin: 0; background: transparent; box-shadow: none; border: 0; border-radius: 0; overflow: visible; }
@@ -647,7 +648,7 @@ dialog.sok-dialog::backdrop { background: rgba(44,34,48,.45); -webkit-backdrop-f
 .tre-punkt li { min-width: 0; display: grid; justify-items: center; text-align: center; gap: .35rem; padding: 1.1rem .6rem; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
 .tp-ikon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: color-mix(in srgb, var(--logo-rose) 24%, var(--surface)); color: var(--hoved-tekst); }
 .tp-ikon svg { width: 22px; height: 22px; }
-.tre-punkt strong { font-family: "Sofia Sans", sans-serif; font-size: clamp(.92rem, 2.6vw, 1.1rem); font-weight: 800; line-height: 1.2; hyphens: manual; overflow-wrap: anywhere; }
+.tre-punkt strong { font-family: var(--skrift), sans-serif; font-size: clamp(.92rem, 2.6vw, 1.1rem); font-weight: 800; line-height: 1.2; hyphens: manual; overflow-wrap: anywhere; }
 @media (max-width: 430px) { .tre-punkt li { padding: .9rem .35rem; } .tp-ikon { width: 40px; height: 40px; } }
 .tre-punkt li > span:last-child { font-size: clamp(.8rem, 2.2vw, .92rem); color: var(--ink-soft); line-height: 1.3; }
 .tre-punkt.bursdagsrad li { align-content: start; justify-items: start; text-align: start; }
@@ -695,7 +696,7 @@ dialog.sok-dialog::backdrop { background: rgba(44,34,48,.45); -webkit-backdrop-f
 .mote-skille { background: none !important; border: none !important; padding: .6rem .2rem .1rem !important; font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
 .orgflyt { display: grid; justify-items: center; gap: 0; max-width: 34rem; margin: .4rem auto 0; }
 .ok-node { width: 100%; display: flex; align-items: center; gap: .9rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
-.ok-node strong { display: block; font-family: "Sofia Sans", sans-serif; font-size: 1.12rem; font-weight: 820; }
+.ok-node strong { display: block; font-family: var(--skrift), sans-serif; font-size: 1.12rem; font-weight: 820; }
 .ok-node span:not(.ok-ikon) { display: block; font-size: .9rem; color: var(--ink-soft); line-height: 1.35; }
 .ok-ikon { flex: 0 0 auto; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: color-mix(in srgb, var(--logo-rose) 24%, var(--surface)); color: var(--hoved-tekst); }
 .ok-ikon svg { width: 22px; height: 22px; }
@@ -713,7 +714,7 @@ dialog.sok-dialog::backdrop { background: rgba(44,34,48,.45); -webkit-backdrop-f
 .dokliste a { display: block; padding: .9rem 1rem; padding-inline-start: 3.3rem; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: var(--ink); position: relative; box-shadow: var(--shadow); }
 .dokliste .doktype { position: absolute; inset-inline-start: .85rem; top: 1rem; font-size: .62rem; font-weight: 800; letter-spacing: .05em; color: var(--surface); background: var(--hoved); border-radius: 5px; padding: .2rem .3rem; }
 .dokliste a:hover strong { text-decoration: underline; }
-.dokliste strong { display: block; color: var(--hoved-tekst); font-family: "Sofia Sans", sans-serif; font-weight: 760; }
+.dokliste strong { display: block; color: var(--hoved-tekst); font-family: var(--skrift), sans-serif; font-weight: 760; }
 .dokliste .doksprak { display: block; font-size: .86rem; color: var(--ink-soft); margin-top: .15rem; }
 
 /* ---- Sidefot ---- */
@@ -735,7 +736,7 @@ footer.site { margin-top: 0; background: transparent; border: none; }
 .foot-bunn .foot-kred { margin: 0; }
 .foot-ikon { border-radius: 10px; }
 .foot-merke { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: 1rem; }
-.foot-merke strong { font-family: "Sofia Sans", sans-serif; font-weight: 780; letter-spacing: .015em; }
+.foot-merke strong { font-family: var(--skrift), sans-serif; font-weight: 780; letter-spacing: .015em; }
 .foot-inner a { color: var(--logo-krem); }
 .foot-inner a:hover { color: var(--logo-gul); }
 .foot-kred { font-size: .8rem; opacity: .7; margin-top: 1rem; }
@@ -979,6 +980,14 @@ body.sd-aapen { overflow: hidden; }
   font-weight: 100 1000;
   font-style: italic;
   font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Ethiopic";
+  src: url("../../fonts/noto-sans-ethiopic-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+1200-139F, U+2D80-2DDF, U+AB00-AB2F, U+1E7E0-1E7FF;
 }
 
 :root { --safe-inline-end: env(safe-area-inset-right, 0px); }

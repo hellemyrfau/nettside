@@ -2,13 +2,6 @@ import { erInterntLenkeklikk } from "./navigasjon.js";
 import { routeFor } from "./ruter.js";
 import { sprakvalg, huskSprak } from "./sprakvalg.js";
 
-// Bare i lokal designvisning. Ingen ruter før oversettelsene er klare.
-const skisser = {
-  ti: { navn: "ትግርኛ", dir: "ltr" },
-  ps: { navn: "پښتو", dir: "rtl" },
-  uk: { navn: "Українська", dir: "ltr" }
-};
-
 const skyformer = [[48, 3], [56, 6], [51, 4], [45, 5], [60, 2], [54, 5], [49, 3]];
 
 function sky(i) {
@@ -25,14 +18,9 @@ export function startSprakmeny({ synligMal }) {
   const stripe = document.getElementById("sprakstripe");
   const topp = document.getElementById("spraktopp");
   const skyer = document.querySelector(".hero .sprak-valg");
-  const lokal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-  const valg = Object.entries(lokal ? { ...sprakvalg, ...skisser } : sprakvalg);
-  const html = valg.map(([kode, { navn, dir }], i) => {
-    const innhold = sky(i) + `<span dir="${dir}">${navn}</span>`;
-    return Object.hasOwn(sprakvalg, kode)
-      ? `<a class="sprak-sky" lang="${kode}">${innhold}</a>`
-      : `<button class="sprak-sky" lang="${kode}" disabled>${innhold}</button>`;
-  }).join("");
+  const html = Object.entries(sprakvalg).map(([kode, { navn, dir }], i) =>
+    `<a class="sprak-sky" lang="${kode}">${sky(i)}<span dir="${dir}">${navn}</span></a>`
+  ).join("");
 
   function vis(apne) {
     if (!apne && stripe.contains(document.activeElement)) knapp.focus({ preventScroll: true });
