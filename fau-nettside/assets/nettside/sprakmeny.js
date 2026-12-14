@@ -15,6 +15,7 @@ function sky(i) {
 
 export function startSprakmeny({ synligMal }) {
   const knapp = document.querySelector(".sprak-knapp");
+  const knappetekst = knapp.querySelector(".sprak-navn");
   const stripe = document.getElementById("sprakstripe");
   const topp = document.getElementById("spraktopp");
   const skyer = document.querySelector(".hero .sprak-valg");
@@ -28,7 +29,7 @@ export function startSprakmeny({ synligMal }) {
     knapp.setAttribute("aria-expanded", String(apne));
   }
 
-  function oppdaterGlobus() {
+  function oppdaterSprakknapp() {
     const nav = topp.hidden ? skyer : topp;
     const hode = stripe.offsetParent;
     if (!hode) return null;
@@ -48,12 +49,16 @@ export function startSprakmeny({ synligMal }) {
       lenke.href = routeFor(slug, lenke.lang, anker);
       if (!erInterntLenkeklikk(e, lenke)) return;
       huskSprak(lenke.lang);
+      if (lenke.hasAttribute("aria-current")) e.preventDefault();
       vis(false);
+      // Lukk før teksten og eventuelt leseretningen under flappen skifter.
+      stripe.getAnimations().forEach(animasjon => animasjon.finish());
     });
   }
 
   const lenker = document.querySelectorAll(".sprak-valg a");
   function oppdater({ slug, anker, sprak }) {
+    knappetekst.textContent = sprakvalg[sprak].navn;
     topp.hidden = slug === "hjem";
     for (const lenke of lenker) {
       lenke.href = routeFor(slug, lenke.lang, anker);
@@ -63,10 +68,10 @@ export function startSprakmeny({ synligMal }) {
   }
 
   // Bruk skyene i siden når de er synlige. Flappen er bare en snarvei lenger nede.
-  const maal = new ResizeObserver(oppdaterGlobus);
+  const maal = new ResizeObserver(oppdaterSprakknapp);
   for (const el of [topp, skyer, knapp]) maal.observe(el);
   knapp.addEventListener("click", () => {
-    const nav = oppdaterGlobus();
+    const nav = oppdaterSprakknapp();
     if (!nav) return vis(stripe.inert);
     window.scrollTo({ top: 0, behavior: "instant" });
     nav.querySelector("[aria-current]")?.focus({ preventScroll: true });
@@ -82,5 +87,5 @@ export function startSprakmeny({ synligMal }) {
   document.addEventListener("focusin", e => {
     if (!stripe.inert && e.target !== knapp && !stripe.contains(e.target)) vis(false);
   });
-  return { oppdater, oppdaterGlobus, lukk: () => vis(false) };
+  return { oppdater, oppdaterSprakknapp, lukk: () => vis(false) };
 }

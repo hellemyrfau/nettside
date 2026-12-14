@@ -24,12 +24,25 @@ export function lagNavigasjon({ main, visRute, gaaTilSeksjon }) {
   }
 
   function lagrePosisjon(lenke = document.activeElement) {
-    posisjoner.set(aktivOppforing, {
+    const posisjon = {
       topp: window.scrollY,
       bokser: [...main.querySelectorAll("details")].map(boks => boks.open),
-      lenkeindeks: innholdslenker().indexOf(lenke),
+      lenkeindeks: main.contains(lenke) ? innholdslenker().indexOf(lenke) : -1,
       href: lenke?.getAttribute("href")
-    });
+    };
+    posisjoner.set(aktivOppforing, posisjon);
+    return posisjon;
+  }
+
+  // Tekstens høyde varierer mellom språk. Hold samme del av siden i ro.
+  function lesested(rute) {
+    if (window.scrollY === 0) return null;
+    const id = rullemal(rute);
+    const sted = document.getElementById(id || "sidefot");
+    if (!sted) return null;
+    const avstand = sted.getBoundingClientRect().top;
+    if (!id && avstand >= window.innerHeight) return null;
+    return { id: sted.id, avstand };
   }
 
   function plasser(rute, posisjon, myk = false) {
@@ -37,9 +50,14 @@ export function lagNavigasjon({ main, visRute, gaaTilSeksjon }) {
       main.querySelectorAll("details").forEach((boks, i) => {
         if (i < posisjon.bokser.length) boks.open = posisjon.bokser[i];
       });
-      window.scrollTo({ top: posisjon.topp, left: 0, behavior: "instant" });
-      const lenke = innholdslenker()[posisjon.lenkeindeks];
-      if (lenke && lenke.getAttribute("href") === posisjon.href) lenke.focus({ preventScroll: true });
+      const { sted, lenkeindeks, href } = posisjon;
+      const mal = sted && document.getElementById(sted.id);
+      const topp = mal ? window.scrollY + mal.getBoundingClientRect().top - sted.avstand : posisjon.topp;
+      window.scrollTo({ top: topp, left: 0, behavior: "instant" });
+      if (lenkeindeks >= 0) {
+        const lenke = innholdslenker()[lenkeindeks];
+        if (lenke && lenke.getAttribute("href") === href) lenke.focus({ preventScroll: true });
+      }
     } else if (!gaaTilSeksjon(rullemal(rute), myk)) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
@@ -50,12 +68,14 @@ export function lagNavigasjon({ main, visRute, gaaTilSeksjon }) {
       plasser(gjeldendeRute(), null, true);
       return;
     }
-    lagrePosisjon(lenke);
+    const forrige = lagrePosisjon(lenke);
     history.pushState(null, "", hash);
     const rute = gjeldendeRute();
+    const posisjon = lenke?.classList.contains("sprak-sky")
+      ? { ...forrige, sted: lesested(rute) } : null;
     aktivOppforing = merkOppforing();
     const sammeSide = visRute(rute);
-    plasser(rute, null, sammeSide);
+    plasser(rute, posisjon, sammeSide);
   }
 
   function visFraHistorikk() {

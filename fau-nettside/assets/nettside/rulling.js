@@ -1,4 +1,4 @@
-export function startRulling({ main, hero, reduserBevegelse, oppdaterGlobus }) {
+export function startRulling({ main, hero, reduserBevegelse, oppdaterSprakknapp }) {
   function gaaTilSeksjon(id, myk) {
     if (!id) return false;
     const mal = document.getElementById(id);
@@ -155,7 +155,7 @@ export function startRulling({ main, hero, reduserBevegelse, oppdaterGlobus }) {
 
   function vedScroll() {
     venterPaaFrame = false;
-    oppdaterGlobus();
+    oppdaterSprakknapp();
     avslor();
     oppdaterFremdrift();
     if (reduserBevegelse) return;

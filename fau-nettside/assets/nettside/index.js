@@ -112,13 +112,19 @@ function kapittelTopp(side) {
 }
 
 function synligMal() {
-  if (!kapitler.includes(rute.slug)) return rute;
   const start = Math.max(0, document.querySelector(".site-bar").getBoundingClientRect().bottom,
-    document.querySelector("header.site").getBoundingClientRect().bottom);
-  const synlig = [...main.querySelectorAll(":scope > section[id]")].find(seksjon =>
-    seksjon.getBoundingClientRect().bottom > start + 36);
+    document.querySelector("header.site").getBoundingClientRect().bottom) + 36;
+  const synlig = [...main.querySelectorAll(":scope > section[id]")].find(seksjon => {
+    const { top, bottom } = seksjon.getBoundingClientRect();
+    return top <= start && bottom > start;
+  });
+  if (!synlig) return { slug: hovedside(rute.slug) };
   const mal = rullemal(rute);
-  if (!synlig || (mal && synlig.contains(document.getElementById(mal)))) return rute;
+  const delt = mal && document.getElementById(mal);
+  if (delt && synlig.contains(delt)) {
+    const { top, bottom } = delt.getBoundingClientRect();
+    if (bottom > start && top < innerHeight) return rute;
+  }
   return synlig.dataset.sidekilde
     ? { slug: synlig.dataset.sidekilde, anker: synlig.id }
     : { slug: synlig.id };
@@ -168,7 +174,7 @@ function digitalVeileder() {
   }).join("");
 }
 
-function render(flyttFokus = true) {
+function render({ flyttFokus = true, beholdVisning = false }) {
   const slug = hovedside(rute.slug);
   const sprak = rute.sprak;
   const page = sideFor(slug);
@@ -190,7 +196,14 @@ function render(flyttFokus = true) {
   }
   html += slug === "digital-veileder" ? digitalVeileder() : seksjoner(page);
   if (slug !== "kontakt") html += kontaktpanel();
+  // Samme seksjoner får ny tekst. Unngå å tone dem inn på nytt ved språkbytte.
+  const forrige = beholdVisning && main.querySelectorAll(".vis-inn");
   main.innerHTML = lokaliserLenker(html, sprak);
+  if (forrige) {
+    main.querySelectorAll(".vis-inn").forEach((boks, i) => {
+      if (forrige[i]?.classList.contains("vist")) boks.classList.add("vist");
+    });
+  }
 
   document.title = erHjem ? "FAU Hellemyr" : main.querySelector("h1").textContent + " – FAU Hellemyr";
   menu.querySelectorAll("a").forEach(a => {
@@ -218,17 +231,18 @@ function render(flyttFokus = true) {
 function visRute(nyRute) {
   sprakmeny.lukk();
   const sammeSprak = nyRute.sprak === rute.sprak;
-  const sammeSide = sammeSprak && hovedside(nyRute.slug) === hovedside(rute.slug);
+  const sammeSide = hovedside(nyRute.slug) === hovedside(rute.slug);
   rute = nyRute;
   if (!sammeSprak) oppdaterSprak(rute.sprak);
-  if (sammeSide) sprakmeny.oppdater(rute);
-  else render();
-  return sammeSide;
+  const gjenbrukInnhold = sammeSide && sammeSprak;
+  if (gjenbrukInnhold) sprakmeny.oppdater(rute);
+  else render({ beholdVisning: sammeSide });
+  return gjenbrukInnhold;
 }
 
 const sprakmeny = startSprakmeny({ synligMal });
 const { gaaTilSeksjon, startReveals, startStabler, oppdaterFremdrift } =
-  startRulling({ main, hero, reduserBevegelse, oppdaterGlobus: sprakmeny.oppdaterGlobus });
+  startRulling({ main, hero, reduserBevegelse, oppdaterSprakknapp: sprakmeny.oppdaterSprakknapp });
 const navigasjon = lagNavigasjon({ main, visRute, gaaTilSeksjon });
 const nullstillSok = startSok({
   navigerTil: navigasjon.navigerTil, lesTilstand: () => ({ rute, sider, t })
@@ -236,5 +250,5 @@ const nullstillSok = startSok({
 const saksdialog = startSaksdialog({ api: { enabled, request, ...innsendingsforsok }, challenge, reduserBevegelse, startsprak: rute.sprak });
 
 oppdaterSprak(rute.sprak);
-render(false);
+render({ flyttFokus: false });
 navigasjon.start(rute);
