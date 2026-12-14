@@ -116,7 +116,6 @@ export default (t, sprak) => ({
         </ul>
         <p>${t("klassen.for-klassekontakter.oppgaver-pa-6-og-7-trinn")}</p>
         <div class="callout"><strong>${t("klassen.for-klassekontakter.husk-taushetsplikten")}</strong> ${t("klassen.for-klassekontakter.sensitive-opplysninger-om-barn")}</div>
-        <p><a class="knapp" href="#/kontakt">${t("klassen.for-klassekontakter.ta-kontakt-med-fau")}</a></p>
       `
     }
   ]
