@@ -31,6 +31,24 @@ bokmål og `#/ar/klassen/bursdager` åpner samme seksjon på arabisk.
 Forhåndsvisning uten API viser skjemaet med innsending deaktivert. Bruk lokal
 API-konfigurasjon og oppdiktede saker ved testing.
 
+## Sjekkliste for nye språk og endringer i oversettelser
+
+Bruk sjekklisten for alle språk, også når tigrinja, pashto og ukrainsk legges
+til. Sjekk forsiden i nettleseren ved 375 × 667 og 393 × 852 med normal
+tekststørrelse. Vent til skrifttypene er lastet før du teller linjene.
+
+- [ ] Språknavnet får plass i skyen.
+- [ ] FAU-etiketten får helst plass på én linje.
+- [ ] Velkomstoverskriften vises på to linjer.
+- [ ] Ingressen har to korte setninger, helst én per linje.
+- [ ] Møtedatoen får plass på én linje når det er mulig.
+- [ ] Hele skolemotivet med barna og rullestolen er synlig ved ankomst.
+- [ ] Oversettelsene formidler samme mening og varme tone.
+
+Prøv også 320 × 568 og forstørret tekst. Tillat flere linjer ved behov.
+Unngå avkorting, kunstig små skrifttyper og unaturlige formuleringer for å
+oppnå ønsket linjetall.
+
 ## Før deling med foreldre
 
 Del gjerne én lenke per språk i ukeplanen. Åpne hver lenke på telefonen og

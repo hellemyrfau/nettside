@@ -24,6 +24,11 @@ og eksempler.
   synlige endringer, sjekk mobil og stor skjerm, inkludert arabisk fra høyre
   mot venstre. Kjør `node scripts/build.mjs` etter testene før du åpner siden
   på `localhost:8000`, siden testene også bygger for `/nettside/` i `dist/`.
+- Ved nye språk eller endringer i forsidetekstene skal FAU-etiketten
+  tilstrebes vist på én linje og ingressen på to linjer ved 375 px
+  skjermbredde og normal tekststørrelse. Prioriter naturlig språk, korrekt
+  mening og lesbarhet. Tillat flere linjer ved behov på mindre skjermer
+  og ved forstørret tekst.
 
 ## Stil og innhold
 

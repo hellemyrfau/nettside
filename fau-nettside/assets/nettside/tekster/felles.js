@@ -14,7 +14,12 @@ export default {
   "hovedmeny": {"nb": "Hovedmeny", "en": "Main navigation", "ar": "القائمة الرئيسية", "so": "Liiska ugu weyn"},
   "velkommen": {"nb": "Velkommen til FAU", "en": "Welcome to FAU", "ar": "أهلاً بكم في لجنة FAU", "so": "Ku soo dhawoow FAU"},
   "velkommen-skole": {"nb": "på Hellemyr skole", "en": "at Hellemyr School", "ar": "في مدرسة هيليمير", "so": "ee dugsiga Hellemyr"},
-  "velkommen-ingress": {"nb": "Vi er foreldre som taler familienes sak på skolen. Her kan du dele en idé, be om råd eller se hva vi jobber med.", "en": "We are parents who speak up for families at school. Share an idea, ask for advice or see what we are working on.", "ar": "نحن أولياء أمور نمثّل الأسر في المدرسة. شاركنا فكرة أو اطلب نصيحة أو تعرّف على ما نعمل عليه.", "so": "Waxaan nahay waalidiin qoysaska u matala dugsiga. Nala wadaag fikrad, talo na weydii ama eeg waxa aan ka shaqaynayno."},
+  "velkommen-ingress": {
+    "nb": "Foreldre som jobber sammen for et godt skolemiljø.\nSe aktuelle saker og kom med innspill.",
+    "en": "Parents working together for a welcoming school.\nSee what’s on the agenda and share your ideas.",
+    "ar": "أولياء أمور يعملون معًا من أجل بيئة مدرسية جيدة.\nاطّلعوا على المواضيع المطروحة وشاركونا آراءكم.",
+    "so": "Waalidiin u wada shaqeeya dugsi wanaagsan.\nEeg arrimaha taagan oo fikradahaaga dhiibo."
+  },
   "meld-sak": {"nb": "Meld inn en sak til FAU", "en": "Raise an issue with FAU", "ar": "اطرح قضية على FAU", "so": "Arrin u gudbi FAU"},
   "aktuelt": {"nb": "Aktuelle saker", "en": "Current issues", "ar": "القضايا الحالية", "so": "Arrimaha hadda taagan"},
   "sok-plassholder": {"nb": "Søk etter bursdag, natteravn, mobil …", "en": "Search for birthdays, evening patrol, phones …", "ar": "ابحث عن أعياد الميلاد أو الدورية المسائية أو الهواتف…", "so": "Raadi dhalasho, kormeer fiidkii, taleefan…"},

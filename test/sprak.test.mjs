@@ -6,7 +6,7 @@ import { quiz, mobiltest } from "../fau-nettside/assets/nettside/innhold/tester.
 import { oversetter } from "../fau-nettside/assets/nettside/sprak.js";
 import { hentSider } from "../fau-nettside/assets/nettside/innhold/index.js";
 import { lesRute, lokaliserLenker, routeFor } from "../fau-nettside/assets/nettside/ruter.js";
-import { sprakvalg } from "../fau-nettside/assets/nettside/sprakvalg.js";
+import { sprakvalg, startsprak } from "../fau-nettside/assets/nettside/sprakvalg.js";
 import { visDato } from "../fau-nettside/assets/nettside/dato.js";
 import { hovedside, kapitler, rullemal } from "../fau-nettside/assets/nettside/ruter.js";
 import tekster from "../fau-nettside/assets/nettside/tekster/index.js";
@@ -140,5 +140,19 @@ test("arabisk quiz bruker flertall for 3 og 7 år og viser telefonnumre fra vens
     .sections.find(s => s.id === "fa-hjelp-hvis-noe-har-skjedd-pa-nett");
   for (const nummer of ["116 111", "800 33 321", "02800"]) {
     assert.ok(hjelp.body_html.includes(`dir="ltr">${nummer}<`));
+  }
+});
+
+test("norsk er standard frem til noen velger et språk i fanen", () => {
+  assert.equal(startsprak(null), "nb");
+  assert.equal(startsprak("ugyldig"), "nb");
+  for (const kode of Object.keys(sprakvalg)) assert.equal(startsprak(kode), kode);
+});
+
+test("velkomstteksten har to linjer på alle språk", () => {
+  for (const kode of Object.keys(sprakvalg)) {
+    const linjer = oversetter(kode)("felles.velkommen-ingress").split("\n");
+    assert.equal(linjer.length, 2);
+    assert.ok(linjer.every(linje => linje.trim()));
   }
 });

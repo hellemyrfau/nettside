@@ -92,6 +92,7 @@
     <symbol id="ik-kompass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.8l-1.7 4.7-4.7 1.7 1.7-4.7Z"/></symbol>
     <symbol id="ik-kalender" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/></symbol>
     <symbol id="ik-sendt" viewBox="0 0 24 24"><path d="M20.5 3.5L10.2 13.8"/><path d="M20.5 3.5l-6.3 17-4-6.7-6.7-4Z"/></symbol>
+    <symbol id="ik-globus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
     <symbol id="ik-sok" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5.2 5.2"/></symbol>
     <symbol id="ik-hake" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/></symbol>
   </defs>
@@ -104,23 +105,23 @@
       <img src="/hellemyr-ikon.svg" width="48" height="48" alt="" class="logo-merke">
       <span><span data-tekst="felles.merke"></span><small data-tekst="felles.fullt-navn"></small></span>
     </a>
+    <button class="sprak-knapp" type="button" aria-controls="sprakstripe" aria-expanded="false" data-etikett="felles.sprakvalg"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-globus"/></svg></button>
+    <nav id="sprakstripe" class="sprak-valg" data-etikett="felles.sprakvalg" inert></nav>
     <button class="sok-knapp" type="button" aria-haspopup="dialog" data-etikett="felles.sok-etikett"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-sok"/></svg><span data-tekst="felles.sok"></span></button>
-    <nav class="sprak-valg" data-etikett="felles.sprakvalg"></nav>
   </div>
   <nav class="site-nav" data-etikett="felles.hovedmeny">
     <ul id="hovedmeny"></ul>
   </nav>
   <div class="lesefremdrift" aria-hidden="true"><span id="lesefremdrift"></span></div>
 </header>
+<nav id="spraktopp" class="sprak-valg" data-etikett="felles.sprakvalg" hidden></nav>
 
 <!-- Hero: stien over Hellemyr (kun forsiden) -->
 <div class="hero" id="hero">
   <div class="hero-scene">
+    <div class="hero-landskap">
     <svg class="lag" data-fart="0.066" viewBox="0 0 1800 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <circle cx="1230" cy="142" r="52" fill="var(--sol-skive)"/>
-      <g fill="var(--surface)" opacity="0.75"><circle cx="554" cy="123" r="20.9"/><circle cx="590" cy="115" r="29.7"/><circle cx="628" cy="124" r="19.8"/><rect x="524" y="121" width="133" height="22.0" rx="11.0"/></g>
-      <g fill="var(--surface)" opacity="0.6"><circle cx="645" cy="140" r="15.2"/><circle cx="670" cy="134" r="21.6"/><circle cx="697" cy="141" r="14.4"/><rect x="623" y="138" width="94" height="16.0" rx="8.0"/></g>
-      <g fill="var(--surface)" opacity="0.65"><circle cx="941" cy="99" r="17.1"/><circle cx="970" cy="93" r="24.3"/><circle cx="1002" cy="100" r="16.2"/><rect x="915" y="97" width="109" height="18.0" rx="9.0"/></g>
+      <circle class="hero-sol" cx="1230" cy="142" r="52" fill="var(--sol-skive)"/>
       <g fill="var(--surface)" opacity="0.6"><circle cx="1518" cy="119" r="18.1"/><circle cx="1550" cy="112" r="25.7"/><circle cx="1584" cy="120" r="17.1"/><rect x="1492" y="117" width="117" height="19.0" rx="9.5"/></g>
       <g fill="var(--surface)" opacity="0.55"><circle cx="151" cy="109" r="17.1"/><circle cx="180" cy="103" r="24.3"/><circle cx="212" cy="110" r="16.2"/><rect x="125" y="107" width="109" height="18.0" rx="9.0"/></g>
     </svg>
@@ -192,12 +193,18 @@
         </g>
       </g>
     </svg>
+    </div>
     <div class="hero-tekst">
-      <p class="hero-etikett"><img src="/hellemyr-ikon.svg" width="28" height="28" alt=""> <span data-tekst="felles.fullt-navn"></span></p>
-      <h1 class="motto">
-        <span class="m1" data-tekst="felles.velkommen"></span>
-        <span class="m2" data-tekst="felles.velkommen-skole"></span>
-      </h1>
+      <div class="hero-tittel">
+        <nav class="sprak-valg" data-etikett="felles.sprakvalg"></nav>
+        <p class="hero-etikett"><img src="/hellemyr-ikon.svg" width="28" height="28" alt=""> <span data-tekst="felles.fullt-navn"></span></p>
+        <h1 class="motto">
+          <span class="m1" data-tekst="felles.velkommen"></span>
+          <span class="m2" data-tekst="felles.velkommen-skole"></span>
+        </h1>
+      </div>
+    </div>
+    <div class="hero-info">
       <p class="hero-ingress" data-tekst="felles.velkommen-ingress"></p>
       <p class="hero-mote" id="hero-mote" hidden></p>
     </div>
@@ -326,6 +333,7 @@
     </div>
     <div class="foot-inner">
       <nav class="foot-nav" id="foot-nav" data-etikett="felles.fot-innhold"></nav>
+      <nav class="sprak-valg" data-etikett="felles.sprakvalg"></nav>
       <div class="foot-bunn">
       <p class="foot-merke"><img src="/hellemyr-ikon.svg" width="40" height="40" alt="" class="foot-ikon"><strong>FAU Hellemyr</strong> <span data-tekst="felles.fot-foreldre"></span></p>
       <p class="foot-kred"><span data-tekst="felles.fot-design"></span> <a href="https://thygesenperformance.no" rel="noopener">Thygesen Performance</a><span data-tekst="felles.fot-vedlikehold"></span><!-- SIST_OPPDATERT --></p>

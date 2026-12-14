@@ -12,9 +12,14 @@ import { startKortstokk } from "./samtalekort.js";
 import { startSaksdialog } from "./saksdialog.js";
 import { moteListe, visNesteMote } from "./moter.js";
 import { visDato } from "./dato.js";
-import { sprakvalg } from "./sprakvalg.js";
+import { startSprakmeny } from "./sprakmeny.js";
+import { startsprak } from "./sprakvalg.js";
 import { htmlTekst, oversettElementer, oversetter, settDokumentsprak } from "./sprak.js";
 
+if (!location.hash) {
+  const sprak = startsprak();
+  if (sprak !== "nb") history.replaceState(history.state, "", routeFor("hjem", sprak));
+}
 let rute = gjeldendeRute();
 let t, sider;
 const fasteLenker = [...document.querySelectorAll('a[href^="#/"]')].map(a => [a, lesRute(a.hash)]);
@@ -23,7 +28,6 @@ function oppdaterSprak(sprak) {
   t = oversetter(sprak);
   sider = hentSider(sprak);
   settDokumentsprak(sprak);
-  try { sessionStorage.setItem("fau-sprak", sprak); } catch {}
   oversettElementer(document, t);
   for (const [lenke, mal] of fasteLenker) lenke.href = routeFor(mal.slug, sprak, mal.anker);
   const dato = document.querySelector(".foot-dato time");
@@ -42,7 +46,7 @@ const menu = document.getElementById("hovedmeny");
 const main = document.getElementById("innhold");
 const hero = document.getElementById("hero");
 const bolge = document.getElementById("bolge");
-const sprakNav = document.querySelector(".sprak-valg");
+
 const hovedvalg = ["hjem", "klassen", "digital-veileder", "kontakt"];
 const kapittelBand = { "digital-veileder": "rosa", dialog: "salvie", tester: "gul" };
 const sideFor = slug => sider.find(side => side.slug === slug);
@@ -86,8 +90,6 @@ function buildMenu() {
     const side = sideFor(slug);
     return `<li><a href="${routeFor(slug, rute.sprak)}">${ikonSvg(IKON_FOR_RUTE[slug])}<span>${side.meny}</span></a></li>`;
   }).join("");
-  sprakNav.innerHTML = Object.entries(sprakvalg).map(([kode, { navn, dir }]) =>
-    `<a lang="${kode}" dir="${dir}" data-sprak="${kode}">${navn}</a>`).join("");
 }
 
 function kapittelTopp(side) {
@@ -109,29 +111,18 @@ function kapittelTopp(side) {
   </section>`;
 }
 
-// Ved fri rulling kan leseren ha kommet til en annen del enn den siste lenken.
 function synligMal() {
   if (!kapitler.includes(rute.slug)) return rute;
   const start = Math.max(0, document.querySelector(".site-bar").getBoundingClientRect().bottom,
     document.querySelector("header.site").getBoundingClientRect().bottom);
   const synlig = [...main.querySelectorAll(":scope > section[id]")].find(seksjon =>
     seksjon.getBoundingClientRect().bottom > start + 36);
-  if (!synlig || synlig.contains(document.getElementById(rullemal(rute)))) return rute;
+  const mal = rullemal(rute);
+  if (!synlig || (mal && synlig.contains(document.getElementById(mal)))) return rute;
   return synlig.dataset.sidekilde
     ? { slug: synlig.dataset.sidekilde, anker: synlig.id }
     : { slug: synlig.id };
 }
-
-function oppdaterSpraklenker(mal = rute) {
-  sprakNav.querySelectorAll("[data-sprak]").forEach(a => {
-    const kode = a.dataset.sprak;
-    a.href = routeFor(mal.slug, kode, mal.anker);
-    if (kode === rute.sprak) a.setAttribute("aria-current", "true");
-    else a.removeAttribute("aria-current");
-  });
-}
-
-sprakNav.addEventListener("click", () => oppdaterSpraklenker(synligMal()));
 
 const IKON_FOR_RUTE = { "dialog": "ik-boble", "digital-veileder": "ik-mobil", "klassen": "ik-folk", "tester": "ik-hake", "kontakt": "ik-konvolutt", "personvern": "ik-avtale", "hjem": "ik-sol" };
 
@@ -210,7 +201,7 @@ function render(flyttFokus = true) {
 
   const sisteSek = main.querySelector("section.sek:last-of-type");
   document.querySelector(".foot-bolge").style.background = sisteSek ? getComputedStyle(sisteSek).backgroundColor : "";
-  oppdaterSpraklenker();
+  sprakmeny.oppdater(rute);
   if (erHjem) visNesteMote(sprak, t);
   if (slug === "kontakt") visKontaktvalg();
   startReveals();
@@ -225,17 +216,19 @@ function render(flyttFokus = true) {
 }
 
 function visRute(nyRute) {
+  sprakmeny.lukk();
   const sammeSprak = nyRute.sprak === rute.sprak;
   const sammeSide = sammeSprak && hovedside(nyRute.slug) === hovedside(rute.slug);
   rute = nyRute;
   if (!sammeSprak) oppdaterSprak(rute.sprak);
-  if (sammeSide) oppdaterSpraklenker();
+  if (sammeSide) sprakmeny.oppdater(rute);
   else render();
   return sammeSide;
 }
 
+const sprakmeny = startSprakmeny({ synligMal });
 const { gaaTilSeksjon, startReveals, startStabler, oppdaterFremdrift } =
-  startRulling({ main, hero, reduserBevegelse });
+  startRulling({ main, hero, reduserBevegelse, oppdaterGlobus: sprakmeny.oppdaterGlobus });
 const navigasjon = lagNavigasjon({ main, visRute, gaaTilSeksjon });
 const nullstillSok = startSok({
   navigerTil: navigasjon.navigerTil, lesTilstand: () => ({ rute, sider, t })
