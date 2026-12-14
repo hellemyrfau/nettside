@@ -308,6 +308,28 @@ function emailSetup(sendSmtp, sync, ctx) {
   return { ...result, send };
 }
 
+test('bare administratorer kan lese tilgang og varselmottakere', async () => {
+  const { env, call } = emailSetup();
+  const path = '/api/admin/tilgang';
+  env.ADMIN_EPOSTER = 'ADMIN@example.test, andre@example.test, admin@example.test';
+  env.EMAIL_NOTIFY_RECIPIENTS = 'ANDRE@example.test, varsel@example.test, andre@example.test, ugyldig, ' + replyAddress;
+  const response = await call(path);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await response.json(), {
+    administratorer: [user.epost, 'andre@example.test'],
+    varselmottakere: ['andre@example.test', 'varsel@example.test'],
+    epostSending: true
+  });
+  for (const method of ['POST', 'DELETE']) assert.equal((await call(path, method)).status, 405);
+  assert.equal((await call(path, 'GET', undefined, '')).status, 401);
+  env.EMAIL_SEND_ENABLED = 'false';
+  assert.equal((await (await call(path)).json()).epostSending, false);
+  delete env.EMAIL_NOTIFY_RECIPIENTS;
+  assert.deepEqual((await (await call(path)).json()).varselmottakere, []);
+  env.ADMIN_EPOSTER = 'andre@example.test';
+  assert.equal((await call(path)).status, 401);
+});
+
 test('nettskjema varsler i bakgrunnen én gang, uten saksinnhold eller adminrettigheter', async t => {
   const notices = [], tasks = [];
   const { promise, resolve } = Promise.withResolvers();

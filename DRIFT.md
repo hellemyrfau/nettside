@@ -253,6 +253,14 @@ henter bare sakslisten. Passord og meldingsinnhold skal holdes utenfor driftslog
   som avsender og svaradresse.
   [Webhusets veiledning om alias](https://www.webhuset.no/hjelp/email/slik-setter-du-opp-epost-alias-og-videresending)
 
+### Tilgang og varsler
+
+Åpne **Tilgang og varsler** i toppmenyen i admin (`/admin/#tilgang`).
+Alle innloggede administratorer kan se hvem som kan logge inn og hvem som
+står på varslingslisten. Oversikten viser også om utsending er aktiv.
+Den viser ikke om en bestemt e-post kom fram. Listene kan bare endres
+i Cloudflare. Åpne oversikten på nytt etter endringer.
+
 ### E-postvarsler til FAU
 
 - Legg den kommaseparerte mottakerlisten i Worker-secreten `EMAIL_NOTIFY_RECIPIENTS`
