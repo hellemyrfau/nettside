@@ -1,6 +1,6 @@
 import { addresses, authenticate } from "./auth.mjs";
 import { canEmail, emailEnabled, emailRetry, emailSending, receiveEnabled, sendReply } from "./email.mjs";
-import { caseNotifier } from "./email/notifications.mjs";
+import { caseNotifier, notificationRecipients } from "./email/notifications.mjs";
 
 const STATUSES = ["ny", "under behandling", "besvart", "arkivert"];
 const subjectLength = 255;
@@ -192,6 +192,14 @@ async function syncInbox(env, notify) {
 async function admin(req, env, services, action, ctx) {
   const user = await services.authenticate(req, env);
   if (!user || !addresses(env.ADMIN_EPOSTER).includes(user.epost)) fail(401, "Logg inn med en Google-konto som har FAU-tilgang.");
+  if (action === "access") {
+    if (req.method !== "GET") fail(405, "Metoden støttes ikke.");
+    return json({
+      administratorer: [...new Set(addresses(env.ADMIN_EPOSTER))],
+      varselmottakere: notificationRecipients(env),
+      epostSending: emailEnabled(env)
+    });
+  }
   if (action && req.method !== "POST") fail(405, "Metoden støttes ikke.");
   if (action === "sync") {
     if (!receiveEnabled(env)) return json({ venter: false });
@@ -274,6 +282,7 @@ export async function handleRequest(req, env, services = { authenticate, verifyT
       } else if (path === "/api/admin/konfig" && req.method === "GET") {
         response = json({ klientId: env.GOOGLE_CLIENT_ID || null });
       } else if (path === "/api/admin/svar") response = await admin(req, env, services, "send");
+      else if (path === "/api/admin/tilgang") response = await admin(req, env, services, "access");
       else if (path === "/api/admin/saker") response = await admin(req, env, services, "create");
       else if (path === "/api/admin/lest") response = await admin(req, env, services, "read");
       else if (path === "/api/admin/epost/synk") response = await admin(req, env, services, "sync", ctx);

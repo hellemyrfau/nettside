@@ -6,10 +6,14 @@ const oneLine = value => value.trim().replace(/\s+/g, " ");
 
 export const isNotificationReference = (reference, domain) => notificationId.exec(reference)?.[1].toLowerCase() === domain;
 
+export function notificationRecipients(env) {
+  return [...new Set(addresses(env.EMAIL_NOTIFY_RECIPIENTS))]
+    .filter(address => canEmail(address) && address !== env.EMAIL_FROM?.toLowerCase());
+}
+
 export function caseNotifier(env, ctx, sendSmtp) {
   if (!ctx || !emailEnabled(env)) return;
-  const recipients = [...new Set(addresses(env.EMAIL_NOTIFY_RECIPIENTS))]
-    .filter(address => canEmail(address) && address !== env.EMAIL_FROM.toLowerCase());
+  const recipients = notificationRecipients(env);
   if (!recipients.length) return;
   const domain = env.EMAIL_FROM.split("@")[1].toLowerCase();
 

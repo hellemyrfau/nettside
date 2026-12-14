@@ -40,6 +40,25 @@
   .sak-dialog-feil:empty { display: none; }
   .sak-dialog-hjelp { margin: -.5rem 0 0; font-size: .8rem; color: var(--ink-soft); }
 
+  .topp a { color: var(--hoved-tekst); text-decoration: none; }
+  .topp a:hover { text-decoration: underline; }
+  .tilgang { margin: 2rem auto; width: min(44rem, 92%); }
+  .tilgang h2 { margin: 0; font-size: 1.5rem; }
+  .tilgang p { margin: .5rem 0 1rem; color: var(--ink-soft); }
+  .tilgang table { width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; border-spacing: 0; }
+  .tilgang th, .tilgang td { padding: .85rem .5rem; }
+  .tilgang thead { color: var(--ink-soft); font-size: .9rem; }
+  .tilgang tbody > tr > * { border-top: 1px solid var(--line); }
+  .tilgang th:first-child { text-align: left; overflow-wrap: anywhere; font-weight: 650; }
+  .tilgang td { text-align: center; color: var(--ink-soft); }
+  .tilgang strong { color: var(--besvart); }
+  @media (max-width: 520px) {
+    .topp { gap: .4rem; padding-inline: .6rem; }
+    .topp h1 span { display: none; }
+    .topp .lenkeknapp { padding-inline: .5rem; }
+    .tilgang th, .tilgang td { padding: .7rem .35rem; font-size: .875rem; }
+  }
+
   .innlogging { max-width: 24rem; margin: 12vh auto; text-align: center; padding: 0 16px; }
   .innlogging .kort { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 2rem 1.5rem; box-shadow: 0 10px 30px rgba(44,34,48,.06); }
   .innlogging h2 { margin: 0 0 .3rem; }
@@ -153,8 +172,9 @@
 </head>
 <body>
 <header class="topp">
-  <h1>Innboks<span>FAU Hellemyr</span></h1>
+  <h1 id="sidetittel">Innboks<span>FAU Hellemyr</span></h1>
   <span class="meg" id="meg"></span>
+  <a class="lenkeknapp" id="bytt-side" href="#tilgang" hidden>Tilgang og varsler</a>
   <button class="lenkeknapp" id="logg-ut" hidden>Logg ut</button>
 </header>
 
@@ -166,6 +186,17 @@
     <p class="feil" id="inn-feil" hidden></p>
   </div>
 </section>
+
+<main class="tilgang" id="tilgang" hidden>
+  <h2 tabindex="-1" id="tilgang-tittel">Tilgang og varsler</h2>
+  <p>Administratorer kan logge inn og behandle saker. Varsler om nye saker og svar sendes til adressene på varslingslisten.</p>
+  <p role="status" id="tilgang-status"></p>
+  <button class="lenkeknapp" id="hent-tilgang" hidden>Prøv igjen</button>
+  <table id="tilgang-tabell" aria-labelledby="tilgang-tittel" hidden>
+    <thead><tr><th scope="col">E-postadresse</th><th scope="col">Admin</th><th scope="col">Varselliste</th></tr></thead>
+    <tbody id="tilgang-rader"></tbody>
+  </table>
+</main>
 
 <div class="app" id="app" hidden>
   <aside class="liste-side">
@@ -307,7 +338,66 @@ import { request } from "/assets/api.js";
     }
   }
 
+  let tilgangKall;
+  function ryddTilgang() {
+    tilgangKall?.abort();
+    tilgangKall = null;
+    $("tilgang-rader").replaceChildren();
+    $("tilgang-tabell").hidden = $("hent-tilgang").hidden = true;
+    $("tilgang-status").textContent = "";
+  }
+
+  async function hentTilgang() {
+    ryddTilgang();
+    const kall = new AbortController();
+    tilgangKall = kall;
+    const signal = AbortSignal.any([kall.signal, AbortSignal.timeout(20000)]);
+    const status = $("tilgang-status");
+    status.textContent = "Henter oversikt …";
+    try {
+      const data = await api("GET", undefined, "/api/admin/tilgang", signal);
+      if (kall.signal.aborted) return;
+      const admin = new Set(data.administratorer);
+      const varsler = new Set(data.varselmottakere);
+      const svar = ja => ja ? "<strong>Ja</strong>" : "Nei";
+      $("tilgang-rader").innerHTML = [...new Set([...admin, ...varsler])].map(epost =>
+        `<tr><th scope="row">${esc(epost)}</th><td>${svar(admin.has(epost))}</td><td>${svar(varsler.has(epost))}</td></tr>`
+      ).join("");
+      status.textContent = !varsler.size ? "Ingen står på varslingslisten."
+        : data.epostSending ? "E-postvarsler er slått på." : "Utsending er slått av. Ingen får varsler nå.";
+      $("tilgang-tabell").hidden = false;
+    } catch {
+      if (kall.signal.aborted) return;
+      status.textContent = "Kunne ikke hente oversikten.";
+      $("hent-tilgang").hidden = false;
+    }
+  }
+
+  function visSide() {
+    if (!meg) return;
+    const tilgang = location.hash === "#tilgang";
+    $("sidetittel").firstChild.textContent = tilgang ? "Admin" : "Innboks";
+    $("app").hidden = tilgang;
+    $("tilgang").hidden = !tilgang;
+    $("detaljer").hidden = true;
+    $("bytt-side").hidden = false;
+    $("bytt-side").href = tilgang ? "#innboks" : "#tilgang";
+    $("bytt-side").textContent = tilgang ? "Til innboksen" : "Tilgang og varsler";
+    document.title = (tilgang ? "Tilgang og varsler" : "Innboks") + " – FAU Hellemyr";
+    if (tilgang) {
+      $("tilgang-tittel").focus();
+      hentTilgang();
+    } else ryddTilgang();
+  }
+  window.addEventListener("hashchange", visSide);
+  $("hent-tilgang").addEventListener("click", hentTilgang);
+
   function loggUt(melding) {
+    $("sidetittel").firstChild.textContent = "Innboks";
+    meg = null;
+    ryddTilgang();
+    $("tilgang").hidden = $("bytt-side").hidden = true;
+    document.title = "Innboks – FAU Hellemyr";
     token = null; saker = []; valgt = null; utkast.clear(); sendeforsok.clear(); erstatninger.clear();
     visning = "innboks";
     $("app").classList.remove("i-trad");
@@ -327,6 +417,7 @@ import { request } from "/assets/api.js";
   }
   async function hent() {
     visInnboks(await api("GET"));
+    visSide();
     const id = new URLSearchParams(location.hash.slice(1)).get("sak");
     const sak = saker.find(s => s.id === id);
     if (sak) {
@@ -349,7 +440,7 @@ import { request } from "/assets/api.js";
       }
     }
     $("meg").textContent = meg.navn;
-    $("innlogging").hidden = true; $("app").hidden = false; $("logg-ut").hidden = false;
+    $("innlogging").hidden = true; $("logg-ut").hidden = false;
     tegnInnboks();
   }
 
