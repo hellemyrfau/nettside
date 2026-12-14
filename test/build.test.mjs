@@ -4,6 +4,8 @@ import { spawnSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve, dirname, relative } from 'node:path';
 import { kalenderfil, moter, moteSlutt, moteStart, moteTidssone } from '../fau-nettside/assets/nettside/innhold/motedata.js';
+import { sprakvalg } from '../fau-nettside/assets/nettside/sprakvalg.js';
+import { oversetter } from '../fau-nettside/assets/nettside/sprak.js';
 
 const root = resolve(import.meta.dirname, '..');
 const runBuild = (args = [], extra = {}) => spawnSync(process.execPath, ['scripts/build.mjs', ...args], {
@@ -29,7 +31,7 @@ async function sjekkNettsidemoduler(basePath) {
   for (const [, font] of css.matchAll(/url\("(\.\.\/\.\.\/fonts\/[^"]+)"\)/g)) {
     assert.ok((await readFile(resolve(root, 'dist/assets/nettside', font))).length);
   }
-  assert.equal([...css.matchAll(/url\("\.\.\/\.\.\/fonts\//g)].length, 2);
+  assert.equal([...css.matchAll(/url\("\.\.\/\.\.\/fonts\//g)].length, 3);
 
   const sett = new Set();
   async function sjekkModul(path) {
@@ -54,6 +56,8 @@ async function sjekkNettsidemoduler(basePath) {
 
 async function sjekkMoteKalender(sprak) {
   const ics = await read('dist/' + kalenderfil(sprak));
+  const t = oversetter(sprak);
+  assert.ok(ics.replaceAll('\r\n ', '').includes('SUMMARY:' + t('felles.kalender-tittel')));
   if (sprak !== 'nb') assert.ok(ics.includes('https://hellemyrfau.no/#/' + sprak));
   for (const line of ics.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);
   const oslo = new Intl.DateTimeFormat('sv-SE', {
@@ -83,7 +87,7 @@ test('bygg publiserer bare offentlige filer og isolerer forhåndsvisninger', asy
   for (const name of ['index.html', 'moter.ics', 'dokumenter/smarttelefon-i-barneskolen.pdf', 'fonts/sofia-sans-var.woff2', 'admin/index.html', 'assets/api.js', '.nojekyll']) {
     assert.ok((await readFile(resolve(root, 'dist', name))).length >= 0);
   }
-  for (const sprak of ['nb', 'en', 'ar', 'so']) await sjekkMoteKalender(sprak);
+  for (const sprak of Object.keys(sprakvalg)) await sjekkMoteKalender(sprak);
   assert.equal(runBuild(['--production']).status, 1);
   assert.equal(runBuild(['--production'], { PUBLIC_API_BASE: 'http://unsafe.test', PUBLIC_TURNSTILE_SITE_KEY: 'public-key' }).status, 1);
   assert.equal(runBuild(['--production'], { PUBLIC_API_BASE: 'https://user:password@api.test', PUBLIC_TURNSTILE_SITE_KEY: 'public-key' }).status, 1);

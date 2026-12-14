@@ -1,5 +1,6 @@
-export function startRulling({ main, hero, reduserBevegelse }) {
+export function startRulling({ main, hero, reduserBevegelse, oppdaterGlobus }) {
   function gaaTilSeksjon(id, myk) {
+    if (!id) return false;
     const mal = document.getElementById(id);
     if (!mal) return false;
     const detaljer = mal.closest("details.acc");
@@ -13,7 +14,7 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     } else if (mal === detaljer) {
       detaljer.querySelector("summary").focus({ preventScroll: true });
     }
-    const topp = mal.getBoundingClientRect().top + window.scrollY - (hodeHoyde() + 8);
+    const topp = mal.getBoundingClientRect().top + window.scrollY - hodeHoyde() - 8;
     window.scrollTo({ top: topp, behavior: myk && !reduserBevegelse ? "smooth" : "instant" });
     return true;
   }
@@ -53,6 +54,33 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     fart: Number(el.dataset.fart)
   }));
   const heroTekst = hero.querySelector(".hero-tekst");
+  const tittel = hero.querySelector(".hero-tittel");
+  const info = hero.querySelector(".hero-info");
+  const ingress = hero.querySelector(".hero-ingress");
+  const mote = hero.querySelector(".hero-mote");
+
+  // Mål teksten på valgt språk. Sett av plass til motivet før ingress og møtedato.
+  function fordelTekst() {
+    if (hero.hidden) return;
+    const stil = getComputedStyle(heroTekst);
+    const rom = stil.getPropertyValue("--rom")
+      ? document.documentElement.clientHeight - hodeHoyde() - meny.offsetHeight : 0;
+    const ledig = rom - parseFloat(stil.paddingTop)
+      - parseFloat(stil.paddingBottom) - tittel.offsetHeight;
+    const ingressOppe = ledig >= ingress.offsetHeight;
+    const moteOppe = ledig >= ingress.offsetHeight + mote.offsetHeight;
+    const plass = ingressOppe ? heroTekst : info;
+    if (ingress.parentElement !== plass) {
+      if (ingressOppe) heroTekst.append(ingress);
+      else info.prepend(ingress);
+    }
+    const moteplass = moteOppe ? heroTekst : info;
+    if (mote.parentElement !== moteplass) moteplass.append(mote);
+  }
+  const tekstMaal = new ResizeObserver(fordelTekst);
+  for (const el of [heroTekst, tittel, ingress, mote]) tekstMaal.observe(el);
+
+  const landskap = hero.querySelector(".hero-landskap");
   const forgrunn = document.getElementById("hero-forgrunn");
   const sti = document.getElementById("hero-sti");
   const barna = [...forgrunn.querySelectorAll(".hero-barn")];
@@ -83,19 +111,22 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     const hoyreKant = (width + forgrunn.clientWidth / skala) / 2;
     const sluttX = Math.min(1240, hoyreKant - 20);
     return {
-      hoyde: hero.clientHeight,
+      hoyde: landskap.clientHeight,
+      maksForskyvning: 25 * skala,
       maksStrekning: Math.max(0, avstandVedX(sluttX) - startAvstander.at(-1))
     };
   }
   function oppdaterHero() {
     heroMaal ??= maalHero();
-    const { hoyde, maksStrekning } = heroMaal;
+    const { hoyde, maksForskyvning, maksStrekning } = heroMaal;
     const y = Math.min(Math.max(window.scrollY, 0), hoyde);
     if (y === sistHeroRulling) return;
     sistHeroRulling = y;
 
     for (const { el, fart } of lag) {
-      el.style.transform = `translate3d(-50%, ${(y * fart).toFixed(1)}px, 0)`;
+      // Hold barna over feltet med møtedato, også når landskapet er skalert ned.
+      const dy = Math.min(y * fart, maksForskyvning);
+      el.style.transform = `translate3d(-50%, ${dy.toFixed(1)}px, 0)`;
     }
     const tekstFremdrift = Math.min(y / Math.max(440, hoyde - 210), 1);
     heroTekst.style.opacity = (1 - tekstFremdrift).toFixed(3);
@@ -114,8 +145,17 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     });
     heroHjul.setAttribute("transform", `rotate(${(strekning * 180 / (Math.PI * 10)).toFixed(2)} -4 31)`);
   }
+  const motivMaal = new ResizeObserver(() => {
+    heroMaal = undefined;
+    sistHeroRulling = -1;
+    beOmRulleFrame();
+  });
+  motivMaal.observe(landskap);
+  motivMaal.observe(forgrunn);
+
   function vedScroll() {
     venterPaaFrame = false;
+    oppdaterGlobus();
     avslor();
     oppdaterFremdrift();
     if (reduserBevegelse) return;
@@ -128,8 +168,6 @@ export function startRulling({ main, hero, reduserBevegelse }) {
   window.addEventListener("scroll", beOmRulleFrame, { passive: true });
   window.addEventListener("resize", () => {
     maalHode();
-    sistHeroRulling = -1;
-    heroMaal = undefined;
     beOmRulleFrame();
   }, { passive: true });
   if (!reduserBevegelse) {
@@ -165,6 +203,7 @@ export function startRulling({ main, hero, reduserBevegelse }) {
     hode.classList.toggle("hoyt", toppHoyde() > innerHeight * .28);
     rot.style.setProperty("--meny-h", meny.offsetHeight + "px");
     rot.style.setProperty("--hode-h", hodeHoyde() + "px");
+    fordelTekst();
 
     // Regn bare den synlige flaten mellom de faste menyene.
     observerSak?.disconnect();
@@ -174,10 +213,18 @@ export function startRulling({ main, hero, reduserBevegelse }) {
       return;
     }
     const bunn = getComputedStyle(meny).position === "fixed" ? meny.offsetHeight : 0;
-    observerSak = new IntersectionObserver(([e]) => fab.classList.toggle("vik", e.isIntersecting), {
+    const synlige = new Set();
+    observerSak = new IntersectionObserver(oppforinger => {
+      for (const e of oppforinger) {
+        if (e.isIntersecting) synlige.add(e.target);
+        else synlige.delete(e.target);
+      }
+      fab.classList.toggle("vik", synlige.size > 0);
+    }, {
       rootMargin: `-${hodeHoyde()}px 0px -${bunn}px 0px`
     });
     observerSak.observe(knapp);
+    if (!hero.hidden) observerSak.observe(hero);
   }
   let stabelKort = [];
   function startStabler() {

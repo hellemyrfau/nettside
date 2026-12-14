@@ -7,7 +7,11 @@ export function startSok({ navigerTil, lesTilstand }) {
   const sokFelt = document.getElementById("sok-felt");
   const sokTreff = document.getElementById("sok-treff");
   const sokStatus = document.getElementById("sok-status");
-  const brett = t => t.toLowerCase().normalize("NFD").replace(/\p{M}|ـ/gu, "").replace(/æ/g, "ae").replace(/ø/g, "o");
+  // Tastaturer bruker ulike apostrofer og usynlige tegn mellom bokstaver.
+  const brett = t => t.toLowerCase().normalize("NFD")
+    .replace(/[\p{M}ـ\u200c\u200d]/gu, "").replace(/[’ʼ]/g, "'")
+    .replace(/[٠-٩۰-۹]/g, tegn => String(tegn.charCodeAt(0) & 15))
+    .replace(/æ/g, "ae").replace(/ø/g, "o");
   function rensTekst(html) {
     const mal = document.createElement("template");
     mal.innerHTML = html.replace(/\{\{[A-Z]+\}\}/g, " ").replace(/<\/(p|li|summary|h[34]|strong|span)>/g, " </$1>");
@@ -44,7 +48,8 @@ export function startSok({ navigerTil, lesTilstand }) {
     return indeks;
   }
   function marker(tekst, ord) {
-    const uttrykk = ord.filter(o => o.length > 1).map(o => o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    const uttrykk = ord.filter(o => o.length > 1)
+      .map(o => o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’ʼ]/g, "['’ʼ]")).join("|");
     if (!uttrykk) return htmlTekst(tekst);
     return tekst.split(new RegExp("(" + uttrykk + ")", "gi"))
       .map((del, i) => i % 2 ? "<mark>" + htmlTekst(del) + "</mark>" : htmlTekst(del)).join("");

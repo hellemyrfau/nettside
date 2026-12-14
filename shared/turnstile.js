@@ -26,8 +26,8 @@ export async function challenge(container, language = "nb") {
     const failed = () => { clearTimeout(timer); reject(new Error("Botsjekken kunne ikke fullføres. Prøv igjen.")); };
     widget = window.turnstile.render(container, {
       sitekey: turnstileSiteKey, action: "send-sak", size: "flexible",
-      // Turnstile mangler somali. Nettsidens egne instruksjoner og feil er fortsatt på somali.
-      language: language === "so" ? "en" : language,
+      // Bare selve Turnstile-feltet trenger reservespråk.
+      language: ["so", "ti", "ps"].includes(language) ? "en" : language,
       callback: token => { clearTimeout(timer); resolve(token); },
       "error-callback": failed, "expired-callback": failed, "timeout-callback": failed
     });
