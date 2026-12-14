@@ -139,6 +139,8 @@ header.site:has(.skyer-synlige), .site-bar:has(.sprak-knapp.skyer-synlige) { box
 #spraktopp { position: relative; }
 header.site:has(#sprakstripe:not([inert])) .lesefremdrift { visibility: hidden; }
 .sprak-valg {
+  /* Skyene har faste plasser. Hvert språknavn har egen leseretning. */
+  direction: ltr;
   display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
   container: sprak / inline-size;
   gap: .25rem; width: 100%; padding-block: .5rem; pointer-events: auto;
