@@ -92,7 +92,6 @@
     <symbol id="ik-kompass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.8l-1.7 4.7-4.7 1.7 1.7-4.7Z"/></symbol>
     <symbol id="ik-kalender" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/></symbol>
     <symbol id="ik-sendt" viewBox="0 0 24 24"><path d="M20.5 3.5L10.2 13.8"/><path d="M20.5 3.5l-6.3 17-4-6.7-6.7-4Z"/></symbol>
-    <symbol id="ik-globus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
     <symbol id="ik-sok" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5.2 5.2"/></symbol>
     <symbol id="ik-hake" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/></symbol>
   </defs>
@@ -103,9 +102,15 @@
   <div class="site-bar">
     <a class="wordmark" href="#/">
       <img src="/hellemyr-ikon.svg" width="48" height="48" alt="" class="logo-merke">
-      <span><span data-tekst="felles.merke"></span><small data-tekst="felles.fullt-navn"></small></span>
+      <span><span data-tekst="felles.merke"></span><bdi class="kort-merke" dir="ltr">FAU Hellemyr</bdi><small data-tekst="felles.fullt-navn"></small></span>
     </a>
-    <button class="sprak-knapp" type="button" aria-controls="sprakstripe" aria-expanded="false" data-etikett="felles.sprakvalg"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-globus"/></svg></button>
+    <button class="sprak-knapp" type="button" aria-controls="sprakstripe" aria-expanded="false">
+      <svg aria-hidden="true" viewBox="0 0 100 44" preserveAspectRatio="none">
+        <path vector-effect="non-scaling-stroke" d="M16 41 C-3 41 -3 15 15 15 Q21 5 33 10 C41 -1 59 0 66 10 Q81 5 86 15 C103 16 103 41 84 41 Z"/>
+      </svg>
+      <span class="skjult-felt" data-tekst="felles.sprakvalg"></span>
+      <span class="sprak-navn"></span>
+    </button>
     <nav id="sprakstripe" class="sprak-valg" data-etikett="felles.sprakvalg" inert></nav>
     <button class="sok-knapp" type="button" aria-haspopup="dialog" data-etikett="felles.sok-etikett"><svg class="strek-ikon" aria-hidden="true"><use href="#ik-sok"/></svg><span data-tekst="felles.sok"></span></button>
   </div>
