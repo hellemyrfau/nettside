@@ -58,7 +58,7 @@ export default (t, sprak) => ({
           <strong>${t("digital-veileder.seks-rad-fra-fau.hovedbudskapet-va-rt")}</strong>
           <p>${t("digital-veileder.seks-rad-fra-fau.vent-na-r-dere")}</p>
         </div>
-        <ol class="raadliste">
+        <ol class="raadliste" role="list">
           <li>
             <details class="acc" id="rad-1">
               <summary>${t("digital-veileder.seks-rad-fra-fau.vent-gjerne-med-smarttelefon")}</summary>

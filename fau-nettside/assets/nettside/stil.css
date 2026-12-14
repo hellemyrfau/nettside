@@ -641,8 +641,14 @@ button.knapp { border: none; cursor: pointer; font-family: var(--skrift), sans-s
 .cta-panel .cta-tekst strong { display: block; font-family: var(--skrift), sans-serif; font-weight: 760; font-size: 1.1rem; color: var(--accent-deep, var(--hoved)); margin-bottom: .1rem; }
 .cta-panel .cta-tekst p { margin: 0; font-size: .94rem; color: var(--ink-soft); }
 .cta-panel .knapp { margin: 0; }
-.raadliste { padding-inline-start: 1.55rem; }
-.raadliste > li::marker { color: var(--hoved-tekst); font-weight: 750; }
+/* WebKit kan miste listemarkøren når details åpnes. Gi nummeret fast plass ved første linje. */
+.raadliste { padding-inline-start: 1.55rem; list-style: none; counter-reset: raad; }
+.raadliste > li { position: relative; counter-increment: raad; }
+.raadliste > li::before {
+  content: counter(raad) "."; white-space: nowrap;
+  position: absolute; inset-inline-end: calc(100% + .4rem); top: 1.1rem;
+  color: var(--hoved-tekst); font-weight: 750;
+}
 .kilde { font-size: .8rem; color: var(--ink-soft); }
 
 .moteliste { list-style: none; padding: 0; margin: .8rem 0 1rem; display: grid; gap: .4rem; }
